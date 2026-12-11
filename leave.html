@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="tools.css">
 </head>
 <body>
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html" aria-current="page">Parental leave</a><a href="coastfi.html">Coast FI</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html" aria-current="page">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html">Other</a></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Can we afford parental leave?</h1>
@@ -18,7 +18,7 @@
   </div>
 </header>
 <main class="band" style="padding-top:12px">
-  <div class="wrap tool">
+  <div class="wrap tool locked" id="tool">
     <div>
       <form id="f" autocomplete="off">
         <label class="full"><span>Who is taking leave?</span><select name="role"><option value="ffs" selected>Physician, fee-for-service</option><option value="res">Resident (EI + any top-up)</option><option value="sal">Salaried physician with EI</option></select></label>
@@ -64,6 +64,13 @@
     </ul>
   </div>
 </main>
+<section class="band mist" id="practice">
+ <div class="wrap two">
+  <div><h2>Your call: can they afford the leave?</h2><p class="small">Answer one example case to unlock your own result. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
+  <div class="case" id="gcase" aria-live="polite"></div>
+ </div>
+</section>
+
 <script src="engine.js"></script>
 <script>
 const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
@@ -137,6 +144,16 @@ let last=null; function draw(s){ last=s||last; if(!last) return;
    {xfmt:v=>"mo "+v,zero:true,marks:[{x:Math.min(last.Lm,last.H),label:"back to work"}]}); }
 new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-leave",update);
+
+{const R=seeded(7307), pk=a=>a[Math.floor(R()*a.length)];
+const WHO=["Family doctor","Pediatrician","Psychiatrist","Internist","Obstetrician","Dermatologist"];
+const cases=Array.from({length:30},()=>{const inc=Math.round((250+R()*250))*1000,spend=Math.round((9+R()*11))*1000;
+ return {who:pk(WHO),role:"ffs",inc,weeks:pk([12,17,26,35,52]),fixed:Math.round((3+R()*7))*1000,varp:.1,lag:1,prov:"ON",ben:Math.round(Math.min(2000,.75*inc/52)),benw:17,top:0,rampm:2,rampp:.6,partner:Math.round(R()*10)*1000,spend,cash:Math.round((10+R()*140))*1000};});
+practiceGate({key:"leave",cases,
+ options:[{v:"y",label:"Covered",cls:"y"},{v:"c",label:"Tight",cls:"m"},{v:"n",label:"Short",cls:"n"}],
+ show:c=>({q:`${c.who} taking ${c.weeks} weeks`,facts:[["Billings",kmoney(c.inc)+"/yr"],["Fixed overhead",money(c.fixed)+"/mo"],["Partner take-home",money(c.partner)+"/mo"],["Household spending",money(c.spend)+"/mo"],["Cash saved",kmoney(c.cash)]],note:"Fee-for-service in Ontario, 1-month billing lag."}),
+ judge:c=>{const s=simulate(c);const v=s.low>=3*c.spend?"y":s.low>=0?"c":"n";
+  return {v,text:`Their cash bottoms out at ${money(s.low)} in month ${s.lowT}.`};}});}
 </script>
 </body>
 </html>

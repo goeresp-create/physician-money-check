@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay off my line of credit or invest? · Physician Money Check</title>
+<meta name="claude:search" content="A calculator for Canadian residents and new physicians deciding whether to pay off a student line of credit first or invest while paying only the interest. Enter the balance, rate and monthly amount to compare net worth over time, with a chart of both paths.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Pay off my line of credit, or invest?</h1>
+    <p class="lede">Paying down a line of credit is a <b>guaranteed, tax-free return</b> equal to its interest rate. Investing instead only wins if your investments beat that rate, after tax, with the risk that they don’t.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Line of credit balance</span><input name="bal" type="number" inputmode="decimal" step="10000" value="180000"></label>
+        <label><span>Interest rate</span><input name="rate" type="number" inputmode="decimal" step="0.05" value="5.0"><span class="hint">% per year. Student lines are often prime or prime + a bit.</span></label>
+        <label><span>Monthly amount for debt + investing</span><input name="pay" type="number" inputmode="decimal" step="500" value="6000"></label>
+        <label><span>Years to compare</span><input name="yrs" type="number" inputmode="numeric" value="10"></label>
+        <label><span>Expected investment return</span><select name="r"><option value="0.05">5%</option><option value="0.06" selected>6%</option><option value="0.07">7%</option></select></label>
+        <label><span>Where the investing happens</span><select name="acct"><option value="0" selected>TFSA / RRSP (no tax on growth)</option><option value="0.25">Taxable account</option></select></label>
+      </form>
+      <p class="note">Interest on a student line of credit used for tuition and living costs isn’t tax-deductible. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Pay it off first</div><div class="v" id="a">–</div><div class="s" id="as"></div></div>
+        <div><div class="l">Invest, pay only interest</div><div class="v" id="b">–</div><div class="s" id="bs"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Net worth, month by month</h2>
+    <p class="small">Investments minus what you still owe on the line of credit. Both paths use the same monthly amount.</p>
+    <div class="fig short"><svg id="ch" role="img" aria-label="Net worth over time for paying off the line of credit first versus investing"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Pay it off first</span><span><i style="background:var(--ink)"></i>Invest, pay only interest</span></div>
+    <h3>Beyond the math</h3>
+    <ul class="note">
+      <li>Returns vary; the interest rate is certain unless prime rises. A bad first few years in the market can flip the result.</li>
+      <li>Banks can call a line of credit or raise its rate, and a big balance can limit your mortgage approval.</li>
+      <li>A common middle path: use RRSP room for the tax refund, then send the refund to the line of credit.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+let last=null;
+function update(){
+  const v=readForm(f); v.r=+v.r; v.acct=+v.acct;
+  const i=v.rate/100/12, g=(1+v.r*(1-v.acct))**(1/12)-1, months=Math.max(12,Math.round(v.yrs*12));
+  let L1=v.bal,I1=0,L2=v.bal,I2=0,pa=[[0,-v.bal]],pb=[[0,-v.bal]],paidOff=null;
+  for(let m=1;m<=months;m++){
+    // A: everything to the line until it's gone, then invest
+    const int1=L1*i; let pay=v.pay;
+    if(L1>0){const toL=Math.min(pay,L1+int1);L1=L1+int1-toL;pay-=toL;if(L1<=0.5&&paidOff===null){L1=0;paidOff=m;}}
+    I1=I1*(1+g)+pay;
+    // B: interest only, invest the rest
+    const int2=L2*i; I2=I2*(1+g)+Math.max(0,v.pay-int2);
+    if(m%3===0||m===months){pa.push([m/12,I1-L1]);pb.push([m/12,I2-L2]);}
+  }
+  const A=I1-L1,B=I2-L2,d=A-B;
+  $("#a").textContent=money(A);$("#as").textContent=paidOff?`Paid off in ${(paidOff/12).toFixed(1)} years`:"Still owing at the end";
+  $("#b").textContent=money(B);$("#bs").textContent=`Still owe ${money(L2)}`;
+  const after=v.r*(1-v.acct);
+  $("#vd").className="verdict"+(Math.abs(d)<.02*Math.max(Math.abs(A),1)?" mid":"");
+  $("#vnum").textContent=kmoney(Math.abs(d));
+  $("#vt").textContent=d>=0?"Pay it off first":"Investing comes out ahead";
+  $("#vp").textContent=(d>=0?`Paying off first leaves you ${money(d)} better off after ${v.yrs} years.`:`Investing leaves you ${money(-d)} ahead after ${v.yrs} years, if returns average ${pct(v.r)}.`)+` The line costs ${v.rate}%; your investments earn about ${pct(after)} after tax.`+(d<0&&after-v.rate/100<.02?" That gap is thin for the risk you take on.":"");
+  last={pa,pb};draw();
+}
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pb,color:"var(--ink)",w:2},{pts:last.pa,color:"var(--green)"}],{xfmt:v=>"yr "+v,zero:true}); }
+const ro=new ResizeObserver(draw);ro.observe($("#ch"));
+persist(f,"pmc-loc",update);
+}
+</script>
+</body>
+</html>

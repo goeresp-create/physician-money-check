@@ -112,3 +112,10 @@ footer{border-top:1px solid var(--line)}
 .fig.short{min-height:300px}
 .dash{stroke-dasharray:5 4}
 @media(max-width:600px){.duo{grid-template-columns:minmax(0,1fr)}}
+/* give-to-get gate */
+.out{position:relative}
+.gate{display:none}
+.locked .out>:not(.gate){filter:blur(7px);pointer-events:none;user-select:none}
+.locked .gate{display:grid;place-content:center;text-align:center;gap:10px;position:absolute;inset:0;z-index:2;padding:20px}
+.gate p{margin:0 auto;max-width:26ch;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.2}
+.gate a{justify-self:center;background:var(--green);color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:500}

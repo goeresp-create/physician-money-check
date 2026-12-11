@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do fees cost me? · Physician Money Check</title>
+<meta name="claude:search" content="An investment fee calculator for Canadian physicians. Enter your portfolio, yearly contributions and the fees you pay to see how much an advisor or mutual fund fee costs by retirement compared with low-cost index ETFs, with a chart of both paths.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>What do my investment fees really cost?</h1>
+    <p class="lede">A 1.5% fee sounds small. Over a career of physician-sized savings it can cost <b>a house or more</b>. Compare what you pay with a low-cost index portfolio.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Invested now</span><input name="now" type="number" inputmode="decimal" step="25000" value="400000"></label>
+        <label><span>Added per year</span><input name="add" type="number" inputmode="decimal" step="5000" value="70000"></label>
+        <label><span>Years until retirement</span><input name="yrs" type="number" inputmode="numeric" value="25"></label>
+        <label><span>Return before fees</span><select name="r"><option value="0.05">5%</option><option value="0.06" selected>6%</option><option value="0.07">7%</option></select></label>
+        <label><span>What you pay now, all-in</span><input name="fee" type="number" inputmode="decimal" step="0.05" value="1.5"><span class="hint">% per year: advisor fee plus fund costs (MER).</span></label>
+        <label><span>Low-cost alternative</span><input name="diy" type="number" inputmode="decimal" step="0.05" value="0.2"><span class="hint">% per year. All-in-one ETFs run about 0.2–0.25%; robo-advisors about 0.5–0.7%.</span></label>
+      </form>
+      <p class="note">Before tax, nominal dollars. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Paying your current fee</div><div class="v" id="a">–</div><div class="s">At retirement</div></div>
+        <div><div class="l">Low-cost alternative</div><div class="v" id="b">–</div><div class="s">At retirement</div></div>
+        <div><div class="l">Fees paid this year</div><div class="v" id="y1">–</div><div class="s" id="y1s"></div></div>
+        <div><div class="l">Share of your growth lost</div><div class="v" id="share">–</div><div class="s">Compared with the alternative</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Two portfolios, same savings</h2>
+    <div class="fig short"><svg id="ch" role="img" aria-label="Portfolio value by year at your fee and at the low-cost alternative"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Low-cost alternative</span><span><i style="background:var(--ink)"></i>Your current fee</span></div>
+    <h3>Is an advisor worth it?</h3>
+    <ul class="note">
+      <li>A good planner can earn their fee through tax planning, incorporation advice and keeping you invested in a crash. Many fee-only planners charge a flat or hourly fee instead of a percentage.</li>
+      <li>If you pay a percentage, ask what you get beyond picking funds, and whether the fee falls as your portfolio grows.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+let last=null;
+function update(){
+  const v=readForm(f); v.r=+v.r; const fee=v.fee/100, diy=v.diy/100, yrs=Math.max(1,Math.round(v.yrs));
+  let A=v.now,B=v.now,pa=[[0,A]],pb=[[0,B]];
+  for(let y=1;y<=yrs;y++){A=A*(1+v.r-fee)+v.add;B=B*(1+v.r-diy)+v.add;pa.push([y,A]);pb.push([y,B]);}
+  const d=B-A, contrib=v.now+v.add*yrs, growthB=B-contrib;
+  $("#a").textContent=kmoney(A);$("#b").textContent=kmoney(B);
+  $("#y1").textContent=money(v.now*fee);$("#y1s").textContent=`vs ${money(v.now*diy)} at the low-cost rate`;
+  $("#share").textContent=growthB>0?pct(Math.max(0,d)/growthB):"–";
+  const vd=$("#vd");vd.className="verdict"+(d>250000?" no":d>50000?" mid":"");
+  $("#vnum").textContent=kmoney(Math.abs(d));
+  $("#vt").textContent=d>=0?"What the higher fee costs you":"The alternative costs more";
+  $("#vp").textContent=d>=0?`Over ${yrs} years, a ${v.fee}% fee instead of ${v.diy}% leaves you with ${money(d)} less, if both earn the same before fees.`:"Your current fee is lower than the alternative you entered.";
+  last={pa,pb};draw();
+}
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pa,color:"var(--ink)",w:2},{pts:last.pb,color:"var(--green)",area:true}],{xfmt:v=>"yr "+v}); }
+const ro=new ResizeObserver(draw);ro.observe($("#ch"));
+persist(f,"pmc-fees",update);
+}
+</script>
+</body>
+</html>

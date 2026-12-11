@@ -53,3 +53,28 @@ function lineChart(svg, series, opts={}){
   }
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=h;
 }
+// Seeded random numbers, so example cases are the same for every visitor.
+function seeded(a){ return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Give-to-get: the tool's result stays blurred until the visitor answers one example case.
+// opts: key, cases[], options:[{v,label,cls}], show(case)->{q,facts:[[label,value]],note}, judge(case)->{v,text}
+function practiceGate(opts){
+  const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
+  let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
+  const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><p>Give one, get one: answer an example case to see your result</p><a href="#practice">Answer a case</a><span class="small">Takes 20 seconds, once.</span></div>`);
+  const unlock=()=>{ if(st.v>0) tool.classList.remove("locked"); else tool.classList.add("locked"); };
+  function render(voted){
+    const c=opts.cases[st.i%opts.cases.length], s=opts.show(c);
+    let h=`<p class="small">Example ${st.i%opts.cases.length+1} of ${opts.cases.length}</p><p class="q">${escH(s.q)}</p><dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
+    if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div>`;
+    else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You got it.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+    card.innerHTML=h;
+    score.textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"";
+  }
+  card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.id==="gnext"){ st.i++; save(); render(false); return; }
+    const j=opts.judge(opts.cases[st.i%opts.cases.length]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); render(b.dataset.v); unlock(); });
+  unlock(); render(false);
+}

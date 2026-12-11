@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other calculators · Physician Money Check</title>
+<meta name="claude:search" content="A hub of extra money calculators for Canadian physicians: salary versus dividends from a corporation, the long-term cost of investment fees, and paying off a student line of credit versus investing. Each card opens its own calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
+.tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.tools a:hover,.tools a:focus-visible{border-color:var(--green);outline:none}
+.tools b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:500;margin-bottom:6px}
+.tools span{font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band">
+  <div class="wrap">
+    <h1>More questions doctors keep asking</h1>
+    <p class="lede">Smaller calculators for the decisions that come up again and again.</p>
+    <div class="tools" id="list"></div>
+  </div>
+</header>
+<script src="engine.js"></script>
+<script>
+{
+const L=[["salary-dividend.html","Salary or dividends?","How to pay yourself from your corporation: tax now vs RRSP room and CPP"],
+ ["fees.html","What do fees cost me?","A 1.5% advisor fee vs low-cost ETFs, over your career"],
+ ["loc.html","Pay off my line of credit or invest?","For residents and new staff with a big student line of credit"]];
+$("#list").innerHTML=L.map(x=>`<a href="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></a>`).join("");
+}
+</script>
+</body>
+</html>

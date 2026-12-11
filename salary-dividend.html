@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salary or dividends? · Physician Money Check</title>
+<meta name="claude:search" content="A salary versus dividend calculator for incorporated Canadian physicians. Enter corporate profit and the after-tax cash you need to compare all dividends, salary up to the RRSP maximum and all salary, with tax, CPP, RRSP room and money left in the corporation side by side.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Salary or dividends from my corporation?</h1>
+    <p class="lede">Dividends usually mean <b>less tax today</b>. Salary buys <b>RRSP room and a CPP pension</b>. See all three common choices side by side for your numbers.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label class="full"><span>Corporate profit before paying yourself</span><input name="profit" type="number" inputmode="decimal" step="10000" value="350000"><span class="hint">Billings minus overhead, per year.</span></label>
+        <label class="full"><span>After-tax cash you need personally per year</span><input name="need" type="number" inputmode="decimal" step="5000" value="150000"></label>
+      </form>
+      <p class="note">Ontario, rates in effect from 2027. Assumes one shareholder and no other income. Education only, not tax advice: an accountant should set your actual mix.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="panel scroll"><table><thead><tr><th>Per year</th><th class="num">All dividends</th><th class="num">Salary to RRSP max</th><th class="num">All salary</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h3>How to read this</h3>
+    <ul class="note">
+      <li><b>Taxes now</b> adds corporate and personal tax. <b>CPP</b> is shown apart because it buys a pension of roughly a quarter to a third of the earnings it covered, starting at 65.</li>
+      <li><b>RRSP room</b> lets you move money out of the corporation tax-free later and invest it sheltered. Room you never use is worth nothing.</li>
+      <li><b>Left in the corporation</b> is taxed again as dividends when you take it out.</li>
+      <li>Not modelled: individual pension plans, family members on payroll, the health tax on payroll, and eligible dividends from investment income.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+const cppEach=s=>Math.max(0,Math.min(s,T.ympe)-T.cppExempt)*.0595+Math.max(0,Math.min(s,T.yampe)-T.ympe)*.04;
+function plan(profit,need,S){
+  const ee=cppEach(S), er=ee;
+  const net=D=>S-ee+D-personalTax(S,D,ee);
+  const D=net(0)>=need?0:solve(net,need);
+  const taxable=Math.max(0,profit-S-er), ctax=Math.min(taxable,T.sbLimit)*T.sbd+Math.max(0,taxable-T.sbLimit)*T.gen;
+  const ptax=personalTax(S,D,ee), left=taxable-ctax-D;
+  return {S,D,ctax,ptax,cpp:ee+er,room:Math.min(.18*S,T.rrspMax),left,taxNow:ctax+ptax};
+}
+function update(){
+  const v=readForm(f);
+  const allSal=solve(S=>{const ee=cppEach(S);return S-ee-personalTax(S,0,ee);},v.need);
+  const P=[plan(v.profit,v.need,0),plan(v.profit,v.need,Math.min(T.rrspMax/.18,allSal)),plan(v.profit,v.need,allSal)];
+  const names=["All dividends","Salary to RRSP max","All salary"];
+  const rows=[["Salary",p=>money(p.S)],["Dividends",p=>money(p.D)],["Corporate tax",p=>money(p.ctax)],["Personal tax",p=>money(p.ptax)],["Taxes now",p=>money(p.taxNow)],["CPP (you + corporation)",p=>money(p.cpp)],["RRSP room created",p=>money(p.room)],["Left in the corporation",p=>money(p.left)]];
+  $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td>${P.map(p=>`<td class="num">${r[1](p)}</td>`).join("")}</tr>`).join("");
+  const vd=$("#vd");
+  if(P[0].left<0){vd.className="verdict no";$("#vnum").textContent="!";$("#vt").textContent="Not enough profit";$("#vp").textContent="The corporation can’t pay you this much after tax. Lower the cash you need or check the profit.";return;}
+  const cheap=P.reduce((a,b,i)=>b.taxNow<P[a].taxNow?i:a,0), gap=P[1].taxNow-P[0].taxNow;
+  vd.className="verdict"+(Math.abs(gap)<3000?" mid":"");
+  $("#vnum").textContent=gap>0?"+"+kmoney(gap):"$0";
+  $("#vt").textContent=gap>0?"Extra tax now for RRSP room":"Salary costs no extra tax";
+  $("#vp").textContent=gap>0
+    ?`Paying salary up to the RRSP maximum costs ${money(gap)} more tax this year than all dividends, plus ${money(P[1].cpp)} of CPP. In return you get ${money(P[1].room)} of RRSP room and a bigger CPP pension. Lowest tax now: ${names[cheap].toLowerCase()}.`
+    :`Salary up to the RRSP maximum costs no more tax than dividends here, and adds ${money(P[1].room)} of RRSP room.`;
+}
+persist(f,"pmc-saldiv",update);
+}
+</script>
+</body>
+</html>
