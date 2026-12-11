@@ -100,7 +100,7 @@ function practiceGate(opts){
   const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
   let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><p>Review 3 example cases to unlock your results and what other doctors said</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div>`);
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><p>Answer 3 cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div>`);
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
     const c=opts.cases[st.i%opts.cases.length], s=opts.show(c);

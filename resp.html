@@ -15,7 +15,7 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>How much should I put in the RESP?</h1>
-    <p class="lede">The government adds <b>20% on the first $2,500</b> you contribute each year, up to <b>$7,200 per child</b>. High income doesn’t reduce it. Missed years can be caught up, but only one extra year at a time.</p>
+    <p class="lede">The government adds <b>20% on the first $2,500</b> you contribute each year, up to <b>$7,200 per child</b>. Missed years catch up one at a time.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -23,12 +23,12 @@
     <div>
       <form id="f" autocomplete="off">
         <label><span>Child’s age now</span><input name="age" type="number" inputmode="numeric" min="0" max="17" value="4"></label>
-        <label><span>Grant already received</span><input name="got" type="number" inputmode="decimal" step="100" value="1000"><span class="hint">CESG so far, from your RESP statement.</span></label>
+        <label><span>Grant already received</span><input name="got" type="number" inputmode="decimal" step="100" value="1000"><span class="hint">From your RESP statement.</span></label>
         <label><span>Contributed so far</span><input name="put" type="number" inputmode="decimal" step="500" value="5000"></label>
         <label><span>You plan to contribute per year</span><input name="plan" type="number" inputmode="decimal" step="500" value="2500"></label>
         <label><span>Return above inflation</span><select name="r"><option value="0.02">2%</option><option value="0.03">3%</option><option value="0.04" selected>4%</option></select></label>
       </form>
-      <p class="note">Federal Canada Education Savings Grant only. BC (BCTESG) and Québec (QESI) add their own grants; the Canada Learning Bond is for lower incomes. Lifetime contribution limit $50,000 per child. Education only.</p>
+      <p class="note">Federal grant only; BC and Québec add their own.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -44,9 +44,9 @@
     <div class="legend"><span><i style="background:var(--green)"></i>Best plan for the grant</span><span><i style="background:var(--ink)"></i>Your plan</span></div>
     <h3>Rules used</h3>
     <ul class="note">
-      <li>Grant room builds at $500 a year from birth. Each year the grant pays 20% of contributions up to $2,500, plus up to $2,500 more of catch-up, so at most $1,000 a year.</li>
-      <li>Grants stop after the year the child turns 17. At 16 and 17 there are extra conditions (some contributions before 16); this tool assumes they’re met.</li>
-      <li>Lifetime grant cap $7,200; lifetime contribution cap $50,000.</li>
+      <li>Room builds $500 a year from birth; at most $1,000 of grant a year with catch-up.</li>
+      <li>Grants end at 17 (with conditions at 16–17, assumed met).</li>
+      <li>Lifetime caps: $7,200 grant, $50,000 contributions.</li>
     </ul>
   </div>
 </main>

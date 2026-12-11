@@ -15,7 +15,7 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Can we afford parental leave?</h1>
-    <p class="lede">Most fee-for-service doctors get <b>no EI</b>, overhead keeps running, and billings arrive a month late on the way out <i>and</i> the way back. This shows your cash month by month, from the start of leave until you’re back at full speed.</p>
+    <p class="lede">No EI, overhead that keeps running, and billings that lag. See your cash month by month until you’re back at full speed.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -25,7 +25,7 @@
         <label class="full"><span>Who is taking leave?</span><select name="role"><option value="ffs" selected>Physician, fee-for-service</option><option value="res">Resident (EI + any top-up)</option><option value="sal">Salaried physician with EI</option></select></label>
         <label><span id="incL">Gross billings per year</span><input name="inc" type="number" inputmode="decimal" step="10000" value="380000"></label>
         <label><span>Leave length (weeks)</span><input name="weeks" type="number" inputmode="numeric" value="26"></label>
-        <label class="ffs"><span>Fixed overhead that keeps running, per month</span><input name="fixed" type="number" inputmode="decimal" step="500" value="7000"><span class="hint">Rent, staff, EMR. Less if a locum covers it.</span></label>
+        <label class="ffs"><span>Fixed overhead that keeps running, per month</span><input name="fixed" type="number" inputmode="decimal" step="500" value="7000"><span class="hint">Rent, staff, EMR.</span></label>
         <label class="ffs"><span>Overhead that stops when you stop</span><select name="varp"><option value="0.05">5% of billings</option><option value="0.10" selected>10%</option><option value="0.20">20%</option></select></label>
         <label class="ffs"><span>Billing payment lag</span><select name="lag"><option value="0">None</option><option value="1" selected>1 month</option><option value="2">2 months</option></select></label>
         <label class="ffs"><span>Province (sets the benefit)</span><select name="prov"><option value="ON" selected>Ontario</option><option value="BC">British Columbia</option><option value="X">Other / enter my own</option></select></label>
@@ -35,10 +35,10 @@
         <label><span>Easing back: months part-time</span><input name="rampm" type="number" inputmode="numeric" value="2"></label>
         <label><span>…at what share of full time</span><select name="rampp"><option value="0.4">40%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></label>
         <label><span>Partner’s take-home pay per month</span><input name="partner" type="number" inputmode="decimal" step="500" value="6000"></label>
-        <label><span>Household spending per month</span><input name="spend" type="number" inputmode="decimal" step="500" value="14000"><span class="hint">Everything, including mortgage and childcare.</span></label>
+        <label><span>Household spending per month</span><input name="spend" type="number" inputmode="decimal" step="500" value="14000"><span class="hint">Including mortgage and childcare.</span></label>
         <label class="full"><span>Cash you can use (savings, not retirement accounts)</span><input name="cash" type="number" inputmode="decimal" step="5000" value="40000"></label>
       </form>
-      <p class="note">Ontario tax rates. Benefits change: check the current <a href="https://www.ontario.ca/page/pregnancy-and-parental-leave-ontario-physicians">Ontario</a> or <a href="https://www.doctorsofbc.ca/your-benefits/negotiated-benefits/parental-leave-program">Doctors of BC</a> program. Education only.</p>
+      <p class="note">Ontario tax rates. Check the current <a href="https://www.ontario.ca/page/pregnancy-and-parental-leave-ontario-physicians">Ontario</a> or <a href="https://www.doctorsofbc.ca/your-benefits/negotiated-benefits/parental-leave-program">Doctors of BC</a> program.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -56,18 +56,18 @@
     <div class="legend"><span><i style="background:var(--green)"></i>With leave</span><span><i style="background:var(--mute)"></i>If you kept working</span></div>
     <h3>Worth checking before leave</h3>
     <ul class="note">
-      <li><b>Disability insurance</b> usually doesn’t pay for a normal pregnancy, but often covers complications. Read the pregnancy clause now.</li>
-      <li><b>Overhead expense insurance</b> may cover fixed overhead during a disability-related absence.</li>
-      <li>A <b>locum</b> who pays a share of billings toward your overhead can cut the fixed cost a lot.</li>
-      <li>Your <b>partner’s</b> EI parental weeks and employer top-up can carry part of the leave.</li>
-      <li>The <b>Canada Child Benefit</b> rises in a low-income year; it is not counted here.</li>
-      <li>Québec physicians can join <b>QPIP</b> as self-employed workers; this tool doesn’t model it.</li>
+      <li><b>Disability insurance</b> rarely covers a normal pregnancy, but often covers complications.</li>
+      <li><b>Overhead insurance</b> may cover fixed costs during a disability.</li>
+      <li>A <b>locum</b> paying toward overhead cuts fixed costs.</li>
+      <li>Your <b>partner’s</b> EI weeks and top-up can carry part of the leave.</li>
+      <li>The <b>Canada Child Benefit</b> rises in a low-income year (not counted).</li>
+      <li><b>QPIP</b> in Québec isn’t modelled.</li>
     </ul>
   </div>
 </main>
 <section class="band mist" id="practice">
  <div class="wrap two">
-  <div><h2>Your call: can they afford the leave?</h2><p class="small">Answer 3 example cases, on any tool, to unlock your results and the community answers for a year. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
+  <div><h2>Your call: can they afford the leave?</h2><p class="small">Answer 3 invented cases to unlock your results and the community answers.</p><p class="small" id="gscore"></p></div>
   <div class="case" id="gcase" aria-live="polite"></div>
  </div>
 </section>
@@ -76,7 +76,7 @@
 <script src="engine.js"></script>
 <script>
 const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
-const PROV={ON:{h:"Ontario: 75% of average weekly billings, up to $2,000/wk. Length depends on your agreement; check."},BC:{h:"Doctors of BC: up to $1,300/wk for 17 weeks, pro-rated below ~$123k income."},X:{h:"Enter your program’s weekly amount."}};
+const PROV={ON:{h:"Ontario: 75% of weekly billings, max $2,000/wk."},BC:{h:"BC: up to $1,300/wk for 17 weeks."},X:{h:"Enter your program’s weekly amount."}};
 function autoBenefit(){
   const v=readForm(f);
   if(v.role==="ffs"){
@@ -120,7 +120,7 @@ function update(){
   document.querySelectorAll(".ffs").forEach(e=>e.hidden=!ffs); document.querySelectorAll(".emp").forEach(e=>e.hidden=ffs);
   $("#incL").textContent=ffs?"Gross billings per year":"Salary per year";
   $("#benL").textContent=ffs?"Leave benefit per week":"EI per week";
-  $("#benH").textContent=ffs?PROV[v.prov].h:`EI pays 55% of insured earnings, max about $${EI_MAX}/wk in 2026. Up to 15 weeks maternity + 35 parental.`;
+  $("#benH").textContent=ffs?PROV[v.prov].h:`EI: 55%, max about $${EI_MAX}/wk (2026).`;
   const s=simulate(v), monthsCover=s.low/Math.max(1,v.spend);
   let cls,word,msg;
   if(s.low>=3*v.spend){cls="";word="Covered";msg=`Your cash never drops below ${money(s.low)}, about ${monthsCover.toFixed(1)} months of spending.`;}

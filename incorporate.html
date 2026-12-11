@@ -15,7 +15,7 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Should I incorporate?</h1>
-    <p class="lede">A corporation only helps with <b>money you leave inside it</b>. Income you take out to live on is taxed about the same either way. Enter your numbers to see how much you would leave in, and what that is worth by retirement after the extra accounting costs.</p>
+    <p class="lede">A corporation only helps with <b>money you leave inside it</b>. See how much that is, and what it’s worth by retirement.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -26,15 +26,15 @@
         <label class="full chk"><input type="checkbox" name="employee"> I’m paid as an employee (hospital salary, some APPs)</label>
         <label><span>Gross billings per year</span><input name="bill" type="number" inputmode="decimal" step="10000" value="420000"></label>
         <label><span>Overhead</span><select name="ovh"><option value="0.10">10% (hospital-based)</option><option value="0.20">20%</option><option value="0.30" selected>30% (typical clinic)</option><option value="0.40">40%</option></select></label>
-        <label class="full"><span>What your household spends from this income per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="160000"><span class="hint">Include mortgage, kids, everything except savings.</span></label>
+        <label class="full"><span>What your household spends from this income per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="160000"><span class="hint">Everything except savings.</span></label>
         <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="35"></label>
         <label><span>Retire at</span><input name="ret" type="number" inputmode="numeric" value="60"></label>
         <label><span>Investment return above inflation</span><select name="r"><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
         <label><span>Extra accountant + legal cost per year</span><input name="cost" type="number" inputmode="decimal" step="500" value="4000"><span class="hint">Plus about $3,000 once to set up.</span></label>
         <label class="full"><span>If incorporated, pay yourself</span><select name="pay"><option value="sal" selected>Salary up to the RRSP maximum, then dividends</option><option value="div">Dividends only</option></select></label>
-        <label class="full"><span>Income you’ll draw per year in retirement</span><input name="draw" type="number" inputmode="decimal" step="10000" value="120000"><span class="hint">Sets the tax rate when money comes out of the RRSP or the corporation.</span></label>
+        <label class="full"><span>Income you’ll draw per year in retirement</span><input name="draw" type="number" inputmode="decimal" step="10000" value="120000"><span class="hint">Sets the tax when money comes out.</span></label>
       </form>
-      <p class="note">Ontario, tax rates in effect from 2027. Figures are in today’s dollars. Education only, not tax advice.</p>
+      <p class="note">Ontario, 2027 rates, today’s dollars.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -52,17 +52,17 @@
     <div class="legend"><span><i style="background:var(--green)"></i>Incorporated</span><span><i style="background:var(--ink)"></i>Not incorporated (RRSP, TFSA, taxable, CPP)</span></div>
     <h3>What this leaves out</h3>
     <ul class="note">
-      <li><b>How you pay yourself.</b> By default the corporation pays you a salary of about $188k (enough for the maximum RRSP room and full CPP), then dividends as needed. “Dividends only” skips RRSP and CPP. See the salary vs dividends calculator for the trade-off.</li>
-      <li><b>Income splitting.</b> Paying a spouse dividends is mostly blocked by the TOSI rules unless they work in the practice or you’re 65+.</li>
-      <li><b>Passive income above $50k</b> in the corporation shrinks the small business rate. That is modelled, assuming a broad stock index portfolio pays out about 2.5% a year as dividends and realized gains; bond-heavy portfolios hit the limit much sooner. Refundable taxes on investment income are simplified to a flat 1%/yr drag, the same as a personal taxable account.</li>
-      <li><b>CPP</b> paid when not incorporated is counted as savings, since it comes back as a pension.</li>
-      <li>Not modelled: individual pension plans, insurance strategies, creditor protection, other provinces.</li>
+      <li><b>Pay:</b> default is a ~$188k salary (maximum RRSP room and CPP), then dividends. See <a href="salary-dividend.html">salary vs dividends</a>.</li>
+      <li><b>Income splitting</b> with a spouse is mostly blocked (TOSI) unless they work in the practice or you’re 65+.</li>
+      <li><b>Passive income over $50k</b> shrinks the small business rate. Modelled at 2.5% a year of payouts (a stock index); bond-heavy portfolios hit it sooner. Investment tax is simplified to a 1%/yr drag.</li>
+      <li><b>CPP</b> counts as savings, since it comes back as a pension.</li>
+      <li>Not modelled: IPPs, insurance strategies, creditor protection, other provinces.</li>
     </ul>
   </div>
 </main>
 <section class="band mist" id="practice">
  <div class="wrap two">
-  <div><h2>Your call: should they incorporate?</h2><p class="small">Answer 3 example cases, on any tool, to unlock your results and the community answers for a year. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
+  <div><h2>Your call: should they incorporate?</h2><p class="small">Answer 3 invented cases to unlock your results and the community answers.</p><p class="small" id="gscore"></p></div>
   <div class="case" id="gcase" aria-live="polite"></div>
  </div>
 </section>

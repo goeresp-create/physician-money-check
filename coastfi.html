@@ -17,7 +17,7 @@
   <div class="wrap">
     <p class="eyebrow">Coast FI calculator</p>
     <h1>When can I coast?</h1>
-    <p class="lede">You’re <b>coasting</b> once what you’ve already invested will grow into your retirement number on its own. From then on you only need to earn what you spend: for many doctors, 0.6 FTE instead of 1.0.</p>
+    <p class="lede">You’re <b>coasting</b> once your investments can grow into your retirement number on their own. Then you only need to earn what you spend.</p>
     <div class="presets" role="group" aria-label="Example profiles"><button type="button" data-p="early" aria-pressed="false">Early career</button><button type="button" data-p="mid" aria-pressed="false">Mid career</button><button type="button" data-p="late" aria-pressed="false">Late starter</button></div>
   </div>
 </header>
@@ -29,15 +29,15 @@
           <legend>Your profile</legend>
           <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="40"></label>
           <label><span>Fully retire at</span><input name="fi" type="number" inputmode="numeric" value="60"></label>
-          <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">RRSP, TFSA, non-registered and corporate investments. Not your home.</span></label>
+          <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">Including corporate. Not your home.</span></label>
           <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"></label>
           <label><span>Spending per year now</span><input name="now" type="number" inputmode="decimal" step="5000" value="150000"></label>
           <label><span>Full-time take-home now</span><input name="take" type="number" inputmode="decimal" step="10000" value="240000"><span class="hint">After tax and overhead.</span></label>
         </fieldset>
         <fieldset class="grp">
           <legend>Retirement</legend>
-          <label><span>Spending per year in retirement</span><input name="spend" type="number" inputmode="decimal" step="5000" value="120000"><span class="hint">After tax, today’s dollars.</span></label>
-          <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, per year.</span></label>
+          <label><span>Spending per year in retirement</span><input name="spend" type="number" inputmode="decimal" step="5000" value="120000"><span class="hint">After tax.</span></label>
+          <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax.</span></label>
         </fieldset>
         <fieldset class="grp">
           <legend>Assumptions</legend>
@@ -52,7 +52,7 @@
           </div></fieldset>
         </fieldset>
       </form>
-      <p class="note">Everything is in today’s dollars. Real returns vary a lot year to year; treat the coast age as a range of a few years. Education only.</p>
+      <p class="note">Today’s dollars. Treat the coast age as a range of a few years.</p>
     </div>
     <div class="col-r">
       <div class="out">
@@ -66,12 +66,12 @@
         <div class="card fi-card"><div class="l">Your FI number at <span id="fiA"></span></div><div class="v" id="fin">–</div><div class="s" id="finS"></div></div>
         <div class="card scen-card">
           <h2>Three return scenarios</h2>
-          <p class="small"><b>Coast FI</b>: you can stop saving and only earn what you spend. <b>Full FI</b>: you can stop working altogether. Same inputs, returns one point lower and higher than yours.</p>
+          <p class="small"><b>Coast FI</b>: stop saving. <b>Full FI</b>: stop working.</p>
           <div class="scroll"><table class="scen"><thead><tr><th scope="col">Scenario</th><th scope="col" class="num">Return</th><th scope="col" class="num">Coast today</th><th scope="col" class="num">Coast FI</th><th scope="col" class="num">Full FI</th></tr></thead><tbody id="scen"></tbody></table></div>
         </div>
         <div class="card chart-card">
           <h2>Your investments vs the coast line</h2>
-          <p class="small">The dashed line is how much you need at each age to coast. You’re coasting once your investments cross it; after that the chart assumes you stop saving.</p>
+          <p class="small">You’re coasting once your investments cross the dashed line.</p>
           <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg><div class="tip" id="tip" hidden></div></div>
           <div class="legend"><span><i class="lg-inv"></i>Your investments</span><span><i class="lg-coast"></i>Coast line</span></div>
         </div>
@@ -79,10 +79,10 @@
       <section class="watch" aria-labelledby="watchH">
         <h3 id="watchH">Doctor-specific things to watch</h3>
         <div class="minis">
-          <article class="mini"><h4>Corporate dividend tax</h4><p>Corporate investments count here at face value, but you’ll pay dividend tax taking them out. The retirement tax rate is meant to cover that.</p></article>
-          <article class="mini"><h4>Check your CPP</h4><p>CPP is smaller if you’ve paid yourself mostly dividends. Check your Service Canada statement before entering the pension figure.</p></article>
-          <article class="mini"><h4>Overhead at 0.6 FTE</h4><p>Working 0.6 rarely cuts overhead by 40%. Fixed costs make part-time take-home lower than the simple share.</p></article>
-          <article class="mini"><h4>Keep disability insurance</h4><p>Once you stop saving, your earnings are the plan. Keep your coverage while you coast.</p></article>
+          <article class="mini"><h4>Corporate dividend tax</h4><p>Counted at face value; the retirement tax rate covers dividend tax.</p></article>
+          <article class="mini"><h4>Check your CPP</h4><p>Dividends mean less CPP. Check your Service Canada statement.</p></article>
+          <article class="mini"><h4>Overhead at 0.6 FTE</h4><p>Fixed costs make part-time pay less than the simple share.</p></article>
+          <article class="mini"><h4>Keep disability insurance</h4><p>Once you stop saving, your earnings are the plan.</p></article>
         </div>
       </section>
     </div>
@@ -90,7 +90,7 @@
 </main>
 <section class="band mist" id="practice">
  <div class="wrap two">
-  <div><h2>Your call: are they coasting?</h2><p class="small">Answer 3 example cases, on any tool, to unlock your results and the community answers for a year. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
+  <div><h2>Your call: are they coasting?</h2><p class="small">Answer 3 invented cases to unlock your results and the community answers.</p><p class="small" id="gscore"></p></div>
   <div class="case" id="gcase" aria-live="polite"></div>
  </div>
 </section>

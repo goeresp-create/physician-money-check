@@ -66,7 +66,7 @@ body.ed{
 /* gate */
 .ed .locked .gate{align-content:start;justify-content:center;padding-top:48px}
 .ed .locked .gate>*{position:relative}
-.ed .locked .gate::before{content:"";position:absolute;left:50%;top:28px;transform:translateX(-50%);width:min(380px,92%);height:220px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(58,36,22,.14)}
+.ed .locked .gate::before{content:"";position:absolute;left:50%;top:28px;transform:translateX(-50%);width:min(380px,92%);height:190px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(58,36,22,.14)}
 .ed .gate .small{color:var(--mute)}
 .ed .gate p{font-family:var(--serif);color:var(--ink)}
 .ed .gate a{background:var(--green);border-radius:999px}
@@ -96,13 +96,15 @@ body.ed{
 .ed .chk{color:var(--text)}
 .ed .chk input{accent-color:var(--green)}
 .ed button{border-color:var(--line);color:var(--text)}
-.ed .verdict{background:var(--ink);color:#fff;border-radius:16px;border-top:4px solid #52B788;box-shadow:0 8px 24px rgba(58,36,22,.12);padding:20px 24px}
-.ed .verdict.mid{background:var(--ink);border-top-color:var(--terra)}
-.ed .verdict.no{background:var(--ink);border-top-color:#D9534F}
-.ed .verdict .fig-num{font-family:var(--serif);font-weight:600;color:#F2A774;font-variant-numeric:lining-nums tabular-nums}
-.ed .verdict .vt{font-family:var(--serif);font-weight:600;color:#fff}
-.ed .verdict p{color:#F7F3EC;opacity:1}
-.ed .verdict .split{background:rgba(255,255,255,.18)}
+.ed .verdict{background:#EAF2EC;color:var(--text);border:1px solid #D3E3D8;border-top:4px solid #2D6A4F;border-radius:16px;box-shadow:var(--shadow);padding:20px 24px}
+.ed .verdict.mid{background:#FBF2EB;border-color:#F0DCCD;border-top-color:var(--terra)}
+.ed .verdict.no{background:#F9EDEB;border-color:#EFD6D2;border-top-color:#B5473A}
+.ed .verdict .fig-num{font-family:var(--serif);font-weight:600;color:var(--green);font-variant-numeric:lining-nums tabular-nums}
+.ed .verdict.mid .fig-num{color:var(--terra-t)}
+.ed .verdict.no .fig-num{color:var(--red)}
+.ed .verdict .vt{font-family:var(--serif);font-weight:600;color:var(--ink)}
+.ed .verdict p{color:var(--text);opacity:1}
+.ed .verdict .split{background:rgba(27,67,50,.1)}
 .ed .duo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px;box-shadow:var(--shadow);gap:0 20px}
 .ed .duo>div{padding:12px 0;border-bottom:1px solid var(--line)}
 .ed .duo>div:nth-last-child(-n+2){border-bottom:0}

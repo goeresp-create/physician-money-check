@@ -15,7 +15,7 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Pay off my line of credit, or invest?</h1>
-    <p class="lede">Paying down a line of credit is a <b>guaranteed, tax-free return</b> equal to its interest rate. Investing instead only wins if your investments beat that rate, after tax, with the risk that they don’t.</p>
+    <p class="lede">Paying down a line of credit is a <b>guaranteed, tax-free return</b> equal to its interest rate. Investing only wins if you beat it after tax.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -23,13 +23,13 @@
     <div>
       <form id="f" autocomplete="off">
         <label><span>Line of credit balance</span><input name="bal" type="number" inputmode="decimal" step="10000" value="180000"></label>
-        <label><span>Interest rate</span><input name="rate" type="number" inputmode="decimal" step="0.05" value="5.0"><span class="hint">% per year. Student lines are often prime or prime + a bit.</span></label>
+        <label><span>Interest rate</span><input name="rate" type="number" inputmode="decimal" step="0.05" value="5.0"><span class="hint">% per year, often prime.</span></label>
         <label><span>Monthly amount for debt + investing</span><input name="pay" type="number" inputmode="decimal" step="500" value="6000"></label>
         <label><span>Years to compare</span><input name="yrs" type="number" inputmode="numeric" value="10"></label>
         <label><span>Expected investment return</span><select name="r"><option value="0.05">5%</option><option value="0.06" selected>6%</option><option value="0.07">7%</option></select></label>
         <label><span>Where the investing happens</span><select name="acct"><option value="0" selected>TFSA / RRSP (no tax on growth)</option><option value="0.25">Taxable account</option></select></label>
       </form>
-      <p class="note">Interest on a student line of credit used for tuition and living costs isn’t tax-deductible. Education only.</p>
+      <p class="note">Student line of credit interest isn’t tax-deductible.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -41,14 +41,14 @@
   </div>
   <div class="wrap" style="margin-top:28px">
     <h2>Net worth, month by month</h2>
-    <p class="small">Investments minus what you still owe on the line of credit. Both paths use the same monthly amount.</p>
+    <p class="small">Investments minus what you owe. Same monthly amount both ways.</p>
     <div class="fig short"><svg id="ch" role="img" aria-label="Net worth over time for paying off the line of credit first versus investing"></svg></div>
     <div class="legend"><span><i style="background:var(--green)"></i>Pay it off first</span><span><i style="background:var(--ink)"></i>Invest, pay only interest</span></div>
     <h3>Beyond the math</h3>
     <ul class="note">
-      <li>Returns vary; the interest rate is certain unless prime rises. A bad first few years in the market can flip the result.</li>
-      <li>Banks can call a line of credit or raise its rate, and a big balance can limit your mortgage approval.</li>
-      <li>A common middle path: use RRSP room for the tax refund, then send the refund to the line of credit.</li>
+      <li>A bad few years in the market can flip the result.</li>
+      <li>A big balance can limit your mortgage approval.</li>
+      <li>Middle path: contribute to an RRSP, send the refund to the line.</li>
     </ul>
   </div>
 </main>
