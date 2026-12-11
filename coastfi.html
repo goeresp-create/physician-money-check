@@ -44,9 +44,7 @@
           <fieldset class="seg full"><legend>Average tax in retirement</legend><div class="pills">
             <label><input type="radio" name="tax" value="0.15"><span>15%</span></label><label><input type="radio" name="tax" value="0.20"><span>20%</span></label><label><input type="radio" name="tax" value="0.25" checked><span>25%</span></label><label><input type="radio" name="tax" value="0.30"><span>30%</span></label>
           </div></fieldset>
-          <fieldset class="seg full"><legend>Return above inflation</legend><div class="pills">
-            <label><input type="radio" name="r" value="0.03"><span>3%</span></label><label><input type="radio" name="r" value="0.04" checked><span>4%</span></label><label><input type="radio" name="r" value="0.05"><span>5%</span></label>
-          </div></fieldset>
+          <label class="rng full"><span>Return above inflation <output data-for="r">4%</output></span><input type="range" name="r" min="0.01" max="0.07" step="0.0025" value="0.04"></label>
           <fieldset class="seg full"><legend>Safe withdrawal rate</legend><div class="pills">
             <label><input type="radio" name="swr" value="0.035"><span>3.5% <small>retire before 55</small></span></label><label><input type="radio" name="swr" value="0.04" checked><span>4%</span></label>
           </div></fieldset>
@@ -135,7 +133,7 @@ function update(){
 function scen(v){
   const rows=[["Conservative",v.r-.01],["Yours",v.r],["Optimistic",v.r+.01]].map(([n,r])=>{const c=calc({...v,r});
     const coast=c.coast===v.age?"Now":c.coast!==null?"age "+c.coast:`not before ${v.fi}`;
-    return `<tr${n==="Yours"?' class="base"':""}><th scope="row">${n}</th><td class="num">${Math.round(r*100)}%</td><td class="num">${kmoney(c.need(v.age))}</td><td class="num">${coast}</td><td class="num">${c.fullAge?"age "+c.fullAge:"after 90"}</td></tr>`;});
+    return `<tr${n==="Yours"?' class="base"':""}><th scope="row">${n}</th><td class="num">${(r*100).toFixed(2).replace(/\.?0+$/,"")}%</td><td class="num">${kmoney(c.need(v.age))}</td><td class="num">${coast}</td><td class="num">${c.fullAge?"age "+c.fullAge:"after 90"}</td></tr>`;});
   $("#scen").innerHTML=rows.join("");
 }
 let last=null, geo=null;

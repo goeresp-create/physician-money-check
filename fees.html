@@ -25,7 +25,7 @@
         <label><span>Invested now</span><input name="now" type="number" inputmode="decimal" step="25000" value="400000"></label>
         <label><span>Added per year</span><input name="add" type="number" inputmode="decimal" step="5000" value="70000"></label>
         <label><span>Years until retirement</span><input name="yrs" type="number" inputmode="numeric" value="25"></label>
-        <label><span>Return before fees</span><select name="r"><option value="0.05">5%</option><option value="0.06" selected>6%</option><option value="0.07">7%</option></select></label>
+        <label class="rng"><span>Return before fees <output data-for="r">6%</output></span><input type="range" name="r" min="0.03" max="0.09" step="0.0025" value="0.06"></label>
         <label><span>What you pay now, all-in</span><input name="fee" type="number" inputmode="decimal" step="0.05" value="1.5"><span class="hint">Advisor fee + fund MER, % per year.</span></label>
         <label><span>Low-cost alternative</span><input name="diy" type="number" inputmode="decimal" step="0.05" value="0.2"><span class="hint">ETFs ~0.2%; robo-advisors ~0.5–0.7%.</span></label>
       </form>

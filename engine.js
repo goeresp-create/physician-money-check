@@ -28,11 +28,27 @@ const money = v => (v<0?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString("en
 const kmoney = v => { const a=Math.abs(v), s=v<0?"−":""; return a>=1e6? s+"$"+(a/1e6).toFixed(a>=1e7?1:2)+"M" : a>=1e4? s+"$"+Math.round(a/1e3)+"k" : money(v); };
 const pct = v => (v*100).toFixed(v<.1&&v>-.1?1:0)+"%";
 const $ = s => document.querySelector(s);
-function readForm(form){ const o={}; for(const el of form.elements){ if(!el.name) continue; if(el.type==="radio"){ if(el.checked) o[el.name]=el.value; continue; } o[el.name]= el.type==="checkbox"? el.checked : el.tagName==="SELECT"? el.value : parseFloat(el.value)||0; } return o; }
+function readForm(form){ const o={}; for(const el of form.elements){ if(!el.name) continue; if(el.type==="radio"){ if(el.checked) o[el.name]=el.value; continue; } o[el.name]= el.type==="checkbox"? el.checked : el.tagName==="SELECT"? el.value : parseFloat(String(el.value).replace(/[^0-9.\-]/g,""))||0; } return o; }
+// Dollar inputs show thousands separators (1,000,000); range sliders show their value as a percentage.
+function prepInputs(form){
+  for(const el of form.querySelectorAll('input[type=number]')){
+    const st=parseFloat(el.step)||0, v=parseFloat(el.value)||0;
+    if(st>=50||Math.abs(v)>=1000){ el.type="text"; el.inputMode="decimal"; el.dataset.money="1"; }
+  }
+}
+function fmtInputs(form){
+  for(const el of form.querySelectorAll('[data-money]')){ if(el===document.activeElement) continue;
+    const v=parseFloat(String(el.value).replace(/[^0-9.\-]/g,"")); el.value=isFinite(v)?v.toLocaleString("en-CA",{maximumFractionDigits:2}):""; }
+  for(const el of form.querySelectorAll('input[type=range]')){ const o=form.querySelector(`output[data-for="${el.name}"]`);
+    if(o) o.textContent=(+el.value*100).toFixed(2).replace(/\.?0+$/,"")+"%"; }
+}
 function persist(form, key, update){
+  prepInputs(form);
   try{ const s=JSON.parse(localStorage.getItem(key)||"{}"); for(const el of form.elements){ if(el.name && s[el.name]!==undefined){ if(el.type==="radio") el.checked=el.value===String(s[el.name]); else if(el.type==="checkbox") el.checked=s[el.name]; else el.value=s[el.name]; } } }catch(e){}
-  const run=()=>{ const v={}; for(const el of form.elements){ if(el.name && !(el.type==="radio" && !el.checked)) v[el.name]= el.type==="checkbox"?el.checked:el.value; } try{localStorage.setItem(key,JSON.stringify(v));}catch(e){} update(); };
-  form.addEventListener("input",run); form.addEventListener("change",run); form.addEventListener("submit",e=>e.preventDefault()); update();
+  const run=()=>{ const v={}; for(const el of form.elements){ if(el.name && !(el.type==="radio" && !el.checked)) v[el.name]= el.type==="checkbox"?el.checked:el.value; } try{localStorage.setItem(key,JSON.stringify(v));}catch(e){} fmtInputs(form); update(); };
+  form.addEventListener("input",run); form.addEventListener("change",run); form.addEventListener("submit",e=>e.preventDefault());
+  form.addEventListener("focusout",()=>setTimeout(()=>fmtInputs(form)));
+  fmtInputs(form); update();
 }
 function setForm(form, vals){ for(const [k,v] of Object.entries(vals)){ const el=form.elements[k]; if(!el) continue; if(el.type==="checkbox") el.checked=v; else el.value=String(v); } form.dispatchEvent(new Event("change")); }
 // Simple SVG line chart. series: [{pts:[[x,y]...], cls, color, dash, label}], opts: {xfmt,yfmt,xlab,zero,marks:[{x,label}]}

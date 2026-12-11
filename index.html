@@ -81,6 +81,21 @@
         <tbody id="lab"></tbody>
       </table>
     </div>
+    <div class="panel cmp">
+      <h3>What it costs in years of work</h3>
+      <p class="yrs" id="yrs" aria-live="polite"></p>
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col" class="num">Cheaper</th><th scope="col" class="num me">This house</th><th scope="col" class="num">Pricier</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Price</th><td class="num"><input id="cmpA" inputmode="numeric" aria-label="Cheaper house price"></td><td class="num me" id="cmpP"></td><td class="num"><input id="cmpB" inputmode="numeric" aria-label="Pricier house price"></td></tr>
+          <tr><th scope="row">Housing, all-in</th><td class="num" id="hA"></td><td class="num me" id="hP"></td><td class="num" id="hB"></td></tr>
+          <tr><th scope="row">Left over each month</th><td class="num" id="lA"></td><td class="num me" id="lP"></td><td class="num" id="lB"></td></tr>
+          <tr><th scope="row">Financially independent at</th><td class="num" id="fA"></td><td class="num me" id="fP"></td><td class="num" id="fB"></td></tr>
+          <tr><th scope="row">Net worth at 65</th><td class="num" id="nA"></td><td class="num me" id="nP"></td><td class="num" id="nB"></td></tr>
+        </tbody>
+      </table>
+      <p class="small">An illustration, not a forecast. You keep working full-time and invest whatever is left each month; investments earn 6% (4% above 2% inflation); income and spending rise with inflation; the mortgage payment stays fixed. Independent means investments cover today’s spending plus the house’s running costs at a 4% withdrawal and 25% tax, with the mortgage paid off. Net worth is in today’s dollars and counts the home at today’s price.</p>
+    </div>
   </div>
  </div>
  <div class="wrap" style="margin-top:28px">
@@ -178,8 +193,49 @@ function calc(){
   ["Extra housing, invested to 65",money(fv),["ok",""],"what the upgrade costs your future self at 5%"]];
  g("lab").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td><td><span class="flag ${r[2][0]}">${r[2][1]}</span></td><td class="ref">${esc(r[3])}</td></tr>`).join("");
  try{localStorage.setItem("pmc-afford",JSON.stringify(Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov"].map(k=>[k,g(k).value]).concat([["loc",loc],["mat",mat]]))))}catch(e){}
- draw();
+ draw(); compare({price,rate,am,prov,age,spend,netm,assets,down:n("down")});
 }
+// Years of work: project investments month by month for a given price until they can fund retirement.
+const INFL=.02, RET=.06, SWR=.04, RTAX=.25;
+function project(P,o){
+ const down=Math.min(o.down,P), mort=Math.max(0,P-down), pay=pmt(mort,o.rate,o.am);
+ const run0=P*.007/12+P*.01/12+300+P*.0005/12;               // property tax, upkeep, insurance, utilities (as above)
+ const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow(1+RET,1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
+ let inv=o.assets+(o.down-down)-ltt(P,o.prov)-P*.012, bal=mort, fi=null, at65=null;
+ const months=Math.max(0,(90-o.age)*12);
+ for(let m=0;m<=months;m++){
+  const gf=Math.pow(1+gi,m), run=run0*gf, need=(o.spend+run0)*12*gf/(1-RTAX)/SWR+bal;
+  if(fi===null && inv>=need){ fi=o.age+m/12; }
+  if(at65===null && o.age+m/12>=65){ at65=(inv-bal)/gf+P; }
+  if(fi!==null && at65!==null) break;
+  const mpay=bal>0?Math.min(pay,bal*(1+j)):0;
+  inv=inv*(1+ri)+(o.netm-o.spend)*gf-run-mpay;
+  if(bal>0) bal=Math.max(0,bal*(1+j)-mpay);
+ }
+ return {house:pay+run0,left:o.netm-o.spend-pay-run0,fi,at65};
+}
+let cmpTouched=false;
+const round50=v=>Math.max(50000,Math.round(v/50000)*50000);
+function compare(o){
+ const A=g("cmpA"),B=g("cmpB");
+ if(!cmpTouched||!n("cmpA")||!n("cmpB")){A.value=round50(o.price*.75).toLocaleString("en-CA");B.value=round50(o.price*1.25).toLocaleString("en-CA");}
+ const pa=n("cmpA"),pb=n("cmpB"), ra=project(pa,o), rp=project(o.price,o), rb=project(pb,o);
+ const age=v=>v===null?"not by 90":"age "+Math.floor(v);
+ g("cmpP").textContent=money(o.price);
+ [["A",ra],["P",rp],["B",rb]].forEach(([k,r])=>{g("h"+k).textContent=money(r.house)+"/mo";g("l"+k).textContent=money(r.left)+"/mo";g("f"+k).textContent=age(r.fi);g("n"+k).textContent=r.at65===null?"–":kmoney(r.at65);});
+ const yrs=(x,y)=>x!==null&&y!==null?y-x:null, more=yrs(rp.fi,rb.fi), less=yrs(ra.fi,rp.fi);
+ const f1=v=>Math.abs(v).toFixed(1).replace(/\.0$/,"");
+ let t;
+ if(rp.fi===null) t=`At ${money(o.price)}, your investments don’t reach independence by 90 under these assumptions.`+(ra.fi!==null?` At ${money(pa)}, they would by about ${Math.floor(ra.fi)}.`:"");
+ else{
+  t=`At ${money(o.price)} you’d be financially independent at about <b>${Math.floor(rp.fi)}</b>.`;
+  if(less!==null&&less>0.05) t+=` Buying at ${money(pa)} instead would free you about <b>${f1(less)} year${f1(less)==="1"?"":"s"} sooner</b>.`;
+  if(more!==null&&more>0.05) t+=` Stretching to ${money(pb)} would cost about <b>${f1(more)} more year${f1(more)==="1"?"":"s"} of work</b>.`;
+  else if(rb.fi===null) t+=` At ${money(pb)}, you wouldn’t get there by 90.`;
+ }
+ g("yrs").innerHTML=t;
+}
+["cmpA","cmpB"].forEach(id=>{const el=g(id);el.addEventListener("input",()=>{cmpTouched=true;calc();});el.addEventListener("blur",()=>{const v=n(id);el.value=v?v.toLocaleString("en-CA"):"";});});
 
 // Illustrative cases: generated from the overall pattern (median ~3.2x income), not from any real post.
 const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261211);
