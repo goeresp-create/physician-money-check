@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coast FI · Physician Money Check</title>
+<meta name="claude:search" content="A Coast FI calculator for Canadian doctors. Enter investments, savings and retirement spending to see your FI number, the coast number today, the age you can stop saving, and how much part-time work covers your spending, with a chart against the coast line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>When can I coast?</h1>
+    <p class="lede">You’re <b>coasting</b> once what you’ve already invested will grow into your retirement number on its own. From then on you only need to earn what you spend, which for many doctors means working 0.6 instead of 1.0.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <div class="full presets"><button type="button" data-p="early">Early career</button><button type="button" data-p="mid">Mid career</button><button type="button" data-p="late">Late starter</button></div>
+        <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="40"></label>
+        <label><span>Fully retire at</span><input name="fi" type="number" inputmode="numeric" value="60"></label>
+        <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">RRSP, TFSA, non-registered and corporate investments. Not your home.</span></label>
+        <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"></label>
+        <label><span>Spending per year now</span><input name="now" type="number" inputmode="decimal" step="5000" value="150000"></label>
+        <label><span>Spending per year in retirement</span><input name="spend" type="number" inputmode="decimal" step="5000" value="120000"><span class="hint">After tax, today’s dollars.</span></label>
+        <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, per year.</span></label>
+        <label><span>Full-time take-home now</span><input name="take" type="number" inputmode="decimal" step="10000" value="240000"><span class="hint">After tax and overhead.</span></label>
+        <label><span>Average tax in retirement</span><select name="tax"><option value="0.15">15%</option><option value="0.20">20%</option><option value="0.25" selected>25%</option><option value="0.30">30%</option></select></label>
+        <label><span>Return above inflation</span><select name="r"><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
+        <label><span>Safe withdrawal rate</span><select name="swr"><option value="0.035">3.5% (retire before 55)</option><option value="0.04" selected>4%</option></select></label>
+      </form>
+      <p class="note">Everything is in today’s dollars. Real returns vary a lot year to year; treat the coast age as a range of a few years. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Your FI number at <span id="fiA"></span></div><div class="v" id="fin">–</div><div class="s" id="finS"></div></div>
+        <div><div class="l">Coast number today</div><div class="v" id="cn">–</div><div class="s" id="cnS"></div></div>
+        <div><div class="l">Once coasting, you need to work</div><div class="v" id="fte">–</div><div class="s" id="fteS"></div></div>
+        <div><div class="l">Or keep saving and fully retire at</div><div class="v" id="full">–</div><div class="s">At today’s savings rate</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Your investments vs the coast line</h2>
+    <p class="small">The dashed line is how much you need at each age to coast. You’re coasting once your investments cross it; after that the chart assumes you stop saving.</p>
+    <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Your investments</span><span><i style="background:var(--ink)"></i>Coast line</span></div>
+    <h3>Doctor-specific things to watch</h3>
+    <ul class="note">
+      <li><b>Corporate investments</b> count here at face value, but you’ll pay dividend tax taking them out. The retirement tax rate above is meant to cover that.</li>
+      <li><b>CPP is smaller</b> if you’ve paid yourself mostly dividends. Check your Service Canada statement before you put in the pension figure.</li>
+      <li><b>Working 0.6</b> rarely cuts overhead by 40%. Fixed overhead makes part-time take-home lower than the simple share.</li>
+      <li>Keep <b>disability insurance</b> while you’re coasting: your future savings are gone, so your earnings are now the plan.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+const f=$("#f");
+const P={early:{age:33,fi:60,assets:150000,save:80000,now:140000,spend:120000,pen:25000,take:230000,tax:"0.25",r:"0.04",swr:"0.04"},
+         mid:{age:42,fi:60,assets:1400000,save:100000,now:170000,spend:140000,pen:25000,take:280000,tax:"0.25",r:"0.04",swr:"0.04"},
+         late:{age:48,fi:65,assets:500000,save:120000,now:160000,spend:130000,pen:30000,take:290000,tax:"0.25",r:"0.04",swr:"0.04"}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
+function calc(v){
+  const gross=v.spend/(1-v.tax), base=Math.max(0,gross-v.pen)/v.swr, bridge=v.fi<65?v.pen*(65-v.fi):0, FI=base+bridge;
+  const need=a=>FI/Math.pow(1+v.r,Math.max(0,v.fi-a));
+  let A=v.assets, coast=null, pts=[], line=[], fullAge=null;
+  for(let a=v.age;a<=Math.max(v.fi,v.age+1);a++){
+    if(coast===null && A>=need(a)) coast=a;
+    pts.push([a,A]); line.push([a,need(a)]);
+    A=A*(1+v.r)+(coast===null?v.save:0);
+  }
+  let B=v.assets; for(let a=v.age;a<=90;a++){ if(B>=base+(a<65?v.pen*(65-a):0)){fullAge=a;break;} B=B*(1+v.r)+v.save; }
+  return {FI,base,bridge,gross,need,coast,pts,line,fullAge};
+}
+function update(){
+  const v=readForm(f); ["tax","r","swr"].forEach(k=>v[k]=+v[k]);
+  const s=calc(v), nowNeed=s.need(v.age), share=v.assets/nowNeed, fte=Math.min(1,v.now/Math.max(1,v.take));
+  $("#fiA").textContent="age "+v.fi; $("#fin").textContent=kmoney(s.FI);
+  $("#finS").textContent=`${money(s.gross)}/yr before tax`+(s.bridge?`, incl. ${kmoney(s.bridge)} to bridge to 65`:"");
+  $("#cn").textContent=kmoney(nowNeed); $("#cnS").textContent=`You have ${Math.round(share*100)}% of it`;
+  $("#fte").textContent=fte.toFixed(2)+" FTE"; $("#fteS").textContent=`Enough to cover ${money(v.now)} of spending`;
+  $("#full").textContent=s.fullAge?("age "+s.fullAge):"after 90";
+  let cls,num,word,msg;
+  if(s.coast===v.age){cls="";num="Now";word="You’re coasting";msg=`What you have will grow to ${kmoney(s.FI)} by ${v.fi} without another dollar saved. You could drop to about ${fte.toFixed(1)} FTE and still cover today’s spending.`;}
+  else if(s.coast!==null){cls=s.coast-v.age<=5?"":"mid";num=String(s.coast);word=`Coast at ${s.coast}`;msg=`${s.coast-v.age} more year${s.coast-v.age>1?"s":""} of saving ${money(v.save)}/yr, then you only need to earn what you spend.`;}
+  else {cls="no";num="—";word=`Not before ${v.fi}`;msg=`At this savings rate you won’t reach the coast line before ${v.fi}. Save more, retire later, or plan to spend less in retirement.`;}
+  $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
+  draw(s);
+}
+let last=null; function draw(s){ last=s||last; if(!last) return;
+  lineChart($("#ch"),[{pts:last.line,color:"var(--ink)",dash:true,w:2},{pts:last.pts,color:"var(--green)",area:true,label:"Your investments"}],
+   {xfmt:v=>"age "+v,marks:last.coast!==null?[{x:last.coast,label:"coast"}]:[]}); }
+new ResizeObserver(()=>draw()).observe($("#ch"));
+persist(f,"pmc-coast",update);
+</script>
+</body>
+</html>

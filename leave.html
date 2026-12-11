@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parental leave planner · Physician Money Check</title>
+<meta name="claude:search" content="A parental leave cash-flow planner for Canadian physicians and residents. Enter billings, overhead, benefits and household spending to see cash in the bank month by month through leave and the return to work, with a verdict of covered, tight or short.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html" aria-current="page">Parental leave</a><a href="coastfi.html">Coast FI</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Can we afford parental leave?</h1>
+    <p class="lede">Most fee-for-service doctors get <b>no EI</b>, overhead keeps running, and billings arrive a month late on the way out <i>and</i> the way back. This shows your cash month by month, from the start of leave until you’re back at full speed.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label class="full"><span>Who is taking leave?</span><select name="role"><option value="ffs" selected>Physician, fee-for-service</option><option value="res">Resident (EI + any top-up)</option><option value="sal">Salaried physician with EI</option></select></label>
+        <label><span id="incL">Gross billings per year</span><input name="inc" type="number" inputmode="decimal" step="10000" value="380000"></label>
+        <label><span>Leave length (weeks)</span><input name="weeks" type="number" inputmode="numeric" value="26"></label>
+        <label class="ffs"><span>Fixed overhead that keeps running, per month</span><input name="fixed" type="number" inputmode="decimal" step="500" value="7000"><span class="hint">Rent, staff, EMR. Less if a locum covers it.</span></label>
+        <label class="ffs"><span>Overhead that stops when you stop</span><select name="varp"><option value="0.05">5% of billings</option><option value="0.10" selected>10%</option><option value="0.20">20%</option></select></label>
+        <label class="ffs"><span>Billing payment lag</span><select name="lag"><option value="0">None</option><option value="1" selected>1 month</option><option value="2">2 months</option></select></label>
+        <label class="ffs"><span>Province (sets the benefit)</span><select name="prov"><option value="ON" selected>Ontario</option><option value="BC">British Columbia</option><option value="X">Other / enter my own</option></select></label>
+        <label><span id="benL">Leave benefit per week</span><input name="ben" type="number" inputmode="decimal" step="50" value="2000"><span class="hint" id="benH"></span></label>
+        <label><span>Benefit lasts (weeks)</span><input name="benw" type="number" inputmode="numeric" value="17"></label>
+        <label class="emp"><span>Employer top-up to (% of salary)</span><input name="top" type="number" inputmode="decimal" step="5" value="0"><span class="hint">Check your collective agreement.</span></label>
+        <label><span>Easing back: months part-time</span><input name="rampm" type="number" inputmode="numeric" value="2"></label>
+        <label><span>…at what share of full time</span><select name="rampp"><option value="0.4">40%</option><option value="0.6" selected>60%</option><option value="0.8">80%</option></select></label>
+        <label><span>Partner’s take-home pay per month</span><input name="partner" type="number" inputmode="decimal" step="500" value="6000"></label>
+        <label><span>Household spending per month</span><input name="spend" type="number" inputmode="decimal" step="500" value="14000"><span class="hint">Everything, including mortgage and childcare.</span></label>
+        <label class="full"><span>Cash you can use (savings, not retirement accounts)</span><input name="cash" type="number" inputmode="decimal" step="5000" value="40000"></label>
+      </form>
+      <p class="note">Ontario tax rates. Benefits change: check the current <a href="https://www.ontario.ca/page/pregnancy-and-parental-leave-ontario-physicians">Ontario</a> or <a href="https://www.doctorsofbc.ca/your-benefits/negotiated-benefits/parental-leave-program">Doctors of BC</a> program. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Lowest cash point</div><div class="v" id="low">–</div><div class="s" id="lowS"></div></div>
+        <div><div class="l">Take-home lost vs not taking leave</div><div class="v" id="lost">–</div><div class="s">After tax, until back at full speed</div></div>
+      </div>
+      <div class="panel"><table><thead><tr><th>Per month</th><th class="num">Normal</th><th class="num">On leave</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Cash in the bank, month by month</h2>
+    <p class="small" id="cap"></p>
+    <div class="fig"><svg id="ch" role="img" aria-label="Cash balance by month during and after leave"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>With leave</span><span><i style="background:var(--mute)"></i>If you kept working</span></div>
+    <h3>Worth checking before leave</h3>
+    <ul class="note">
+      <li><b>Disability insurance</b> usually doesn’t pay for a normal pregnancy, but often covers complications. Read the pregnancy clause now.</li>
+      <li><b>Overhead expense insurance</b> may cover fixed overhead during a disability-related absence.</li>
+      <li>A <b>locum</b> who pays a share of billings toward your overhead can cut the fixed cost a lot.</li>
+      <li>Your <b>partner’s</b> EI parental weeks and employer top-up can carry part of the leave.</li>
+      <li>The <b>Canada Child Benefit</b> rises in a low-income year; it is not counted here.</li>
+      <li>Québec physicians can join <b>QPIP</b> as self-employed workers; this tool doesn’t model it.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
+const PROV={ON:{h:"Ontario: 75% of average weekly billings, up to $2,000/wk. Length depends on your agreement; check."},BC:{h:"Doctors of BC: up to $1,300/wk for 17 weeks, pro-rated below ~$123k income."},X:{h:"Enter your program’s weekly amount."}};
+function autoBenefit(){
+  const v=readForm(f);
+  if(v.role==="ffs"){
+    if(v.prov==="ON") setForm(f,{ben:Math.round(Math.min(2000,.75*v.inc/52)),benw:17});
+    else if(v.prov==="BC") setForm(f,{ben:Math.round(1300*Math.min(1,v.inc/122909)),benw:17});
+  } else setForm(f,{ben:Math.round(Math.min(EI_MAX,.55*v.inc/52)),benw:Math.min(v.weeks,52)});
+}
+f.elements.prov.addEventListener("change",autoBenefit);
+f.elements.role.addEventListener("change",()=>{ if(f.elements.role.value!=="ffs") setForm(f,{inc:70000}); else setForm(f,{inc:380000}); autoBenefit(); });
+
+function simulate(v){
+  const ffs=v.role==="ffs", Lm=v.weeks/4.345, Bm=v.benw/4.345, H=Math.ceil(Lm+v.rampm+(ffs?+v.lag:0)+3);
+  const workM=t=>{ if(t<0) return 1; const a=t,b=t+1; const off=Math.max(0,Math.min(b,Lm)-a); const ramp=Math.max(0,Math.min(b,Lm+v.rampm)-Math.max(a,Lm)); return Math.max(0,1-off-ramp)+ramp*v.rampp; };
+  const monthIncome=(t,leave)=>{
+    const w=leave?workM(t):1;
+    if(ffs){
+      const lagW=leave?workM(t-v.lag):1, paid=v.inc/12*lagW;
+      return paid*(1-v.varp)-v.fixed;
+    }
+    return v.inc/12*w;
+  };
+  const benefit=t=>{ const a=t,b=t+1; const on=Math.max(0,Math.min(b,Bm)-a); let x=on*v.ben*4.345;
+    if(!ffs && v.top>0){ const lv=Math.max(0,Math.min(b,Lm)-a); x+=Math.max(0, lv*(v.top/100*v.inc/12) - on*v.ben*4.345); }
+    return x; };
+  const normPre=monthIncome(0,false), normRate=personalTax(normPre*12)/(normPre*12||1);
+  let leavePre=0; for(let t=0;t<12;t++) leavePre+=monthIncome(t,true)+benefit(t);
+  const leaveRate=leavePre>0?personalTax(leavePre)/leavePre:0;
+  let cash=v.cash, base=v.cash, pts=[[0,cash]], bpts=[[0,base]], low=cash, lowT=0, lost=0, rows={inc:0,ben:0,n:0};
+  for(let t=0;t<H;t++){
+    const pre=monthIncome(t,true), b=benefit(t), take=(pre+b)*(1-(pre+b>0?leaveRate:0));
+    const normTake=normPre*(1-normRate);
+    cash+=take+v.partner-v.spend; base+=normTake+v.partner-v.spend; lost+=normTake-take;
+    if(t<Lm){rows.inc+=pre;rows.ben+=b;rows.n++;}
+    pts.push([t+1,cash]); bpts.push([t+1,base]); if(cash<low){low=cash;lowT=t+1;}
+  }
+  const leaveTake=rows.n?((rows.inc+rows.ben)/rows.n)*(1-leaveRate):0;
+  return {pts,bpts,low,lowT,lost,H,Lm,normPre,normTake:normPre*(1-normRate),leaveInc:rows.n?rows.inc/rows.n:0,leaveBen:rows.n?rows.ben/rows.n:0,leaveTake};
+}
+function update(){
+  const v=readForm(f), ffs=v.role==="ffs";
+  document.querySelectorAll(".ffs").forEach(e=>e.hidden=!ffs); document.querySelectorAll(".emp").forEach(e=>e.hidden=ffs);
+  $("#incL").textContent=ffs?"Gross billings per year":"Salary per year";
+  $("#benL").textContent=ffs?"Leave benefit per week":"EI per week";
+  $("#benH").textContent=ffs?PROV[v.prov].h:`EI pays 55% of insured earnings, max about $${EI_MAX}/wk in 2026. Up to 15 weeks maternity + 35 parental.`;
+  const s=simulate(v), monthsCover=s.low/Math.max(1,v.spend);
+  let cls,word,msg;
+  if(s.low>=3*v.spend){cls="";word="Covered";msg=`Your cash never drops below ${money(s.low)}, about ${monthsCover.toFixed(1)} months of spending.`;}
+  else if(s.low>=0){cls="mid";word="Tight";msg=`Cash bottoms out at ${money(s.low)} in month ${s.lowT}. Aim to keep at least 3 months of spending (${money(3*v.spend)}) as a cushion.`;}
+  else {cls="no";word="Short";msg=`You’d run out of cash. Save about ${money(-s.low+3*v.spend)} more before leave, or trim spending or overhead.`;}
+  $("#vd").className="verdict "+cls; $("#vt").textContent=word; $("#vp").textContent=msg;
+  $("#vnum").textContent=s.low<0?"−"+kmoney(-s.low).replace("−",""):monthsCover.toFixed(1)+" mo";
+  $("#low").textContent=money(s.low); $("#lowS").textContent=`Month ${s.lowT} after leave starts`;
+  $("#lost").textContent=money(s.lost);
+  const rows=[
+    [ffs?"Billings received, after overhead":"Salary",money(s.normPre),money(s.leaveInc)],
+    ["Leave benefit","$0",money(s.leaveBen)],
+    ["Your take-home after tax",money(s.normTake),money(s.leaveTake)],
+    ["Partner’s take-home",money(v.partner),money(v.partner)],
+    ["Household spending",money(-v.spend),money(-v.spend)],
+    ["Left over",money(s.normTake+v.partner-v.spend),money(s.leaveTake+v.partner-v.spend)]];
+  $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
+  $("#cap").textContent=`“On leave” is the average month of the ${v.weeks}-week leave.`+(ffs&&+v.lag?` With a ${v.lag}-month billing lag, the dip continues after you’re back.`:"");
+  draw(s);
+}
+let last=null; function draw(s){ last=s||last; if(!last) return;
+  lineChart($("#ch"),[{pts:last.bpts,color:"var(--mute)",dash:true,w:2},{pts:last.pts,color:"var(--green)",area:true,label:"With leave"}],
+   {xfmt:v=>"mo "+v,zero:true,marks:[{x:Math.min(last.Lm,last.H),label:"back to work"}]}); }
+new ResizeObserver(()=>draw()).observe($("#ch"));
+persist(f,"pmc-leave",update);
+</script>
+</body>
+</html>

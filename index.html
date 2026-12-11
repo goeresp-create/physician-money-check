@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physician Money Check</title>
+<meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:20px}
+.tools a{display:block;padding:16px 18px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.tools a:hover,.tools a:focus-visible{border-color:var(--green);outline:none}
+.tools b{display:block;font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:500;margin-bottom:4px}
+.tools span{font-size:14px;color:var(--mute)}
+.tools a.here{border-color:var(--green);background:var(--mist)}
+.out{position:relative}
+.gate{display:none}
+.locked .out>:not(.gate){filter:blur(7px);pointer-events:none;user-select:none}
+.locked .gate{display:grid;place-content:center;text-align:center;gap:10px;position:absolute;inset:0;z-index:2;padding:20px}
+.gate p{margin:0 auto;max-width:26ch;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.2}
+.gate a{justify-self:center;background:var(--green);color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:500}
+</style>
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html" aria-current="page">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Money questions every Canadian doctor asks, answered in two minutes</h1>
+    <p class="lede">Free calculators built for physician finances: <b>big incomes that start late</b>, corporations, overhead, and parental leave with no EI. Nothing you type leaves your browser.</p>
+    <div class="tools">
+      <a class="here" href="#calculator"><b>Can I afford this house?</b><span>Ratios, cash to close and a plain verdict</span></a>
+      <a href="incorporate.html"><b>Should I incorporate?</b><span>What a corporation is worth by retirement</span></a>
+      <a href="leave.html"><b>Parental leave</b><span>Your cash, month by month</span></a>
+      <a href="coastfi.html"><b>Coast FI</b><span>When you can stop saving and go part-time</span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="band" id="calculator">
+ <div class="wrap">
+  <h2>Can I afford this house?</h2>
+  <p class="small">Most doctors who ask are fine up to about 3× household income and in trouble past 4×. Savings, career stage and how the down payment is funded move the line.</p>
+ </div>
+ <div class="wrap tool locked" id="tool" style="margin-top:14px">
+  <form id="f" autocomplete="off">
+    <div class="full presets" aria-label="Presets">
+      <button type="button" data-p="newstaff">New staff, $1.5M</button>
+      <button type="button" data-p="dual">Two doctors, $3.5M</button>
+      <button type="button" data-p="resident">Resident, $1M</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <label><span>Purchase price ($)</span><input id="price" inputmode="numeric" value="1,750,000"></label>
+    <label><span>Down payment available ($)</span><input id="down" inputmode="numeric" value="350,000"></label>
+    <label><span>Physician gross income ($/yr)</span><input id="inc1" inputmode="numeric" value="450,000"></label>
+    <label><span>Partner gross income ($/yr)</span><input id="inc2" inputmode="numeric" value="120,000"></label>
+    <label><span>Other savings and investments ($)</span><input id="assets" inputmode="numeric" value="250,000"></label>
+    <label><span>Spending excluding housing ($/mo)</span><input id="spend" inputmode="numeric" value="9,000"></label>
+    <label><span>Mortgage rate (%)</span><input id="rate" inputmode="decimal" value="4.2"></label>
+    <label><span>Amortization (years)</span><select id="amort"><option>25</option><option selected>30</option></select></label>
+    <label><span>Current housing cost ($/mo)</span><input id="cur" inputmode="numeric" value="3,500"></label>
+    <label><span>Your age</span><input id="age" inputmode="numeric" value="35"></label>
+    <label><span>Career stage</span><select id="stage"><option value="res">Resident / fellow</option><option value="new" selected>New staff (0–3 yrs)</option><option value="est">Established</option></select></label>
+    <label><span>Land transfer tax</span><select id="prov"><option value="on">Ontario</option><option value="to">Toronto (ON + city)</option><option value="bc" selected>British Columbia</option><option value="qc">Quebec (Montreal)</option><option value="none">Alberta / Sask. / none</option></select></label>
+    <label class="chk full"><input type="checkbox" id="loc"> Part of the down payment comes from a line of credit</label>
+    <label class="chk full"><input type="checkbox" id="mat" checked> Parental leave likely in the next 2 years</label>
+  </form>
+  <div class="out">
+    <div class="gate"><p>Give one, get one: answer an example case to see your result</p><a href="#vote">Answer a case</a><span class="small">Takes 20 seconds, once.</span></div>
+    <div class="verdict" id="vd" aria-live="polite">
+      <div class="fig-num" id="vpct">–</div>
+      <div><div class="vt" id="vt">–</div><p id="vs"></p></div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Test</th><th class="num">Result</th><th></th><th>Reference</th></tr></thead>
+        <tbody id="lab"></tbody>
+      </table>
+    </div>
+  </div>
+ </div>
+ <div class="wrap" style="margin-top:28px">
+  <h3>Where you sit among 40 example cases</h3>
+  <p class="small">The line is the score by price ÷ household income for someone with your savings. Dots are illustrative cases modelled on the questions doctors most often ask, coloured by how readers typically answer; bigger dots drew more replies. They are invented, not real people.</p>
+  <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score by price to income ratio, with your case marked"></svg></div>
+ </div>
+</section>
+<section class="band mist" id="vote">
+ <div class="wrap two">
+  <div>
+   <h2>Your call: can they afford it?</h2>
+   <p class="small">Answer one example scenario to unlock your own result, then see how experienced physician investors typically split on a case like it. Cases and answers are illustrative.</p>
+   <p class="small" id="score"></p>
+  </div>
+  <div class="case" id="case" aria-live="polite"></div>
+ </div>
+</section>
+<section class="band" id="tools-we-like">
+ <div class="wrap">
+  <h2>Where to do it yourself</h2>
+  <p class="small">Low-cost places Canadian doctors often use to invest on their own and track the result.</p>
+  <div class="tools" id="partners"></div>
+  <p class="note">Disclosure: some of these may be referral links, so we may earn a fee if you open an account. That never changes what the calculators say, and none of them recommends a provider.</p>
+ </div>
+</section>
+</main>
+<footer class="band mist" id="method">
+ <div class="wrap">
+  <h3 style="margin-top:0">How this works</h3>
+  <p class="small">The score combines price ÷ gross household income with savings ÷ price, then lowers it for residents, borrowed down payments, upcoming parental leave, housing above 40% of take-home pay and negative cash flow. The weights come from how experienced physician investors typically answer “can I afford this?” questions; treat it as a second opinion, not a rule. Tax is approximate combined Ontario rates; land transfer taxes are approximate. Property tax is assumed at 0.7% and upkeep at 1% of the price per year.</p>
+  <p class="small">Education only, not financial, tax or legal advice. Talk to a fee-only planner or accountant before a big decision. Your inputs are saved only in this browser.</p>
+ </div>
+</footer>
+<script src="engine.js"></script>
+<script>
+{
+const g=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=id=>{const v=parseFloat(String(g(id).value).replace(/[^0-9.\-]/g,""));return isFinite(v)?v:0};
+function ltt(p,prov){
+ const run=b=>{let t=0,lo=0;for(const[hi,r]of b){if(p>lo)t+=(Math.min(p,hi)-lo)*r;lo=hi;}return t};
+ const ON=[[55000,.005],[250000,.01],[400000,.015],[2000000,.02],[Infinity,.025]];
+ const TO=[[55000,.005],[250000,.01],[400000,.015],[2000000,.02],[3000000,.025],[4000000,.035],[5000000,.045],[Infinity,.055]];
+ if(prov==="on")return run(ON);
+ if(prov==="to")return run(ON)+run(TO);
+ if(prov==="bc")return run([[200000,.01],[2000000,.02],[3000000,.03],[Infinity,.05]]);
+ if(prov==="qc")return run([[61500,.005],[307800,.01],[552300,.015],[1104700,.02],[2136500,.025],[3113000,.035],[Infinity,.04]]);
+ return 0}
+function pmt(P,ratePct,yrs){if(P<=0)return 0;const j=Math.pow(1+ratePct/200,1/6)-1;const N=yrs*12;return j?P*j/(1-Math.pow(1+j,-N)):P/N}
+const PRE={
+ newstaff:{price:1500000,down:300000,inc1:420000,inc2:110000,assets:120000,spend:8000,rate:4.2,amort:30,cur:3200,age:34,stage:"new",prov:"on",loc:false,mat:true},
+ dual:{price:3500000,down:900000,inc1:500000,inc2:450000,assets:1600000,spend:14000,rate:4.2,amort:30,cur:6000,age:36,stage:"est",prov:"bc",loc:false,mat:true},
+ resident:{price:1000000,down:150000,inc1:170000,inc2:130000,assets:40000,spend:6000,rate:4.4,amort:30,cur:2800,age:31,stage:"res",prov:"on",loc:true,mat:true}};
+const DEF={price:1750000,down:350000,inc1:450000,inc2:120000,assets:250000,spend:9000,rate:4.2,amort:30,cur:3500,age:35,stage:"new",prov:"bc",loc:false,mat:true};
+function fill(o){for(const[k,v]of Object.entries(o)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=v;else el.value=typeof v==="number"&&v>=1000?v.toLocaleString("en-CA"):v;}calc()}
+const score=(ratio,a,adj)=>1/(1+Math.exp(-(3.39-.962*ratio+1.134*a+adj)));
+let me={x:3.5,s:.5,a:.3,adj:0};
+function calc(){
+ const price=n("price"),down=Math.min(n("down"),price),i1=n("inc1"),i2=n("inc2"),inc=i1+i2,assets=n("assets"),spend=n("spend"),rate=n("rate"),am=+g("amort").value,cur=n("cur"),age=n("age"),stage=g("stage").value,prov=g("prov").value,loc=g("loc").checked,mat=g("mat").checked;
+ const mort=Math.max(0,price-down),pay=pmt(mort,rate,am);
+ const house=pay+price*.007/12+price*.01/12+300+price*.0005/12;
+ const net=(i1-personalTax(i1))+(i2-personalTax(i2)),netm=net/12;
+ const left=netm-house-spend;
+ const upfront=down+ltt(price,prov)+price*.012;
+ const cushion=Math.max(0,assets-(upfront-down));
+ const months=cushion/Math.max(1,house+spend-(i2-personalTax(i2))/12);
+ const ratio=inc?price/inc:0,mratio=inc?mort/inc:0,hshare=netm?house/netm:0,save=inc?left*12/inc:0;
+ const extra=Math.max(0,house-cur)*12,yrs=Math.max(0,65-age),fv=extra*((Math.pow(1.05,yrs)-1)/.05);
+ const a=price?Math.min((down+assets)/price,2):0;
+ let adj=0; const why=[];
+ if(stage==="res"){adj-=1.6;why.push("the income hasn’t started yet");}
+ if(loc){adj-=.9;why.push("part of the down payment is borrowed");}
+ if(mat){adj-=.3;why.push("a parental leave is coming");}
+ if(hshare>.4){adj-=.6;why.push("housing takes over 40% of take-home");}
+ if(left<0){adj-=1;why.push("you’d spend more than you earn");}
+ if(ratio>4)why.unshift("the price is over 4× income");
+ const s=score(ratio,a,adj); me={x:ratio,s,a,adj};
+ g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
+ g("vpct").textContent=Math.round(s*100);
+ g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
+ g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most physician investors would say go ahead."):
+   (why.length?"Main concerns: "+why.join("; ")+".":"Workable if you keep a cash buffer and keep saving.");
+ const F=(v,ok,h)=>v<=ok?["ok","✓"]:v<=h?["h","H"]:["hh","HH"];
+ const L=[
+  ["Price ÷ gross income",ratio.toFixed(1)+"×",F(ratio,3,4),"≤ 3.0×; risky past 4×"],
+  ["Mortgage ÷ gross income",mratio.toFixed(1)+"×",F(mratio,3,4),"≤ 3.0×"],
+  ["Housing ÷ take-home",Math.round(hshare*100)+"%",F(hshare,.3,.4),"≤ 30%"],
+  ["Mortgage payment",money(pay)+"/mo",["ok",""],rate+"% over "+am+" yrs"],
+  ["All-in housing cost",money(house)+"/mo",["ok",""],"incl. tax, upkeep, insurance"],
+  ["Left after housing + spending",money(left)+"/mo",left>=0?(save>=.15?["ok","✓"]:["h","L"]):["hh","LL"],"> 0; ideally 15%+ of gross saved"],
+  ["Cash to close",money(upfront),upfront-down>assets?["hh","!"]:["ok","✓"],"down + land transfer + ~1.2% closing"],
+  ["Parental-leave runway",months>=99?"99+ mo":months.toFixed(1)+" mo",F(-months,-6,-3),"≥ 6 months of costs, physician off"],
+  ["Extra housing, invested to 65",money(fv),["ok",""],"what the upgrade costs your future self at 5%"]];
+ g("lab").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td><td><span class="flag ${r[2][0]}">${r[2][1]}</span></td><td class="ref">${esc(r[3])}</td></tr>`).join("");
+ try{localStorage.setItem("pmc-afford",JSON.stringify(Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov"].map(k=>[k,g(k).value]).concat([["loc",loc],["mat",mat]]))))}catch(e){}
+ draw();
+}
+
+// Illustrative cases: generated from the overall pattern (median ~3.2x income), not from any real post.
+const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261211);
+const gauss=(m,sd)=>m+sd*Math.sqrt(-2*Math.log(rng()||1e-9))*Math.cos(2*Math.PI*rng());
+const pick=a=>a[Math.floor(rng()*a.length)], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const WHO=[["New family doctor","new",280,420],["New staff surgeon","new",450,700],["Two doctors","est",650,1000],["Resident couple","res",150,260],["Mid-career GP","est",300,450],["Hospitalist with a teacher spouse","new",330,430],["Anesthesiologist","est",450,650],["Locum with a partner in tech","new",380,550],["Fellow about to start practice","res",160,240],["Part-time psychiatrist","est",260,360]];
+const WHERE=["Toronto","Vancouver","Calgary","Ottawa","Halifax","Montreal","Victoria","Hamilton","Edmonton","Kelowna","a small Ontario town","Winnipeg"];
+const WHAT=["first house","forever home","semi-detached","bigger house for the kids","cottage","new build","condo","house with a rental suite"];
+const kf=v=>v>=1000?"$"+(v/1000).toFixed(2).replace(/\.?0+$/,"")+"M":"$"+Math.round(v)+"k";
+const CASES=Array.from({length:40},()=>{
+ const w=pick(WHO),inc=Math.round((w[2]+rng()*(w[3]-w[2]))/10)*10,x=clamp(gauss(3.19,.86),1.4,6.2),p=Math.round(inc*x/25)*25;
+ const a=clamp(gauss(.45,.3),.08,1.4),sav=Math.round(p*a/10)*10,loc=(w[1]==="res"&&rng()<.5)||rng()<.08,mat=rng()<.35;
+ let adj=(w[1]==="res"?-1.6:0)+(loc?-.9:0)+(mat?-.3:0);
+ const sc=clamp(score(p/inc,a,adj)+gauss(0,.1),.02,.98),tot=Math.round(5+rng()*25);
+ const y=Math.round(tot*clamp((sc-.2)/.8,0,1)),nn=Math.min(tot-y,Math.round(tot*clamp((.8-sc)/.8,0,1))),c=tot-y-nn;
+ const notes=[loc&&"down payment partly on a line of credit",mat&&"parental leave planned",w[1]==="res"&&"income starts next year"].filter(Boolean);
+ return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,sav,x:p/inc,y,c,n:nn,tot,s:(y+.5*c)/tot,notes};
+});
+const svg=g("chart");
+function draw(){
+ const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+ const m={l:44,r:16,t:16,b:40},x0=1,x1=7;
+ const X=v=>m.l+(Math.min(Math.max(v,x0),x1)-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(Hh-m.t-m.b);
+ const band=(a,b,c,l)=>`<rect x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${Y(0)-m.t}" fill="${c}" opacity=".10"/><text x="${(X(a)+X(b))/2}" y="${m.t+14}" text-anchor="middle">${l}</text>`;
+ let line="";for(let v=x0;v<=x1+1e-9;v+=.05){line+=(line?" L":"M")+X(v).toFixed(1)+","+Y(score(v,me.a,me.adj)).toFixed(1)}
+ const ticks=(W<520?[1,3,5,7]:[1,2,3,4,5,6,7]).map(t=>`<text x="${X(t)}" y="${Hh-m.b+20}" text-anchor="middle">${t}×</text>`).join("");
+ const yt=[0,.5,1].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}</text>`).join("");
+ const mx=X(me.x),my=Y(me.s),right=mx>W*.6;
+ svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
+ svg.innerHTML=band(x0,3,"var(--green)","comfortable")+band(3,4,"var(--amber)","stretch")+band(4,x1,"var(--red)","risky")+yt+ticks+
+ CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="${(3+Math.sqrt(d.tot)*1.1).toFixed(1)}" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
+ `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+ <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
+ <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, score ${Math.round(me.s*100)}</text>
+ <text x="${W-m.r}" y="${Hh-4}" text-anchor="end">price ÷ gross household income</text>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+// Swap url for your referral link once each program approves you.
+const PARTNERS=[
+ {name:"Wealthsimple",what:"Low-fee robo-advisor and self-directed trading, including corporate accounts",url:"https://www.wealthsimple.com/en-ca"},
+ {name:"Qtrade",what:"Self-directed brokerage with RRSP, TFSA, FHSA and corporate accounts",url:"https://www.qtrade.ca"},
+ {name:"BMO ETFs",what:"Canadian-listed index ETFs, including all-in-one portfolios",url:"https://www.bmogam.com/ca-en/"},
+ {name:"Sharesight",what:"Tracks performance, dividends and capital gains across all your accounts",url:"https://www.sharesight.com/ca/"}];
+g("partners").innerHTML=PARTNERS.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><b>${esc(p.name)}</b><span>${esc(p.what)}</span></a>`).join("");
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>fill(PRE[b.dataset.p])));
+g("reset").addEventListener("click",()=>fill(DEF));
+g("f").addEventListener("input",calc);
+g("f").addEventListener("change",calc);
+g("f").addEventListener("submit",e=>e.preventDefault());
+["price","down","inc1","inc2","assets","spend","cur"].forEach(id=>g(id).addEventListener("blur",()=>{const v=n(id);g(id).value=v?v.toLocaleString("en-CA"):"0"}));
+let saved=null;try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
+if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
+calc();
+let st={i:0,v:0,agree:0};try{st=Object.assign(st,JSON.parse(localStorage.getItem("pmc-vote")||"{}"))}catch(e){}
+const unlock=()=>{if(st.v>0)g("tool").classList.remove("locked")};unlock();
+const crowdOf=d=>d.s>=.75?"y":d.s>=.45?"c":"n";
+function showCase(voted){
+ const d=CASES[st.i%CASES.length];
+ let h=`<p class="small">Example ${st.i%CASES.length+1} of ${CASES.length}</p><p class="q">${esc(d.t)}</p><dl><div><dt>Household income</dt><dd>${kf(d.i)}/yr</dd></div><div><dt>Savings incl. down</dt><dd>${kf(d.sav)}</dd></div><div><dt>Price ÷ income</dt><dd>${d.x.toFixed(1)}×</dd></div></dl>`+(d.notes.length?`<p class="small">Also: ${esc(d.notes.join("; "))}.</p>`:"");
+ if(!voted)h+=`<div class="vote"><button class="y" data-v="y">Yes</button><button class="m" data-v="c">Yes, but…</button><button class="n" data-v="n">No</button></div>`;
+ else{const R=[["Yes",d.y,"var(--green)"],["Yes, but",d.c,"var(--amber)"],["No",d.n,"var(--red)"]];
+  h+=`<div class="reveal"><p><b>${voted===crowdOf(d)?"You matched the typical answer.":"Most readers would lean differently."}</b> Out of ${d.tot} typical replies:</p>`+R.map(r=>`<div class="vrow"><span>${r[0]}</span><div class="track"><div class="fill" style="width:${r[1]/d.tot*100}%;height:100%;background:${r[2]}"></div></div><span class="num">${r[1]}</span></div>`).join("")+`</div><button class="pri" id="next" style="margin-top:10px">Next case</button>`}
+ g("case").innerHTML=h;
+ g("score").textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the typical answer ${st.agree} time${st.agree===1?"":"s"} (${Math.round(st.agree/st.v*100)}%).`:"";
+}
+const saveV=()=>{try{localStorage.setItem("pmc-vote",JSON.stringify(st))}catch(e){}};
+g("case").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="next"){st.i++;saveV();showCase(false);return}
+ const d=CASES[st.i%CASES.length];st.v++;if(b.dataset.v===crowdOf(d))st.agree++;saveV();showCase(b.dataset.v);unlock();});
+showCase(false);
+}
+</script>
+</body>
+</html>

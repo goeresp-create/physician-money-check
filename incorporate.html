@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should I incorporate? · Physician Money Check</title>
+<meta name="claude:search" content="A calculator for Canadian physicians deciding whether to incorporate their practice. Enter billings, overhead and spending to compare after-tax wealth at retirement with and without a professional corporation, with a yearly tax table and a line chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html" aria-current="page">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Should I incorporate?</h1>
+    <p class="lede">A corporation only helps with <b>money you leave inside it</b>. Income you take out to live on is taxed about the same either way. Enter your numbers to see how much you would leave in, and what that is worth by retirement after the extra accounting costs.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <div class="full presets"><button type="button" data-p="fam">New family doc</button><button type="button" data-p="surg">Surgeon, big saver</button><button type="button" data-p="spend">High spender</button></div>
+        <label class="full chk"><input type="checkbox" name="employee"> I’m paid as an employee (hospital salary, some APPs)</label>
+        <label><span>Gross billings per year</span><input name="bill" type="number" inputmode="decimal" step="10000" value="420000"></label>
+        <label><span>Overhead</span><select name="ovh"><option value="0.10">10% (hospital-based)</option><option value="0.20">20%</option><option value="0.30" selected>30% (typical clinic)</option><option value="0.40">40%</option></select></label>
+        <label class="full"><span>What your household spends from this income per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="160000"><span class="hint">Include mortgage, kids, everything except savings.</span></label>
+        <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="35"></label>
+        <label><span>Retire at</span><input name="ret" type="number" inputmode="numeric" value="60"></label>
+        <label><span>Investment return above inflation</span><select name="r"><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
+        <label><span>Extra accountant + legal cost per year</span><input name="cost" type="number" inputmode="decimal" step="500" value="4000"><span class="hint">Plus about $3,000 once to set up.</span></label>
+        <label class="full"><span>Income you’ll draw per year in retirement</span><input name="draw" type="number" inputmode="decimal" step="10000" value="120000"><span class="hint">Sets the tax rate when money comes out of the RRSP or the corporation.</span></label>
+      </form>
+      <p class="note">Ontario, tax rates in effect from 2027. Figures are in today’s dollars. Education only, not tax advice.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Left in the corporation each year</div><div class="v" id="keep">–</div><div class="s">The only money incorporation helps with</div></div>
+        <div><div class="l">Tax deferred each year</div><div class="v" id="defer">–</div><div class="s">Paid later, when you take it out</div></div>
+      </div>
+      <div class="panel"><table><thead><tr><th>This year</th><th class="num">Not incorporated</th><th class="num">Incorporated</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>After-tax wealth by age</h2>
+    <p class="small" id="cap"></p>
+    <div class="fig"><svg id="ch" role="img" aria-label="After-tax wealth by age, incorporated versus not"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Incorporated</span><span><i style="background:var(--ink)"></i>Not incorporated (RRSP, TFSA, taxable, CPP)</span></div>
+    <h3>What this leaves out</h3>
+    <ul class="note">
+      <li><b>Paying salary instead of dividends.</b> This assumes dividends only, so the corporation version builds no RRSP room and no CPP. A salary/dividend mix can do better; that’s a separate question.</li>
+      <li><b>Income splitting.</b> Paying a spouse dividends is mostly blocked by the TOSI rules unless they work in the practice or you’re 65+.</li>
+      <li><b>Passive income above $50k</b> in the corporation shrinks the small business rate. That is modelled, assuming a broad stock index portfolio pays out about 2.5% a year as dividends and realized gains; bond-heavy portfolios hit the limit much sooner. Refundable taxes on investment income are simplified to a flat 1%/yr drag, the same as a personal taxable account.</li>
+      <li><b>CPP</b> paid when not incorporated is counted as savings, since it comes back as a pension.</li>
+      <li>Not modelled: individual pension plans, insurance strategies, creditor protection, other provinces.</li>
+    </ul>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+const f=$("#f");
+const P={fam:{employee:false,bill:380000,ovh:"0.30",spend:150000,age:33,ret:60,r:"0.04",cost:4000,draw:110000},
+         surg:{employee:false,bill:700000,ovh:"0.20",spend:200000,age:38,ret:60,r:"0.04",cost:5000,draw:160000},
+         spend:{employee:false,bill:420000,ovh:"0.30",spend:240000,age:40,ret:62,r:"0.04",cost:4000,draw:140000}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
+
+function simulate(v){
+  const N=v.bill*(1-v.ovh), years=Math.max(1,Math.round(v.ret-v.age)), r=v.r, rt=r-.01;
+  const dS=solve(x=>x-personalTax(0,x), v.spend), dST=solve(x=>x-personalTax(0,x), v.spend+T.tfsa);
+  let u={rrsp:0,tfsa:0,tax:0,cpp:0}, c={corp:0,tfsa:0}, path=[], first=null;
+  const avgOrd=personalTax(v.draw)/v.draw, avgDiv=personalTax(0,v.draw)/v.draw;
+  const worth=()=>({u:u.rrsp*(1-avgOrd)+u.tfsa+u.tax+u.cpp*(1-avgOrd), c:c.corp*(1-avgDiv)+c.tfsa});
+  path.push([v.age,0,0]);
+  for(let y=0;y<years;y++){
+    // not incorporated
+    const cpp=cppSelf(N), room=Math.min(.18*N,T.rrspMax);
+    const tx=R=>personalTax(N-cpp/2-R,0,cpp/2), avail=R=>N-cpp-tx(R)-v.spend-R;
+    let R=room; if(avail(room)<0) R=Math.max(0,solve(x=>-avail(x),0,0,room));
+    let left=Math.max(0,avail(R)), tf=Math.min(T.tfsa,left), taxable=left-tf, shortU=Math.min(0,avail(0));
+    u.rrsp=u.rrsp*(1+r)+R; u.tfsa=u.tfsa*(1+r)+tf; u.tax=u.tax*(1+rt)+taxable+shortU; u.cpp=u.cpp*(1+r)+cpp;
+    // incorporated
+    const inc=N-v.cost-(y===0?3000:0), passive=Math.max(0,c.corp)*.025;
+    const lim=Math.max(0,T.sbLimit-5*Math.max(0,passive-50000));
+    const ctax=Math.min(inc,lim)*T.sbd+Math.max(0,inc-lim)*T.gen, A=inc-ctax;
+    let D, ctf;
+    if(A>=dST){D=dST;ctf=T.tfsa;} else {D=dS; ctf=0;}
+    const keep=A-D;
+    c.corp=c.corp*(1+rt)+keep; c.tfsa=c.tfsa*(1+r)+ctf;
+    if(y===0) first={N,cpp,R,utax:tx(R),uSave:R+left,ctax,D,dtax:personalTax(0,D),keep,ctf,passiveHit:false,lim};
+    if(lim<T.sbLimit && !first.grindAge) first.grindAge=v.age+y;
+    const w=worth(); path.push([v.age+y+1,w.u,w.c]);
+  }
+  return {first,path,end:worth(),N,years};
+}
+function update(){
+  const v=readForm(f); v.ovh=+v.ovh; v.r=+v.r; v.draw=Math.max(v.draw,20000);
+  const vd=$("#vd");
+  if(v.employee){
+    vd.className="verdict no"; $("#vnum").textContent="—"; $("#vt").textContent="Not an option";
+    $("#vp").textContent="Employees can’t run their pay through a corporation. Your levers are RRSP, TFSA, FHSA and any workplace pension.";
+    ["#keep","#defer"].forEach(s=>$(s).textContent="$0"); $("#tb").innerHTML=""; $("#ch").innerHTML=""; $("#cap").textContent=""; return;
+  }
+  const s=simulate(v), d=s.end.c-s.end.u, F=s.first;
+  $("#keep").textContent=money(Math.max(0,F.keep));
+  const top=(personalTax(F.N+1000)-personalTax(F.N))/1000; $("#defer").textContent=money(Math.max(0,F.keep)/(1-T.sbd)*(top-T.sbd));
+  let cls,word;
+  if(F.keep<=0){cls="no";word="Probably not";}
+  else if(d>=75000){cls="";word="Likely worth it";}
+  else if(d>=0){cls="mid";word="Marginal";}
+  else {cls="no";word="Probably not";}
+  vd.className="verdict "+cls; $("#vnum").textContent=(d>=0?"+":"−")+kmoney(Math.abs(d)).replace("−","");
+  $("#vt").textContent=word;
+  $("#vp").textContent = F.keep<=0
+    ? "You spend everything the practice earns after tax, so nothing stays in the corporation and you’d just pay the extra fees."
+    : `After-tax difference by age ${v.ret}: ${money(s.end.c)} incorporated vs ${money(s.end.u)} not.`+(F.grindAge?` From about age ${F.grindAge}, passive income in the corporation starts to cut the small business rate.`:"");
+  const rows=[
+    ["Net practice income",money(F.N),money(F.N)],
+    ["Corporate tax","—",money(F.ctax)],
+    ["Personal tax",money(F.utax),money(F.dtax)],
+    ["CPP",money(F.cpp),"$0 (dividends)"],
+    ["RRSP contribution",money(F.R),"$0 (no room from dividends)"],
+    ["Total saved or invested",money(F.uSave),money(Math.max(0,F.keep)+F.ctf)],
+    ["Taxes + CPP this year",money(F.utax+F.cpp),money(F.ctax+F.dtax)]];
+  $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
+  $("#cap").textContent=`Both paths spend the same ${money(v.spend)} a year. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year.`;
+  draw(s);
+}
+let last=null; function draw(s){ last=s||last; if(!last) return;
+  lineChart($("#ch"),[{pts:last.path.map(p=>[p[0],p[1]]),color:"var(--ink)",w:2},{pts:last.path.map(p=>[p[0],p[2]]),color:"var(--green)",label:"Incorporated"}],{xfmt:v=>"age "+v}); }
+new ResizeObserver(()=>draw()).observe($("#ch"));
+persist(f,"pmc-inc",update);
+</script>
+</body>
+</html>
