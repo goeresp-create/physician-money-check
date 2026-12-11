@@ -84,6 +84,7 @@
     <div class="panel cmp">
       <h3>What it costs in years of work</h3>
       <p class="yrs" id="yrs" aria-live="polite"></p>
+      <label class="rng"><span>Return above inflation <output id="cmpROut">4%</output></span><input type="range" id="cmpR" min="0.01" max="0.07" step="0.0025" value="0.04"></label>
       <table>
         <thead><tr><th scope="col"></th><th scope="col" class="num">Cheaper</th><th scope="col" class="num me">This house</th><th scope="col" class="num">Pricier</th></tr></thead>
         <tbody>
@@ -94,7 +95,7 @@
           <tr><th scope="row">Net worth at 65</th><td class="num" id="nA"></td><td class="num me" id="nP"></td><td class="num" id="nB"></td></tr>
         </tbody>
       </table>
-      <p class="small">An illustration, not a forecast. You keep working full-time and invest whatever is left each month; investments earn 6% (4% above 2% inflation); income and spending rise with inflation; the mortgage payment stays fixed. Independent means investments cover today’s spending plus the house’s running costs at a 4% withdrawal and 25% tax, with the mortgage paid off. Net worth is in today’s dollars and counts the home at today’s price.</p>
+      <p class="small">An illustration, not a forecast. You keep working full-time and invest whatever is left each month; investments earn <span id="cmpNote">6% (4% above 2% inflation)</span>; income and spending rise with inflation; the mortgage payment stays fixed. Independent means investments cover today’s spending plus the house’s running costs at a 4% withdrawal and 25% tax, with the mortgage paid off. Net worth is in today’s dollars and counts the home at today’s price.</p>
     </div>
   </div>
  </div>
@@ -192,15 +193,15 @@ function calc(){
   ["Parental-leave runway",months>=99?"99+ mo":months.toFixed(1)+" mo",F(-months,-6,-3),"≥ 6 months of costs, physician off"],
   ["Extra housing, invested to 65",money(fv),["ok",""],"what the upgrade costs your future self at 5%"]];
  g("lab").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td><td><span class="flag ${r[2][0]}">${r[2][1]}</span></td><td class="ref">${esc(r[3])}</td></tr>`).join("");
- try{localStorage.setItem("pmc-afford",JSON.stringify(Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov"].map(k=>[k,g(k).value]).concat([["loc",loc],["mat",mat]]))))}catch(e){}
+ try{localStorage.setItem("pmc-afford",JSON.stringify(Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov","cmpR"].map(k=>[k,g(k).value]).concat([["loc",loc],["mat",mat]]))))}catch(e){}
  draw(); compare({price,rate,am,prov,age,spend,netm,assets,down:n("down")});
 }
 // Years of work: project investments month by month for a given price until they can fund retirement.
-const INFL=.02, RET=.06, SWR=.04, RTAX=.25;
+const INFL=.02, SWR=.04, RTAX=.25;
 function project(P,o){
  const down=Math.min(o.down,P), mort=Math.max(0,P-down), pay=pmt(mort,o.rate,o.am);
  const run0=P*.007/12+P*.01/12+300+P*.0005/12;               // property tax, upkeep, insurance, utilities (as above)
- const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow(1+RET,1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
+ const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow(1+INFL+o.real,1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
  let inv=o.assets+(o.down-down)-ltt(P,o.prov)-P*.012, bal=mort, fi=null, at65=null;
  const months=Math.max(0,(90-o.age)*12);
  for(let m=0;m<=months;m++){
@@ -217,7 +218,8 @@ function project(P,o){
 let cmpTouched=false;
 const round50=v=>Math.max(50000,Math.round(v/50000)*50000);
 function compare(o){
- const A=g("cmpA"),B=g("cmpB");
+ const A=g("cmpA"),B=g("cmpB"), real=+g("cmpR").value||.04, pc=v=>(v*100).toFixed(2).replace(/\.?0+$/,"")+"%";
+ o.real=real; g("cmpROut").textContent=pc(real); g("cmpNote").textContent=`${pc(real+INFL)} (${pc(real)} above ${pc(INFL)} inflation)`;
  if(!cmpTouched||!n("cmpA")||!n("cmpB")){A.value=round50(o.price*.75).toLocaleString("en-CA");B.value=round50(o.price*1.25).toLocaleString("en-CA");}
  const pa=n("cmpA"),pb=n("cmpB"), ra=project(pa,o), rp=project(o.price,o), rb=project(pb,o);
  const age=v=>v===null?"not by 90":"age "+Math.floor(v);
@@ -235,6 +237,7 @@ function compare(o){
  }
  g("yrs").innerHTML=t;
 }
+g("cmpR").addEventListener("input",calc);
 ["cmpA","cmpB"].forEach(id=>{const el=g(id);el.addEventListener("input",()=>{cmpTouched=true;calc();});el.addEventListener("blur",()=>{const v=n(id);el.value=v?v.toLocaleString("en-CA"):"";});});
 
 // Illustrative cases: generated from the overall pattern (median ~3.2x income), not from any real post.
