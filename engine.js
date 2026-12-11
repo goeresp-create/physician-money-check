@@ -59,16 +59,17 @@ const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 
 // Community answers. Paste your Supabase project URL and its public "anon" key to switch voting on.
 // Until then, votes stay in each visitor's browser and no community numbers are shown.
-const PMC_DB={url:"",key:""};
+const PMC_DB={url:"https://hwsnjijmyajvjesegfqs.supabase.co",key:"sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a"};
+const dbHeaders=()=>Object.assign({apikey:PMC_DB.key},PMC_DB.key.startsWith("eyJ")?{Authorization:"Bearer "+PMC_DB.key}:{});
 const MIN_SHOW=5; // show the community split once a case has this many votes
 function voterId(){ try{ let v=localStorage.getItem("pmc-voter"); if(!v){ v=crypto.randomUUID(); localStorage.setItem("pmc-voter",v); } return v; }catch(e){ return crypto.randomUUID(); } }
 async function sendVote(tool,id,vote){
   if(!PMC_DB.url) return;
-  try{ await fetch(PMC_DB.url+"/rest/v1/votes",{method:"POST",headers:{apikey:PMC_DB.key,Authorization:"Bearer "+PMC_DB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({tool,case_id:id,vote,voter:voterId()})}); }catch(e){}
+  try{ await fetch(PMC_DB.url+"/rest/v1/votes",{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({tool,case_id:id,vote,voter:voterId()})}); }catch(e){}
 }
 async function getTally(tool,id){
   if(!PMC_DB.url) return null;
-  try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:{apikey:PMC_DB.key,Authorization:"Bearer "+PMC_DB.key}});
+  try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:dbHeaders()});
     const j=await r.json(); const t=j[0]||{y:0,c:0,n:0}; return {y:+t.y,c:+t.c,n:+t.n}; }catch(e){ return null; }
 }
 // Give-to-get: the tool's result stays blurred until the visitor answers one example case.
