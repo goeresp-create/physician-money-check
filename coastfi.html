@@ -1,63 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coast FI · Physician Money Check</title>
 <meta name="claude:search" content="A Coast FI calculator for Canadian doctors. Enter investments, savings and retirement spending to see your FI number, the coast number today, the age you can stop saving, and how much part-time work covers your spending, with a chart against the coast line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
 <link rel="stylesheet" href="tools.css">
+<link rel="stylesheet" href="coast.css">
 </head>
-<body>
+<body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="other.html">Other</a></nav>
-<header class="band" style="padding-bottom:6px">
+<header class="band hero">
   <div class="wrap">
+    <p class="eyebrow">Coast FI calculator</p>
     <h1>When can I coast?</h1>
-    <p class="lede">You’re <b>coasting</b> once what you’ve already invested will grow into your retirement number on its own. From then on you only need to earn what you spend, which for many doctors means working 0.6 instead of 1.0.</p>
+    <p class="lede">You’re <b>coasting</b> once what you’ve already invested will grow into your retirement number on its own. From then on you only need to earn what you spend: for many doctors, 0.6 FTE instead of 1.0.</p>
+    <div class="presets" role="group" aria-label="Example profiles"><button type="button" data-p="early" aria-pressed="false">Early career</button><button type="button" data-p="mid" aria-pressed="false">Mid career</button><button type="button" data-p="late" aria-pressed="false">Late starter</button></div>
   </div>
 </header>
-<main class="band" style="padding-top:12px">
+<main class="band" style="padding-top:8px">
   <div class="wrap tool locked" id="tool">
-    <div>
-      <form id="f" autocomplete="off">
-        <div class="full presets"><button type="button" data-p="early">Early career</button><button type="button" data-p="mid">Mid career</button><button type="button" data-p="late">Late starter</button></div>
-        <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="40"></label>
-        <label><span>Fully retire at</span><input name="fi" type="number" inputmode="numeric" value="60"></label>
-        <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">RRSP, TFSA, non-registered and corporate investments. Not your home.</span></label>
-        <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"></label>
-        <label><span>Spending per year now</span><input name="now" type="number" inputmode="decimal" step="5000" value="150000"></label>
-        <label><span>Spending per year in retirement</span><input name="spend" type="number" inputmode="decimal" step="5000" value="120000"><span class="hint">After tax, today’s dollars.</span></label>
-        <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, per year.</span></label>
-        <label><span>Full-time take-home now</span><input name="take" type="number" inputmode="decimal" step="10000" value="240000"><span class="hint">After tax and overhead.</span></label>
-        <label><span>Average tax in retirement</span><select name="tax"><option value="0.15">15%</option><option value="0.20">20%</option><option value="0.25" selected>25%</option><option value="0.30">30%</option></select></label>
-        <label><span>Return above inflation</span><select name="r"><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
-        <label><span>Safe withdrawal rate</span><select name="swr"><option value="0.035">3.5% (retire before 55)</option><option value="0.04" selected>4%</option></select></label>
+    <div class="col-l">
+      <form id="f" autocomplete="off" aria-label="Your numbers">
+        <fieldset class="grp">
+          <legend>Your profile</legend>
+          <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="40"></label>
+          <label><span>Fully retire at</span><input name="fi" type="number" inputmode="numeric" value="60"></label>
+          <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">RRSP, TFSA, non-registered and corporate investments. Not your home.</span></label>
+          <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"></label>
+          <label><span>Spending per year now</span><input name="now" type="number" inputmode="decimal" step="5000" value="150000"></label>
+          <label><span>Full-time take-home now</span><input name="take" type="number" inputmode="decimal" step="10000" value="240000"><span class="hint">After tax and overhead.</span></label>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Retirement</legend>
+          <label><span>Spending per year in retirement</span><input name="spend" type="number" inputmode="decimal" step="5000" value="120000"><span class="hint">After tax, today’s dollars.</span></label>
+          <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, per year.</span></label>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Assumptions</legend>
+          <fieldset class="seg full"><legend>Average tax in retirement</legend><div class="pills">
+            <label><input type="radio" name="tax" value="0.15"><span>15%</span></label><label><input type="radio" name="tax" value="0.20"><span>20%</span></label><label><input type="radio" name="tax" value="0.25" checked><span>25%</span></label><label><input type="radio" name="tax" value="0.30"><span>30%</span></label>
+          </div></fieldset>
+          <fieldset class="seg full"><legend>Return above inflation</legend><div class="pills">
+            <label><input type="radio" name="r" value="0.03"><span>3%</span></label><label><input type="radio" name="r" value="0.04" checked><span>4%</span></label><label><input type="radio" name="r" value="0.05"><span>5%</span></label>
+          </div></fieldset>
+          <fieldset class="seg full"><legend>Safe withdrawal rate</legend><div class="pills">
+            <label><input type="radio" name="swr" value="0.035"><span>3.5% <small>retire before 55</small></span></label><label><input type="radio" name="swr" value="0.04" checked><span>4%</span></label>
+          </div></fieldset>
+        </fieldset>
       </form>
       <p class="note">Everything is in today’s dollars. Real returns vary a lot year to year; treat the coast age as a range of a few years. Education only.</p>
     </div>
-    <div class="out">
-      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
-      <div class="duo">
-        <div><div class="l">Your FI number at <span id="fiA"></span></div><div class="v" id="fin">–</div><div class="s" id="finS"></div></div>
-        <div><div class="l">Coast number today</div><div class="v" id="cn">–</div><div class="s" id="cnS"></div></div>
-        <div><div class="l">Once coasting, you need to work</div><div class="v" id="fte">–</div><div class="s" id="fteS"></div></div>
-        <div><div class="l">Or keep saving and fully retire at</div><div class="v" id="full">–</div><div class="s">At today’s savings rate</div></div>
+    <div class="col-r">
+      <div class="out">
+        <div class="verdict" id="vd" aria-live="polite">
+          <div class="k k-coast"><div class="l">Coast age</div><div class="fig-num" id="vnum">–</div><div class="vt" id="vt">–</div></div>
+          <div class="k"><div class="l">Coast number today</div><div class="v" id="cn">–</div><div class="s" id="cnS"></div></div>
+          <div class="k k-fte"><div class="l">Once coasting, work</div><div class="v" id="fte">–</div><div class="s" id="fteS"></div></div>
+          <div class="k"><div class="l">Or keep saving, retire at</div><div class="v" id="full">–</div><div class="s">At today’s savings rate</div></div>
+          <p id="vp"></p>
+        </div>
+        <div class="card fi-card"><div class="l">Your FI number at <span id="fiA"></span></div><div class="v" id="fin">–</div><div class="s" id="finS"></div></div>
+        <div class="card chart-card">
+          <h2>Your investments vs the coast line</h2>
+          <p class="small">The dashed line is how much you need at each age to coast. You’re coasting once your investments cross it; after that the chart assumes you stop saving.</p>
+          <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg><div class="tip" id="tip" hidden></div></div>
+          <div class="legend"><span><i class="lg-inv"></i>Your investments</span><span><i class="lg-coast"></i>Coast line</span></div>
+        </div>
       </div>
+      <section class="watch" aria-labelledby="watchH">
+        <h3 id="watchH">Doctor-specific things to watch</h3>
+        <div class="minis">
+          <article class="mini"><h4>Corporate dividend tax</h4><p>Corporate investments count here at face value, but you’ll pay dividend tax taking them out. The retirement tax rate is meant to cover that.</p></article>
+          <article class="mini"><h4>Check your CPP</h4><p>CPP is smaller if you’ve paid yourself mostly dividends. Check your Service Canada statement before entering the pension figure.</p></article>
+          <article class="mini"><h4>Overhead at 0.6 FTE</h4><p>Working 0.6 rarely cuts overhead by 40%. Fixed costs make part-time take-home lower than the simple share.</p></article>
+          <article class="mini"><h4>Keep disability insurance</h4><p>Once you stop saving, your earnings are the plan. Keep your coverage while you coast.</p></article>
+        </div>
+      </section>
     </div>
-  </div>
-  <div class="wrap" style="margin-top:28px">
-    <h2>Your investments vs the coast line</h2>
-    <p class="small">The dashed line is how much you need at each age to coast. You’re coasting once your investments cross it; after that the chart assumes you stop saving.</p>
-    <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Your investments</span><span><i style="background:var(--ink)"></i>Coast line</span></div>
-    <h3>Doctor-specific things to watch</h3>
-    <ul class="note">
-      <li><b>Corporate investments</b> count here at face value, but you’ll pay dividend tax taking them out. The retirement tax rate above is meant to cover that.</li>
-      <li><b>CPP is smaller</b> if you’ve paid yourself mostly dividends. Check your Service Canada statement before you put in the pension figure.</li>
-      <li><b>Working 0.6</b> rarely cuts overhead by 40%. Fixed overhead makes part-time take-home lower than the simple share.</li>
-      <li>Keep <b>disability insurance</b> while you’re coasting: your future savings are gone, so your earnings are now the plan.</li>
-    </ul>
   </div>
 </main>
 <section class="band mist" id="practice">
@@ -74,7 +96,9 @@ const f=$("#f");
 const P={early:{age:33,fi:60,assets:150000,save:80000,now:140000,spend:120000,pen:25000,take:230000,tax:"0.25",r:"0.04",swr:"0.04"},
          mid:{age:42,fi:60,assets:1400000,save:100000,now:170000,spend:140000,pen:25000,take:280000,tax:"0.25",r:"0.04",swr:"0.04"},
          late:{age:48,fi:65,assets:500000,save:120000,now:160000,spend:130000,pen:30000,take:290000,tax:"0.25",r:"0.04",swr:"0.04"}};
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
+const presetBtns=document.querySelectorAll("[data-p]");
+presetBtns.forEach(b=>b.onclick=()=>{setForm(f,P[b.dataset.p]);presetBtns.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+f.addEventListener("input",()=>presetBtns.forEach(x=>x.setAttribute("aria-pressed","false")));
 function calc(v){
   const gross=v.spend/(1-v.tax), base=Math.max(0,gross-v.pen)/v.swr, bridge=v.fi<65?v.pen*(65-v.fi):0, FI=base+bridge;
   const need=a=>FI/Math.pow(1+v.r,Math.max(0,v.fi-a));
@@ -102,9 +126,24 @@ function update(){
   $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
   draw(s);
 }
-let last=null; function draw(s){ last=s||last; if(!last) return;
-  lineChart($("#ch"),[{pts:last.line,color:"var(--ink)",dash:true,w:2},{pts:last.pts,color:"var(--green)",area:true,label:"Your investments"}],
-   {xfmt:v=>"age "+v,marks:last.coast!==null?[{x:last.coast,label:"coast"}]:[]}); }
+let last=null, geo=null;
+function draw(s){ last=s||last; if(!last) return;
+  const svg=$("#ch");
+  geo=lineChart(svg,[{pts:last.line,color:"var(--terra)",dash:true,w:2},{pts:last.pts,color:"var(--green)",area:true,fill:"url(#invFill)",w:2.75}],
+   {xfmt:v=>"age "+v,defs:'<linearGradient id="invFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4332" stop-opacity=".22"/><stop offset="1" stop-color="#1B4332" stop-opacity="0"/></linearGradient>'});
+  if(last.coast!==null){
+    const p=last.pts.find(q=>q[0]===last.coast), x=geo.X(p[0]), y=geo.Y(p[1]), right=x>geo.W-170;
+    svg.insertAdjacentHTML("beforeend",`<g class="xover"><line x1="${x}" x2="${x}" y1="${y}" y2="${geo.H-geo.m.b}" stroke="var(--terra)" stroke-width="1.5" class="dash"/><circle cx="${x}" cy="${y}" r="9" fill="var(--terra)" opacity=".18"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="var(--terra)" stroke-width="2.5"/><text class="callout" x="${right?x-12:x+12}" y="${Math.max(geo.m.t+14,y-12)}" text-anchor="${right?"end":"start"}">Coast at ${last.coast} · ${kmoney(p[1])}</text></g>`);
+  }
+  svg.insertAdjacentHTML("beforeend",`<line id="hair" y1="${geo.m.t}" y2="${geo.H-geo.m.b}" stroke="var(--mute)" stroke-width="1" opacity="0"/>`);
+}
+{const svg=$("#ch"), tip=$("#tip");
+ svg.addEventListener("pointermove",e=>{ if(!geo||!last) return; const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)*geo.W/r.width;
+  const a=Math.round(geo.x0+(px-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*(geo.x1-geo.x0)), i=last.pts.findIndex(q=>q[0]===a); if(i<0){tip.hidden=true;return;}
+  const x=geo.X(a), h=$("#hair"); h.setAttribute("x1",x); h.setAttribute("x2",x); h.setAttribute("opacity",".5");
+  tip.innerHTML=`<b>Age ${a}</b><span><i class="lg-inv"></i>Investments <em>${kmoney(last.pts[i][1])}</em></span><span><i class="lg-coast"></i>Coast line <em>${kmoney(last.line[i][1])}</em></span>`;
+  tip.hidden=false; const left=x*r.width/geo.W; tip.style.left=Math.min(Math.max(left,70),r.width-70)+"px"; });
+ svg.addEventListener("pointerleave",()=>{tip.hidden=true; $("#hair")?.setAttribute("opacity","0");});}
 new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-coast",update);
 

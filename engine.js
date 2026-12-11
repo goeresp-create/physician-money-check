@@ -28,13 +28,13 @@ const money = v => (v<0?"−":"")+"$"+Math.round(Math.abs(v)).toLocaleString("en
 const kmoney = v => { const a=Math.abs(v), s=v<0?"−":""; return a>=1e6? s+"$"+(a/1e6).toFixed(a>=1e7?1:2)+"M" : a>=1e4? s+"$"+Math.round(a/1e3)+"k" : money(v); };
 const pct = v => (v*100).toFixed(v<.1&&v>-.1?1:0)+"%";
 const $ = s => document.querySelector(s);
-function readForm(form){ const o={}; for(const el of form.elements){ if(!el.name) continue; o[el.name]= el.type==="checkbox"? el.checked : el.tagName==="SELECT"? el.value : parseFloat(el.value)||0; } return o; }
+function readForm(form){ const o={}; for(const el of form.elements){ if(!el.name) continue; if(el.type==="radio"){ if(el.checked) o[el.name]=el.value; continue; } o[el.name]= el.type==="checkbox"? el.checked : el.tagName==="SELECT"? el.value : parseFloat(el.value)||0; } return o; }
 function persist(form, key, update){
-  try{ const s=JSON.parse(localStorage.getItem(key)||"{}"); for(const el of form.elements){ if(el.name && s[el.name]!==undefined){ if(el.type==="checkbox") el.checked=s[el.name]; else el.value=s[el.name]; } } }catch(e){}
-  const run=()=>{ const v={}; for(const el of form.elements){ if(el.name) v[el.name]= el.type==="checkbox"?el.checked:el.value; } try{localStorage.setItem(key,JSON.stringify(v));}catch(e){} update(); };
+  try{ const s=JSON.parse(localStorage.getItem(key)||"{}"); for(const el of form.elements){ if(el.name && s[el.name]!==undefined){ if(el.type==="radio") el.checked=el.value===String(s[el.name]); else if(el.type==="checkbox") el.checked=s[el.name]; else el.value=s[el.name]; } } }catch(e){}
+  const run=()=>{ const v={}; for(const el of form.elements){ if(el.name && !(el.type==="radio" && !el.checked)) v[el.name]= el.type==="checkbox"?el.checked:el.value; } try{localStorage.setItem(key,JSON.stringify(v));}catch(e){} update(); };
   form.addEventListener("input",run); form.addEventListener("change",run); form.addEventListener("submit",e=>e.preventDefault()); update();
 }
-function setForm(form, vals){ for(const [k,v] of Object.entries(vals)){ const el=form.elements[k]; if(!el) continue; if(el.type==="checkbox") el.checked=v; else el.value=v; } form.dispatchEvent(new Event("change")); }
+function setForm(form, vals){ for(const [k,v] of Object.entries(vals)){ const el=form.elements[k]; if(!el) continue; if(el.type==="checkbox") el.checked=v; else el.value=String(v); } form.dispatchEvent(new Event("change")); }
 // Simple SVG line chart. series: [{pts:[[x,y]...], cls, color, dash, label}], opts: {xfmt,yfmt,xlab,zero,marks:[{x,label}]}
 function lineChart(svg, series, opts={}){
   const W=svg.clientWidth||600, H=svg.clientHeight||320, m={l:64,r:30,t:22,b:38};
@@ -49,10 +49,11 @@ function lineChart(svg, series, opts={}){
   if(opts.zero && y0<0) h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
   for(const mk of opts.marks||[]) h+=`<line x1="${X(mk.x)}" x2="${X(mk.x)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" class="dash"/><text x="${X(mk.x)+4}" y="${m.t+12}">${mk.label}</text>`;
   for(const s of series){
-    if(s.area){ h+=`<path d="M${X(s.pts[0][0])},${Y(Math.max(y0,0))} ${s.pts.map(p=>`L${X(p[0])},${Y(p[1])}`).join(" ")} L${X(s.pts.at(-1)[0])},${Y(Math.max(y0,0))}Z" fill="${s.color}" opacity=".14"/>`; }
+    if(s.area){ h+=`<path d="M${X(s.pts[0][0])},${Y(Math.max(y0,0))} ${s.pts.map(p=>`L${X(p[0])},${Y(p[1])}`).join(" ")} L${X(s.pts.at(-1)[0])},${Y(Math.max(y0,0))}Z" fill="${s.fill||s.color}" opacity="${s.fill?1:.14}"/>`; }
     h+=`<path d="${s.pts.map((p,i)=>(i?"L":"M")+X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.w||2.5}" ${s.dash?'class="dash"':''}/>`;
   }
-  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=h;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=(opts.defs?`<defs>${opts.defs}</defs>`:"")+h;
+  return {X,Y,W,H,m,x0,x1,y0,y1};
 }
 // Seeded random numbers, so example cases are the same for every visitor.
 function seeded(a){ return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }
