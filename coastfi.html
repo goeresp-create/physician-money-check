@@ -63,6 +63,11 @@
           <p id="vp"></p>
         </div>
         <div class="card fi-card"><div class="l">Your FI number at <span id="fiA"></span></div><div class="v" id="fin">–</div><div class="s" id="finS"></div></div>
+        <div class="card scen-card">
+          <h2>Three return scenarios</h2>
+          <p class="small"><b>Coast FI</b>: you can stop saving and only earn what you spend. <b>Full FI</b>: you can stop working altogether. Same inputs, returns one point lower and higher than yours.</p>
+          <div class="scroll"><table class="scen"><thead><tr><th scope="col">Scenario</th><th scope="col" class="num">Return</th><th scope="col" class="num">Coast today</th><th scope="col" class="num">Coast FI</th><th scope="col" class="num">Full FI</th></tr></thead><tbody id="scen"></tbody></table></div>
+        </div>
         <div class="card chart-card">
           <h2>Your investments vs the coast line</h2>
           <p class="small">The dashed line is how much you need at each age to coast. You’re coasting once your investments cross it; after that the chart assumes you stop saving.</p>
@@ -84,7 +89,7 @@
 </main>
 <section class="band mist" id="practice">
  <div class="wrap two">
-  <div><h2>Your call: are they coasting?</h2><p class="small">Answer one example case to unlock your own result. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
+  <div><h2>Your call: are they coasting?</h2><p class="small">Answer 3 example cases, on any tool, to unlock your results and the community answers for a year. The cases are invented; the answer comes from this calculator.</p><p class="small" id="gscore"></p></div>
   <div class="case" id="gcase" aria-live="polite"></div>
  </div>
 </section>
@@ -124,7 +129,13 @@ function update(){
   else if(s.coast!==null){cls=s.coast-v.age<=5?"":"mid";num=String(s.coast);word=`Coast at ${s.coast}`;msg=`${s.coast-v.age} more year${s.coast-v.age>1?"s":""} of saving ${money(v.save)}/yr, then you only need to earn what you spend.`;}
   else {cls="no";num="—";word=`Not before ${v.fi}`;msg=`At this savings rate you won’t reach the coast line before ${v.fi}. Save more, retire later, or plan to spend less in retirement.`;}
   $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
-  draw(s);
+  draw(s); scen(v);
+}
+function scen(v){
+  const rows=[["Conservative",v.r-.01],["Yours",v.r],["Optimistic",v.r+.01]].map(([n,r])=>{const c=calc({...v,r});
+    const coast=c.coast===v.age?"Now":c.coast!==null?"age "+c.coast:`not before ${v.fi}`;
+    return `<tr${n==="Yours"?' class="base"':""}><th scope="row">${n}</th><td class="num">${Math.round(r*100)}%</td><td class="num">${kmoney(c.need(v.age))}</td><td class="num">${coast}</td><td class="num">${c.fullAge?"age "+c.fullAge:"after 90"}</td></tr>`;});
+  $("#scen").innerHTML=rows.join("");
 }
 let last=null, geo=null;
 function draw(s){ last=s||last; if(!last) return;

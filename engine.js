@@ -79,22 +79,37 @@ async function getTally(tool,id){
   try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:dbHeaders()});
     const j=await r.json(); const t=j[0]||{y:0,c:0,n:0}; return {y:+t.y,c:+t.c,n:+t.n}; }catch(e){ return null; }
 }
-// Give-to-get: the tool's result stays blurred until the visitor answers one example case.
+// Give-to-get: answer 3 example cases (on any tool) to unlock every result and the community answers for a year.
+const ACCESS_KEY="pmc-access", ACCESS_NEED=3, ACCESS_DAYS=365;
+function readAccess(){
+  let a={ids:[],at:0}; try{ a=Object.assign(a,JSON.parse(localStorage.getItem(ACCESS_KEY)||"{}")); }catch(e){}
+  if(!a.migrated){ // credit answers given under the old one-case-per-tool gate
+    for(const k of ["afford","inc","leave","coast"]){ try{ const o=JSON.parse(localStorage.getItem("pmc-g-"+k)||"{}"); for(let i=0;i<Math.min(o.v||0,ACCESS_NEED);i++) a.ids.push(k+":prev"+i); }catch(e){} }
+    a.migrated=1; if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a);
+  }
+  if(a.at && Date.now()-a.at>ACCESS_DAYS*864e5){ a.ids=[]; a.at=0; saveAccess(a); }   // yearly renewal
+  return a;
+}
+function saveAccess(a){ try{ localStorage.setItem(ACCESS_KEY,JSON.stringify(a)); }catch(e){} }
+const hasAccess=()=>readAccess().ids.length>=ACCESS_NEED;
+function countAnswer(tool,id){ const a=readAccess(), k=tool+":"+id; if(!a.ids.includes(k)){ a.ids.push(k); if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a); } return a.ids.length; }
+function progressHTML(){ const n=Math.min(readAccess().ids.length,ACCESS_NEED);
+  return `<span class="prog" role="img" aria-label="${n} of ${ACCESS_NEED} cases answered">`+Array.from({length:ACCESS_NEED},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")+`</span> ${n>=ACCESS_NEED?"Access unlocked":`${n} of ${ACCESS_NEED} completed`}`; }
 // opts: key, cases[], options:[{v,label,cls}], show(case)->{q,facts:[[label,value]],note}, judge(case)->{v,text}
 function practiceGate(opts){
   const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
   let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><p>Give one, get one: answer an example case to see your result</p><a href="#practice">Answer a case</a><span class="small">Takes 20 seconds, once.</span></div>`);
-  const unlock=()=>{ if(st.v>0) tool.classList.remove("locked"); else tool.classList.add("locked"); };
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><p>Review 3 example cases to unlock your results and what other doctors said</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div>`);
+  const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
     const c=opts.cases[st.i%opts.cases.length], s=opts.show(c);
     let h=`<p class="small">Example ${st.i%opts.cases.length+1} of ${opts.cases.length}</p><p class="q">${escH(s.q)}</p><dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
-      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what other doctors said.`:PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
     card.innerHTML=h;
-    score.textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"";
+    score.innerHTML=`<span class="gprog2">${progressHTML()}</span>`+(st.v?`<br>On this tool you’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"");
   }
   card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.id==="gnext"){ st.i++; save(); render(false); return; }
@@ -103,11 +118,11 @@ function practiceGate(opts){
       b.disabled=true; out.textContent="Sending…";
       sendNote(opts.key,st.i%opts.cases.length,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next doctor with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
       return; }
-    const id=st.i%opts.cases.length, j=opts.judge(opts.cases[id]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); render(b.dataset.v); unlock();
+    const id=st.i%opts.cases.length, j=opts.judge(opts.cases[id]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); countAnswer(opts.key,id); render(b.dataset.v); unlock();
     community(id,b.dataset.v); });
   async function community(id,mine){
     if(!PMC_DB.url) return;
-    await sendVote(opts.key,id,mine); const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
+    await sendVote(opts.key,id,mine); if(!hasAccess()) return; const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
     if(!t){ el.textContent="Couldn’t load community answers right now."; return; }
     const tot=t.y+t.c+t.n;
     if(tot<MIN_SHOW){ el.textContent=`${tot} doctor${tot===1?" has":"s have"} answered this case so far. The split shows once ${MIN_SHOW} have.`; return; }

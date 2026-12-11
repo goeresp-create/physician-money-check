@@ -124,3 +124,7 @@ footer{border-top:1px solid var(--line)}
 textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:9px;border:1px solid light-dark(#c9d2cd,#2c4637);background:var(--card);color:var(--ink);resize:vertical}
 #gsend{margin-right:10px}
 .sitefoot a{color:var(--ink)}
+.prog{display:inline-flex;gap:4px;vertical-align:-1px;margin-right:4px}
+.prog i{display:block;width:22px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--green)}
+.gate .gprog{font-family:Inter,sans-serif;font-size:14px}

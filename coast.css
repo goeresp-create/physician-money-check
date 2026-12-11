@@ -140,3 +140,12 @@ body.ed{
 }
 .ed .case .q,.ed h1,.ed h2,.ed .fi-card .v{font-variant-numeric:lining-nums}
 @media(max-width:640px){.ed .case dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ed .scen{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.ed .scen th,.ed .scen td{padding:10px 6px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:left}
+.ed .scen thead th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ed .scen .num{text-align:right}
+.ed .scen tbody th{font-weight:500;color:var(--text)}
+.ed .scen tr.base{background:var(--well)}
+.ed .scen tr.base th,.ed .scen tr.base td{font-weight:600;color:var(--ink)}
+.ed .scen tr.base td:nth-child(4){color:var(--terra-t)}
+.ed .scen-card .small b{color:var(--ink)}
