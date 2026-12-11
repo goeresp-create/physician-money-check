@@ -70,7 +70,6 @@
     <label class="chk full"><input type="checkbox" id="mat" checked> Parental leave likely in the next 2 years</label>
   </form>
   <div class="out">
-    <div class="gate"><p>Give one, get one: answer an example case to see your result</p><a href="#vote">Answer a case</a><span class="small">Takes 20 seconds, once.</span></div>
     <div class="verdict" id="vd" aria-live="polite">
       <div class="fig-num" id="vpct">–</div>
       <div><div class="vt" id="vt">–</div><p id="vs"></p></div>
@@ -85,18 +84,18 @@
  </div>
  <div class="wrap" style="margin-top:28px">
   <h3>Where you sit among 40 example cases</h3>
-  <p class="small">The line is the score by price ÷ household income for someone with your savings. Dots are illustrative cases modelled on the questions doctors most often ask, coloured by how readers typically answer; bigger dots drew more replies. They are invented, not real people.</p>
+  <p class="small">The line is the score by price ÷ household income for someone with your savings. Dots are the 40 example cases below, coloured by the calculator’s answer. They are invented, not real people.</p>
   <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score by price to income ratio, with your case marked"></svg></div>
  </div>
 </section>
-<section class="band mist" id="vote">
+<section class="band mist" id="practice">
  <div class="wrap two">
   <div>
    <h2>Your call: can they afford it?</h2>
-   <p class="small">Answer one example scenario to unlock your own result, then see how experienced physician investors typically split on a case like it. Cases and answers are illustrative.</p>
-   <p class="small" id="score"></p>
+   <p class="small">Answer one example scenario to unlock your own result. Then see what the calculator says and how other doctors answered. Cases are invented; votes are anonymous.</p>
+   <p class="small" id="gscore"></p>
   </div>
-  <div class="case" id="case" aria-live="polite"></div>
+  <div class="case" id="gcase" aria-live="polite"></div>
  </div>
 </section>
 <section class="band" id="tools-we-like">
@@ -112,7 +111,7 @@
  <div class="wrap">
   <h3 style="margin-top:0">How this works</h3>
   <p class="small">The score combines price ÷ gross household income with savings ÷ price, then lowers it for residents, borrowed down payments, upcoming parental leave, housing above 40% of take-home pay and negative cash flow. The weights come from how experienced physician investors typically answer “can I afford this?” questions; treat it as a second opinion, not a rule. Tax is approximate combined Ontario rates; land transfer taxes are approximate. Property tax is assumed at 0.7% and upkeep at 1% of the price per year.</p>
-  <p class="small">Education only, not financial, tax or legal advice. Talk to a fee-only planner or accountant before a big decision. Your inputs are saved only in this browser.</p>
+  <p class="small">Education only, not financial, tax or legal advice. Talk to a fee-only planner or accountant before a big decision. Your inputs are saved only in this browser. Answers to the example cases are anonymous: we store the case, your answer and a random browser id, nothing else.</p>
  </div>
 </footer>
 <script src="engine.js"></script>
@@ -192,10 +191,8 @@ const CASES=Array.from({length:40},()=>{
  const w=pick(WHO),inc=Math.round((w[2]+rng()*(w[3]-w[2]))/10)*10,x=clamp(gauss(3.19,.86),1.4,6.2),p=Math.round(inc*x/25)*25;
  const a=clamp(gauss(.45,.3),.08,1.4),sav=Math.round(p*a/10)*10,loc=(w[1]==="res"&&rng()<.5)||rng()<.08,mat=rng()<.35;
  let adj=(w[1]==="res"?-1.6:0)+(loc?-.9:0)+(mat?-.3:0);
- const sc=clamp(score(p/inc,a,adj)+gauss(0,.1),.02,.98),tot=Math.round(5+rng()*25);
- const y=Math.round(tot*clamp((sc-.2)/.8,0,1)),nn=Math.min(tot-y,Math.round(tot*clamp((.8-sc)/.8,0,1))),c=tot-y-nn;
  const notes=[loc&&"down payment partly on a line of credit",mat&&"parental leave planned",w[1]==="res"&&"income starts next year"].filter(Boolean);
- return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,sav,x:p/inc,y,c,n:nn,tot,s:(y+.5*c)/tot,notes};
+ return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,sav,x:p/inc,s:score(p/inc,a,adj),notes};
 });
 const svg=g("chart");
 function draw(){
@@ -209,7 +206,7 @@ function draw(){
  const mx=X(me.x),my=Y(me.s),right=mx>W*.6;
  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
  svg.innerHTML=band(x0,3,"var(--green)","comfortable")+band(3,4,"var(--amber)","stretch")+band(4,x1,"var(--red)","risky")+yt+ticks+
- CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="${(3+Math.sqrt(d.tot)*1.1).toFixed(1)}" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
+ CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="6" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
  <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, score ${Math.round(me.s*100)}</text>
@@ -232,23 +229,10 @@ g("f").addEventListener("submit",e=>e.preventDefault());
 let saved=null;try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
 calc();
-let st={i:0,v:0,agree:0};try{st=Object.assign(st,JSON.parse(localStorage.getItem("pmc-vote")||"{}"))}catch(e){}
-const unlock=()=>{if(st.v>0)g("tool").classList.remove("locked")};unlock();
-const crowdOf=d=>d.s>=.75?"y":d.s>=.45?"c":"n";
-function showCase(voted){
- const d=CASES[st.i%CASES.length];
- let h=`<p class="small">Example ${st.i%CASES.length+1} of ${CASES.length}</p><p class="q">${esc(d.t)}</p><dl><div><dt>Household income</dt><dd>${kf(d.i)}/yr</dd></div><div><dt>Savings incl. down</dt><dd>${kf(d.sav)}</dd></div><div><dt>Price ÷ income</dt><dd>${d.x.toFixed(1)}×</dd></div></dl>`+(d.notes.length?`<p class="small">Also: ${esc(d.notes.join("; "))}.</p>`:"");
- if(!voted)h+=`<div class="vote"><button class="y" data-v="y">Yes</button><button class="m" data-v="c">Yes, but…</button><button class="n" data-v="n">No</button></div>`;
- else{const R=[["Yes",d.y,"var(--green)"],["Yes, but",d.c,"var(--amber)"],["No",d.n,"var(--red)"]];
-  h+=`<div class="reveal"><p><b>${voted===crowdOf(d)?"You matched the typical answer.":"Most readers would lean differently."}</b> Out of ${d.tot} typical replies:</p>`+R.map(r=>`<div class="vrow"><span>${r[0]}</span><div class="track"><div class="fill" style="width:${r[1]/d.tot*100}%;height:100%;background:${r[2]}"></div></div><span class="num">${r[1]}</span></div>`).join("")+`</div><button class="pri" id="next" style="margin-top:10px">Next case</button>`}
- g("case").innerHTML=h;
- g("score").textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the typical answer ${st.agree} time${st.agree===1?"":"s"} (${Math.round(st.agree/st.v*100)}%).`:"";
-}
-const saveV=()=>{try{localStorage.setItem("pmc-vote",JSON.stringify(st))}catch(e){}};
-g("case").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.id==="next"){st.i++;saveV();showCase(false);return}
- const d=CASES[st.i%CASES.length];st.v++;if(b.dataset.v===crowdOf(d))st.agree++;saveV();showCase(b.dataset.v);unlock();});
-showCase(false);
+practiceGate({key:"afford",cases:CASES,
+ options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
+ show:d=>({q:d.t,facts:[["Household income",kf(d.i)+"/yr"],["Savings incl. down",kf(d.sav)],["Price ÷ income",d.x.toFixed(1)+"×"]],note:d.notes.length?"Also: "+d.notes.join("; ")+".":""}),
+ judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Score ${Math.round(d.s*100)} at ${d.x.toFixed(1)}× income.`})});
 }
 </script>
 </body>

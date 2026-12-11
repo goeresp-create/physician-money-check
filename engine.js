@@ -56,6 +56,21 @@ function lineChart(svg, series, opts={}){
 // Seeded random numbers, so example cases are the same for every visitor.
 function seeded(a){ return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Community answers. Paste your Supabase project URL and its public "anon" key to switch voting on.
+// Until then, votes stay in each visitor's browser and no community numbers are shown.
+const PMC_DB={url:"",key:""};
+const MIN_SHOW=5; // show the community split once a case has this many votes
+function voterId(){ try{ let v=localStorage.getItem("pmc-voter"); if(!v){ v=crypto.randomUUID(); localStorage.setItem("pmc-voter",v); } return v; }catch(e){ return crypto.randomUUID(); } }
+async function sendVote(tool,id,vote){
+  if(!PMC_DB.url) return;
+  try{ await fetch(PMC_DB.url+"/rest/v1/votes",{method:"POST",headers:{apikey:PMC_DB.key,Authorization:"Bearer "+PMC_DB.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({tool,case_id:id,vote,voter:voterId()})}); }catch(e){}
+}
+async function getTally(tool,id){
+  if(!PMC_DB.url) return null;
+  try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:{apikey:PMC_DB.key,Authorization:"Bearer "+PMC_DB.key}});
+    const j=await r.json(); const t=j[0]||{y:0,c:0,n:0}; return {y:+t.y,c:+t.c,n:+t.n}; }catch(e){ return null; }
+}
 // Give-to-get: the tool's result stays blurred until the visitor answers one example case.
 // opts: key, cases[], options:[{v,label,cls}], show(case)->{q,facts:[[label,value]],note}, judge(case)->{v,text}
 function practiceGate(opts){
@@ -69,12 +84,22 @@ function practiceGate(opts){
     let h=`<p class="small">Example ${st.i%opts.cases.length+1} of ${opts.cases.length}</p><p class="q">${escH(s.q)}</p><dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
-      h+=`<div class="reveal"><p><b>${voted===j.v?"You got it.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p><div id="gcomm" class="small">${PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
     card.innerHTML=h;
     score.textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"";
   }
   card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.id==="gnext"){ st.i++; save(); render(false); return; }
-    const j=opts.judge(opts.cases[st.i%opts.cases.length]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); render(b.dataset.v); unlock(); });
+    const id=st.i%opts.cases.length, j=opts.judge(opts.cases[id]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); render(b.dataset.v); unlock();
+    community(id,b.dataset.v); });
+  async function community(id,mine){
+    if(!PMC_DB.url) return;
+    await sendVote(opts.key,id,mine); const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
+    if(!t){ el.textContent="Couldn’t load community answers right now."; return; }
+    const tot=t.y+t.c+t.n;
+    if(tot<MIN_SHOW){ el.textContent=`${tot} doctor${tot===1?" has":"s have"} answered this case so far. The split shows once ${MIN_SHOW} have.`; return; }
+    const cols={y:"var(--green)",c:"var(--amber)",n:"var(--red)"};
+    el.innerHTML=`<p><b>What ${tot} doctors said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${t[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(t[o.v]/tot*100)}%</span></div>`).join("");
+  }
   unlock(); render(false);
 }

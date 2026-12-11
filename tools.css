@@ -75,7 +75,7 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 .vote button.y{border-color:var(--green)}
 .vote button.m{border-color:var(--amber)}
 .vote button.n{border-color:var(--red)}
-.reveal .vrow{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.reveal .vrow{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
 .reveal .vrow .track{height:16px;background:var(--card);border-radius:4px;overflow:hidden}
 .scroll{overflow-x:auto}
 table.list{width:100%;border-collapse:collapse;font-size:14px}
