@@ -17,7 +17,8 @@ function personalTax(inc, div=0, extraCredit=0){
   let fed = Math.max(0, brackets(ti,T.fed) - (T.fedBPA+extraCredit)*T.fed[0][1]) - g*T.fedDTC;
   let onb = Math.max(0, brackets(ti,T.on) - (T.onBPA+extraCredit)*T.on[0][1]);
   const sur = Math.max(0,onb-T.sur1[0])*T.sur1[1] + Math.max(0,onb-T.sur2[0])*T.sur2[1];
-  const on = Math.max(0, onb + sur - g*T.onDTC);
+  let on = Math.max(0, onb + sur - g*T.onDTC);
+  on = Math.max(0, on - Math.max(0, 2*300 - on));   // Ontario tax reduction (basic amount ~$300 in 2026)
   return Math.max(0,fed) + on + healthPremium(ti);
 }
 function cppSelf(net){ const b=Math.max(0,Math.min(net,T.ympe)-T.cppExempt)*T.cppBase, e=Math.max(0,Math.min(net,T.yampe)-T.ympe)*T.cpp2; return b+e; }
@@ -67,6 +68,11 @@ async function sendVote(tool,id,vote){
   if(!PMC_DB.url) return;
   try{ await fetch(PMC_DB.url+"/rest/v1/votes",{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({tool,case_id:id,vote,voter:voterId()})}); }catch(e){}
 }
+async function sendNote(tool,id,note){
+  if(!PMC_DB.url) return false;
+  try{ const r=await fetch(PMC_DB.url+"/rest/v1/feedback",{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({tool,case_id:id,vote:"c",note:note.slice(0,500),voter:voterId()})});
+    return r.ok||r.status===409; }catch(e){ return false; }
+}
 async function getTally(tool,id){
   if(!PMC_DB.url) return null;
   try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:dbHeaders()});
@@ -85,12 +91,17 @@ function practiceGate(opts){
     let h=`<p class="small">Example ${st.i%opts.cases.length+1} of ${opts.cases.length}</p><p class="q">${escH(s.q)}</p><dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
-      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p><div id="gcomm" class="small">${PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
     card.innerHTML=h;
     score.textContent=st.v?`You’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"";
   }
   card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.id==="gnext"){ st.i++; save(); render(false); return; }
+    if(b.id==="gsend"){ const t=$("#gnote").value.trim(), out=$("#gsent");
+      if(t.length<3){ out.textContent="Add a few words first."; return; }
+      b.disabled=true; out.textContent="Sending…";
+      sendNote(opts.key,st.i%opts.cases.length,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next doctor with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
+      return; }
     const id=st.i%opts.cases.length, j=opts.judge(opts.cases[id]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); render(b.dataset.v); unlock();
     community(id,b.dataset.v); });
   async function community(id,mine){

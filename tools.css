@@ -119,3 +119,8 @@ footer{border-top:1px solid var(--line)}
 .locked .gate{display:grid;place-content:center;text-align:center;gap:10px;position:absolute;inset:0;z-index:2;padding:20px}
 .gate p{margin:0 auto;max-width:26ch;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.2}
 .gate a{justify-self:center;background:var(--green);color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:500}
+.fb{display:block;margin:12px 0 8px}
+.fb span{display:block;margin-bottom:6px;color:var(--ink);font-size:15px}
+textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:9px;border:1px solid light-dark(#c9d2cd,#2c4637);background:var(--card);color:var(--ink);resize:vertical}
+#gsend{margin-right:10px}
+.sitefoot a{color:var(--ink)}

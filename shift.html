@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is an extra shift worth? · Physician Money Check</title>
+<meta name="claude:search" content="A calculator for Canadian physicians on what an extra shift or clinic day really pays after overhead and tax at the margin, and how many hours of extra work a purchase costs. Enter billings per shift, hours, overhead and your other income.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>What is an extra shift really worth?</h1>
+    <p class="lede">An extra shift is taxed at your <b>top rate</b>, not your average one. See what it adds to your take-home pay, and how many hours of work that new car or renovation really costs.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Billings for the extra shift</span><input name="bill" type="number" inputmode="decimal" step="100" value="1800"></label>
+        <label><span>Hours, including charting</span><input name="hrs" type="number" inputmode="decimal" step="0.5" value="10"></label>
+        <label><span>Extra overhead on this shift</span><select name="ovh"><option value="0">0% (hospital shift)</option><option value="0.1" selected>10%</option><option value="0.3">30% (clinic split)</option></select></label>
+        <label><span>Your other net income this year</span><input name="base" type="number" inputmode="decimal" step="10000" value="320000"><span class="hint">After overhead, before tax.</span></label>
+        <label><span>Where the money goes</span><select name="mode"><option value="personal" selected>Paid to me personally</option><option value="corp">Left in my corporation</option></select></label>
+        <label><span>Something you’re thinking of buying</span><input name="buy" type="number" inputmode="decimal" step="500" value="15000"></label>
+      </form>
+      <p class="note">Ontario rates. Money left in a corporation is taxed again when you take it out; the corporate figure is what you keep for now. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Take-home per shift</div><div class="v" id="ps">–</div><div class="s" id="pss"></div></div>
+        <div><div class="l">Tax rate on this shift</div><div class="v" id="mr">–</div><div class="s" id="mrs"></div></div>
+        <div><div class="l">That purchase costs you</div><div class="v" id="cost">–</div><div class="s" id="costs"></div></div>
+        <div><div class="l">Twelve extra shifts a year, invested 20 years</div><div class="v" id="fv">–</div><div class="s">At 4% above inflation</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+function update(){
+  const v=readForm(f); v.ovh=+v.ovh;
+  const net=v.bill*(1-v.ovh);
+  const tax=v.mode==="corp"? net*T.sbd : personalTax(v.base+net)-personalTax(v.base);
+  const keep=net-tax, hr=keep/Math.max(.5,v.hrs), rate=net?tax/net:0;
+  $("#vnum").textContent=money(hr); $("#vt").textContent="per hour, after tax"; $("#vd").className="verdict";
+  $("#vp").textContent=`You bill ${money(v.bill/Math.max(.5,v.hrs))} an hour, but keep ${money(hr)} once overhead and tax come off.`;
+  $("#ps").textContent=money(keep); $("#pss").textContent=`from ${money(v.bill)} billed`;
+  $("#mr").textContent=(rate*100).toFixed(1)+"%"; $("#mrs").textContent=v.mode==="corp"?"Small business rate, more when you withdraw it":"Your marginal rate at this income";
+  $("#cost").textContent=(v.buy/Math.max(1,hr)).toFixed(0)+" hours"; $("#costs").textContent=`${(v.buy/Math.max(1,keep)).toFixed(1)} extra shifts`;
+  const yr=keep*12; $("#fv").textContent=kmoney(yr*((1.04**20-1)/.04));
+}
+persist(f,"pmc-shift",update);
+}
+</script>
+</body>
+</html>

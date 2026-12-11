@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESP grant planner · Physician Money Check</title>
+<meta name="claude:search" content="An RESP planner for Canadian parents. Enter a child's age, what has been contributed and the grant already received to see how much to put in each year to collect the full Canada Education Savings Grant, and what the RESP could be worth at 18, with a chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>How much should I put in the RESP?</h1>
+    <p class="lede">The government adds <b>20% on the first $2,500</b> you contribute each year, up to <b>$7,200 per child</b>. High income doesn’t reduce it. Missed years can be caught up, but only one extra year at a time.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Child’s age now</span><input name="age" type="number" inputmode="numeric" min="0" max="17" value="4"></label>
+        <label><span>Grant already received</span><input name="got" type="number" inputmode="decimal" step="100" value="1000"><span class="hint">CESG so far, from your RESP statement.</span></label>
+        <label><span>Contributed so far</span><input name="put" type="number" inputmode="decimal" step="500" value="5000"></label>
+        <label><span>You plan to contribute per year</span><input name="plan" type="number" inputmode="decimal" step="500" value="2500"></label>
+        <label><span>Return above inflation</span><select name="r"><option value="0.02">2%</option><option value="0.03">3%</option><option value="0.04" selected>4%</option></select></label>
+      </form>
+      <p class="note">Federal Canada Education Savings Grant only. BC (BCTESG) and Québec (QESI) add their own grants; the Canada Learning Bond is for lower incomes. Lifetime contribution limit $50,000 per child. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Grant you’ll collect</div><div class="v" id="g">–</div><div class="s" id="gs"></div></div>
+        <div><div class="l">RESP at 18</div><div class="v" id="end">–</div><div class="s">Today’s dollars</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Grant by year</h2>
+    <div class="fig short"><svg id="ch" role="img" aria-label="RESP balance by child's age, your plan versus the best plan"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Best plan for the grant</span><span><i style="background:var(--ink)"></i>Your plan</span></div>
+    <h3>Rules used</h3>
+    <ul class="note">
+      <li>Grant room builds at $500 a year from birth. Each year the grant pays 20% of contributions up to $2,500, plus up to $2,500 more of catch-up, so at most $1,000 a year.</li>
+      <li>Grants stop after the year the child turns 17. At 16 and 17 there are extra conditions (some contributions before 16); this tool assumes they’re met.</li>
+      <li>Lifetime grant cap $7,200; lifetime contribution cap $50,000.</li>
+    </ul>
+  </div>
+</main>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+function run(age,got,put,perYear,r,best){
+  let room=Math.max(0,500*(age+1)-got), life=Math.max(0,7200-got), bal=put+got, contrib=put, total=0, pts=[[age,bal]];
+  for(let a=age;a<=17;a++){
+    room=Math.min(room, life);
+    let c=best? Math.min(5000, Math.ceil(Math.min(room,1000)/.2)) : perYear;
+    c=Math.max(0,Math.min(c,50000-contrib));
+    const g=Math.min(.2*Math.min(c,5000),1000,room,life);
+    bal=bal*(1+r)+c+g; contrib+=c; total+=g; room-=g; life-=g; room+=a<17?500:0;
+    pts.push([a+1,bal]);
+  }
+  return {total,bal,pts,contrib};
+}
+let last=null;
+function update(){
+  const v=readForm(f); v.r=+v.r; v.age=Math.max(0,Math.min(17,Math.round(v.age)));
+  const mine=run(v.age,v.got,v.put,v.plan,v.r,false), best=run(v.age,v.got,v.put,0,v.r,true);
+  const miss=best.total-mine.total, maxLeft=Math.max(0,7200-v.got);
+  $("#g").textContent=money(mine.total); $("#gs").textContent=`of ${money(maxLeft)} still available`;
+  $("#end").textContent=money(mine.bal);
+  const vd=$("#vd");
+  if(miss<1){vd.className="verdict";$("#vnum").textContent="✓";$("#vt").textContent="You’ll get the full grant";$("#vp").textContent=v.got+mine.total>=7199?"Your plan collects every grant dollar available.":`Your plan collects all the grant still reachable from age ${v.age}.`;}
+  else{vd.className="verdict "+(miss>1000?"no":"mid");$("#vnum").textContent=money(miss);$("#vt").textContent="Grant left on the table";
+    const yrs=18-v.age, need=Math.min(5000,Math.ceil(Math.min(maxLeft/Math.max(1,yrs),1000)/.2/100)*100);
+    $("#vp").textContent=`Put in about ${money(Math.max(2500,need))} a year to collect it. Catch-up is capped at one extra year per year, so starting now matters.`;}
+  last={a:mine.pts,b:best.pts}; draw();
+}
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.a,color:"var(--ink)",w:2},{pts:last.b,color:"var(--green)",dash:true}],{xfmt:v=>"age "+v}); }
+const ro=new ResizeObserver(draw);ro.observe($("#ch"));
+persist(f,"pmc-resp",update);
+}
+</script>
+</body>
+</html>

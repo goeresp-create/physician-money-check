@@ -36,7 +36,7 @@
       <a href="incorporate.html"><b>Should I incorporate?</b><span>What a corporation is worth by retirement</span></a>
       <a href="leave.html"><b>Parental leave</b><span>Your cash, month by month</span></a>
       <a href="coastfi.html"><b>Coast FI</b><span>When you can stop saving and go part-time</span></a>
-      <a href="other.html"><b>More</b><span>Salary vs dividends, investment fees, line of credit payoff</span></a>
+      <a href="other.html"><b>More</b><span>Salary vs dividends, fees, line of credit, RESP, retirement drawdown, extra shifts</span></a>
     </div>
   </div>
 </header>
@@ -114,6 +114,7 @@
   <p class="small">Education only, not financial, tax or legal advice. Talk to a fee-only planner or accountant before a big decision. Your inputs are saved only in this browser. Answers to the example cases are anonymous: we store the case, your answer and a random browser id, nothing else.</p>
  </div>
 </footer>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
 <script src="engine.js"></script>
 <script>
 {
@@ -190,9 +191,14 @@ const kf=v=>v>=1000?"$"+(v/1000).toFixed(2).replace(/\.?0+$/,"")+"M":"$"+Math.ro
 const CASES=Array.from({length:40},()=>{
  const w=pick(WHO),inc=Math.round((w[2]+rng()*(w[3]-w[2]))/10)*10,x=clamp(gauss(3.19,.86),1.4,6.2),p=Math.round(inc*x/25)*25;
  const a=clamp(gauss(.45,.3),.08,1.4),sav=Math.round(p*a/10)*10,loc=(w[1]==="res"&&rng()<.5)||rng()<.08,mat=rng()<.35;
- let adj=(w[1]==="res"?-1.6:0)+(loc?-.9:0)+(mat?-.3:0);
+ const two=w[0]==="Two doctors"||w[1]==="res", share=two?.5:.7+rng()*.2, i1=Math.round(inc*share/5)*5, i2=inc-i1;
+ const kids=pick([0,0,1,1,2,2,3]), spend=Math.round((4000+kids*1500+rng()*4000)/500)*500;
+ const P=p*1000, down=Math.min(P*.35,sav*1000*.8), assets=sav*1000-down;
+ const house=pmt(P-down,4.2,30)+P*.017/12+300+P*.0005/12;
+ const netm=((i1*1000-personalTax(i1*1000))+(i2*1000-personalTax(i2*1000)))/12, left=netm-house-spend, hs=house/netm;
+ const adj=(w[1]==="res"?-1.6:0)+(loc?-.9:0)+(mat?-.3:0)+(hs>.4?-.6:0)+(left<0?-1:0);
  const notes=[loc&&"down payment partly on a line of credit",mat&&"parental leave planned",w[1]==="res"&&"income starts next year"].filter(Boolean);
- return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,sav,x:p/inc,s:score(p/inc,a,adj),notes};
+ return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,i1,i2,sav,kids,spend,house,left,hs,x:p/inc,s:score(p/inc,a,adj),notes};
 });
 const svg=g("chart");
 function draw(){
@@ -231,8 +237,8 @@ if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;
 calc();
 practiceGate({key:"afford",cases:CASES,
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
- show:d=>({q:d.t,facts:[["Household income",kf(d.i)+"/yr"],["Savings incl. down",kf(d.sav)],["Price ÷ income",d.x.toFixed(1)+"×"]],note:d.notes.length?"Also: "+d.notes.join("; ")+".":""}),
- judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Score ${Math.round(d.s*100)} at ${d.x.toFixed(1)}× income.`})});
+ show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at 4.2% over 30 years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
+ judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Score ${Math.round(d.s*100)}: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
 </body>

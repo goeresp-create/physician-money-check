@@ -71,6 +71,7 @@
  </div>
 </section>
 
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
 <script src="engine.js"></script>
 <script>
 const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
@@ -151,7 +152,7 @@ const cases=Array.from({length:30},()=>{const inc=Math.round((250+R()*250))*1000
  return {who:pk(WHO),role:"ffs",inc,weeks:pk([12,17,26,35,52]),fixed:Math.round((3+R()*7))*1000,varp:.1,lag:1,prov:"ON",ben:Math.round(Math.min(2000,.75*inc/52)),benw:17,top:0,rampm:2,rampp:.6,partner:Math.round(R()*10)*1000,spend,cash:Math.round((10+R()*140))*1000};});
 practiceGate({key:"leave",cases,
  options:[{v:"y",label:"Covered",cls:"y"},{v:"c",label:"Tight",cls:"m"},{v:"n",label:"Short",cls:"n"}],
- show:c=>({q:`${c.who} taking ${c.weeks} weeks`,facts:[["Billings",kmoney(c.inc)+"/yr"],["Fixed overhead",money(c.fixed)+"/mo"],["Partner take-home",money(c.partner)+"/mo"],["Household spending",money(c.spend)+"/mo"],["Cash saved",kmoney(c.cash)]],note:"Fee-for-service in Ontario, 1-month billing lag."}),
+ show:c=>({q:`${c.who} taking ${c.weeks} weeks of parental leave`,facts:[["Billings",kmoney(c.inc)+"/yr"],["Fixed overhead",money(c.fixed)+"/mo"],["Leave benefit",money(c.ben)+"/wk for "+c.benw+" wks"],["Partner take-home",c.partner?money(c.partner)+"/mo":"none"],["Household spending",money(c.spend)+"/mo"],["Cash saved",kmoney(c.cash)]],note:"Fee-for-service in Ontario. Billings arrive a month late, and they ease back at 60% for 2 months."}),
  judge:c=>{const s=simulate(c);const v=s.low>=3*c.spend?"y":s.low>=0?"c":"n";
   return {v,text:`Their cash bottoms out at ${money(s.low)} in month ${s.lowT}.`};}});}
 </script>

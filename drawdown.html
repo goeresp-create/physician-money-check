@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will my money last? · Physician Money Check</title>
+<meta name="claude:search" content="A retirement drawdown calculator for Canadian physicians. Enter your portfolio at retirement, spending, return and CPP, OAS or pension to see how long the money lasts, the most you can safely spend to age 95, and a chart of the balance by age.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>Will my money last in retirement?</h1>
+    <p class="lede">Enter what you’ll retire with and what you’ll spend. See the age the money runs out, and <b>the most you could spend</b> and still reach 95.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <div class="full presets"><button type="button" data-p="early">Retire at 55</button><button type="button" data-p="std">Retire at 62</button><button type="button" data-p="late">Retire at 67</button></div>
+        <label><span>Retire at age</span><input name="ret" type="number" inputmode="numeric" value="60"></label>
+        <label><span>Invested at retirement</span><input name="bal" type="number" inputmode="decimal" step="50000" value="3500000"><span class="hint">All accounts, including corporate.</span></label>
+        <label><span>Spending per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="130000"></label>
+        <label><span>Average tax on withdrawals</span><select name="tax"><option value="0.15">15%</option><option value="0.20">20%</option><option value="0.25" selected>25%</option><option value="0.30">30%</option></select></label>
+        <label><span>CPP + OAS + pension per year</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, today’s dollars.</span></label>
+        <label><span>Starting at age</span><input name="penAge" type="number" inputmode="numeric" value="65"></label>
+        <label class="full"><span>Return above inflation</span><select name="r"><option value="0.02">2% (cautious)</option><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
+      </form>
+      <p class="note">Today’s dollars, a steady return every year. Real markets vary, and a crash early in retirement hurts most, so leave a margin. Education only.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">Most you can spend to reach 95</div><div class="v" id="max">–</div><div class="s">Per year, after tax</div></div>
+        <div><div class="l">First-year withdrawal rate</div><div class="v" id="wr">–</div><div class="s">4% or less is the usual comfort zone</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Balance by age</h2>
+    <div class="fig short"><svg id="ch" role="img" aria-label="Portfolio balance by age in retirement"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Your spending</span><span><i style="background:var(--ink)"></i>Spending the most you can to 95</span></div>
+  </div>
+</main>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js"></script>
+<script>
+{
+const f=$("#f");
+const P={early:{ret:55,bal:3000000,spend:120000,tax:"0.25",pen:25000,penAge:65,r:"0.04"},std:{ret:62,bal:3500000,spend:140000,tax:"0.25",pen:28000,penAge:65,r:"0.04"},late:{ret:67,bal:2500000,spend:130000,tax:"0.25",pen:32000,penAge:67,r:"0.04"}};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
+function path(v,spend){
+  let B=v.bal, out=null, pts=[[v.ret,B]];
+  for(let a=v.ret;a<100;a++){
+    const need=spend/(1-v.tax)-(a>=v.penAge?v.pen:0);
+    B=B*(1+v.r)-Math.max(0,need);
+    if(B<0&&out===null){out=a+1;B=0;}
+    pts.push([a+1,Math.max(0,B)]);
+  }
+  return {out,pts};
+}
+let last=null;
+function update(){
+  const v=readForm(f); v.tax=+v.tax; v.r=+v.r;
+  const me=path(v,v.spend);
+  let lo=0,hi=2e6; for(let i=0;i<60;i++){const m=(lo+hi)/2,p=path(v,m);const at95=p.out!==null&&p.out<=95?-1:p.pts.find(q=>q[0]===95)[1];if(at95>0)lo=m;else hi=m;}
+  const mx=lo;
+  $("#max").textContent=money(mx);
+  const wr=(v.spend/(1-v.tax)-(v.ret>=v.penAge?v.pen:0))/Math.max(1,v.bal);
+  $("#wr").textContent=pct(Math.max(0,wr));
+  const vd=$("#vd");
+  const risky=wr>.045, warn=risky?` But you’d withdraw ${pct(wr)} in the first year; above about 4%, a market crash early in retirement could cut this short.`:"";
+  if(me.out===null){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent="100+";$("#vt").textContent="Your money outlasts you";$("#vp").textContent=`At ${money(v.spend)} a year, the portfolio still has money at 100. You could spend up to ${money(mx)} and reach 95.`+warn;}
+  else if(me.out>=95){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent=String(me.out);$("#vt").textContent="Lasts past 95";$("#vp").textContent=`The money runs out around ${me.out}.`+warn;}
+  else{vd.className="verdict "+(me.out>=85?"mid":"no");$("#vnum").textContent=String(me.out);$("#vt").textContent=`Runs out at ${me.out}`;$("#vp").textContent=`To reach 95, spend about ${money(mx)} a year, retire later, or save more first.`;}
+  last={a:me.pts,b:path(v,mx).pts,ret:v.ret}; draw();
+}
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.b,color:"var(--ink)",dash:true,w:2},{pts:last.a,color:"var(--green)",area:true}],{xfmt:v=>"age "+v,marks:[{x:95,label:"95"}]}); }
+const ro=new ResizeObserver(draw);ro.observe($("#ch"));
+persist(f,"pmc-draw",update);
+}
+</script>
+</body>
+</html>

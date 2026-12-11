@@ -30,6 +30,7 @@
         <label><span>Retire at</span><input name="ret" type="number" inputmode="numeric" value="60"></label>
         <label><span>Investment return above inflation</span><select name="r"><option value="0.03">3%</option><option value="0.04" selected>4%</option><option value="0.05">5%</option></select></label>
         <label><span>Extra accountant + legal cost per year</span><input name="cost" type="number" inputmode="decimal" step="500" value="4000"><span class="hint">Plus about $3,000 once to set up.</span></label>
+        <label class="full"><span>If incorporated, pay yourself</span><select name="pay"><option value="sal" selected>Salary up to the RRSP maximum, then dividends</option><option value="div">Dividends only</option></select></label>
         <label class="full"><span>Income you’ll draw per year in retirement</span><input name="draw" type="number" inputmode="decimal" step="10000" value="120000"><span class="hint">Sets the tax rate when money comes out of the RRSP or the corporation.</span></label>
       </form>
       <p class="note">Ontario, tax rates in effect from 2027. Figures are in today’s dollars. Education only, not tax advice.</p>
@@ -40,7 +41,7 @@
         <div><div class="l">Left in the corporation each year</div><div class="v" id="keep">–</div><div class="s">The only money incorporation helps with</div></div>
         <div><div class="l">Tax deferred each year</div><div class="v" id="defer">–</div><div class="s">Paid later, when you take it out</div></div>
       </div>
-      <div class="panel"><table><thead><tr><th>This year</th><th class="num">Not incorporated</th><th class="num">Incorporated</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="panel"><table><thead><tr><th>A typical year</th><th class="num">Not incorporated</th><th class="num">Incorporated</th></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
   </div>
   <div class="wrap" style="margin-top:28px">
@@ -50,7 +51,7 @@
     <div class="legend"><span><i style="background:var(--green)"></i>Incorporated</span><span><i style="background:var(--ink)"></i>Not incorporated (RRSP, TFSA, taxable, CPP)</span></div>
     <h3>What this leaves out</h3>
     <ul class="note">
-      <li><b>Paying salary instead of dividends.</b> This assumes dividends only, so the corporation version builds no RRSP room and no CPP. A salary/dividend mix can do better; that’s a separate question.</li>
+      <li><b>How you pay yourself.</b> By default the corporation pays you a salary of about $188k (enough for the maximum RRSP room and full CPP), then dividends as needed. “Dividends only” skips RRSP and CPP. See the salary vs dividends calculator for the trade-off.</li>
       <li><b>Income splitting.</b> Paying a spouse dividends is mostly blocked by the TOSI rules unless they work in the practice or you’re 65+.</li>
       <li><b>Passive income above $50k</b> in the corporation shrinks the small business rate. That is modelled, assuming a broad stock index portfolio pays out about 2.5% a year as dividends and realized gains; bond-heavy portfolios hit the limit much sooner. Refundable taxes on investment income are simplified to a flat 1%/yr drag, the same as a personal taxable account.</li>
       <li><b>CPP</b> paid when not incorporated is counted as savings, since it comes back as a pension.</li>
@@ -65,6 +66,7 @@
  </div>
 </section>
 
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
 <script src="engine.js"></script>
 <script>
 const f=$("#f");
@@ -73,32 +75,41 @@ const P={fam:{employee:false,bill:380000,ovh:"0.30",spend:150000,age:33,ret:60,r
          spend:{employee:false,bill:420000,ovh:"0.30",spend:240000,age:40,ret:62,r:"0.04",cost:4000,draw:140000}};
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
 
+const cppEach=x=>Math.max(0,Math.min(x,T.ympe)-T.cppExempt)*.0595+Math.max(0,Math.min(x,T.yampe)-T.ympe)*.04;
 function simulate(v){
-  const N=v.bill*(1-v.ovh), years=Math.max(1,Math.round(v.ret-v.age)), r=v.r, rt=r-.01;
-  const dS=solve(x=>x-personalTax(0,x), v.spend), dST=solve(x=>x-personalTax(0,x), v.spend+T.tfsa);
-  let u={rrsp:0,tfsa:0,tax:0,cpp:0}, c={corp:0,tfsa:0}, path=[], first=null;
+  const N=v.bill*(1-v.ovh), years=Math.max(1,Math.round(v.ret-v.age)), r=v.r, rt=r-.01, sal=v.pay!=="div";
+  let u={rrsp:0,tfsa:0,tax:0,cpp:0}, c={corp:0,tfsa:0,rrsp:0,cpp:0,tax:0}, path=[], first=null, grindAge=null;
   const avgOrd=personalTax(v.draw)/v.draw, avgDiv=personalTax(0,v.draw)/v.draw;
-  const worth=()=>({u:u.rrsp*(1-avgOrd)+u.tfsa+u.tax+u.cpp*(1-avgOrd), c:c.corp*(1-avgDiv)+c.tfsa});
+  const worth=()=>({u:u.rrsp*(1-avgOrd)+u.tfsa+u.tax+u.cpp*(1-avgOrd), c:c.corp*(1-avgDiv)+c.tfsa+c.rrsp*(1-avgOrd)+c.cpp*(1-avgOrd)+c.tax});
   path.push([v.age,0,0]);
   for(let y=0;y<years;y++){
-    // not incorporated
+    // not incorporated: sole proprietor, self-employed CPP, RRSP from earned income
     const cpp=cppSelf(N), room=Math.min(.18*N,T.rrspMax);
     const tx=R=>personalTax(N-cpp/2-R,0,cpp/2), avail=R=>N-cpp-tx(R)-v.spend-R;
     let R=room; if(avail(room)<0) R=Math.max(0,solve(x=>-avail(x),0,0,room));
     let left=Math.max(0,avail(R)), tf=Math.min(T.tfsa,left), taxable=left-tf, shortU=Math.min(0,avail(0));
     u.rrsp=u.rrsp*(1+r)+R; u.tfsa=u.tfsa*(1+r)+tf; u.tax=u.tax*(1+rt)+taxable+shortU; u.cpp=u.cpp*(1+r)+cpp;
-    // incorporated
+    // incorporated: optional salary up to the RRSP maximum, the rest as dividends as needed
     const inc=N-v.cost-(y===0?3000:0), passive=Math.max(0,c.corp)*.025;
     const lim=Math.max(0,T.sbLimit-5*Math.max(0,passive-50000));
-    const ctax=Math.min(inc,lim)*T.sbd+Math.max(0,inc-lim)*T.gen, A=inc-ctax;
-    let D, ctf;
-    if(A>=dST){D=dST;ctf=T.tfsa;} else {D=dS; ctf=0;}
+    const S=sal?Math.min(T.rrspMax/.18,Math.max(0,inc)):0, ee=cppEach(S), er=ee; let RR=Math.min(.18*S,T.rrspMax);
+    const need=v.spend+T.tfsa, RRmax=RR;
+    const netF=(D,rr)=>S-ee-rr-personalTax(S-rr,D,ee)+D;         // cash left after RRSP contribution
+    const Dfor=(rr,target)=>netF(0,rr)>=target?0:solve(D=>netF(D,rr),target);
+    const ctaxable=Math.max(0,inc-S-er), ctax=Math.min(ctaxable,lim)*T.sbd+Math.max(0,ctaxable-lim)*T.gen, A=ctaxable-ctax;
+    let ctf=T.tfsa, target=need, D=Dfor(RR,target);
+    if(A<D){ ctf=0; target=v.spend; D=Dfor(RR,target); }           // can't fund the TFSA too: drop it
+    if(A<D&&RRmax>0){                                              // still short: contribute only what's affordable
+      RR=Dfor(0,target)>=A?0:solve(rr=>Dfor(rr,target),A,0,RRmax); D=Dfor(RR,target);
+    }
+    const extra=Math.max(0,netF(D,RR)-target);
     const keep=A-D;
-    c.corp=c.corp*(1+rt)+keep; c.tfsa=c.tfsa*(1+r)+ctf;
-    if(y===0) first={N,cpp,R,utax:tx(R),uSave:R+left,ctax,D,dtax:personalTax(0,D),keep,ctf,passiveHit:false,lim};
-    if(lim<T.sbLimit && !first.grindAge) first.grindAge=v.age+y;
+    c.corp=c.corp*(1+rt)+keep; c.tfsa=c.tfsa*(1+r)+ctf; c.rrsp=c.rrsp*(1+r)+RR; c.cpp=c.cpp*(1+r)+ee+er; c.tax=c.tax*(1+rt)+extra;
+    if(y===Math.min(1,years-1)) first={N,cpp,R,utax:tx(R),uSave:R+left,ctax,S,D,ptax:personalTax(S-RR,D,ee),ccpp:ee+er,RR,keep,ctf,lim};
+    if(lim<T.sbLimit && grindAge===null) grindAge=v.age+y;
     const w=worth(); path.push([v.age+y+1,w.u,w.c]);
   }
+  first.grindAge=grindAge;
   return {first,path,end:worth(),N,years};
 }
 function update(){
@@ -125,11 +136,12 @@ function update(){
   const rows=[
     ["Net practice income",money(F.N),money(F.N)],
     ["Corporate tax","—",money(F.ctax)],
-    ["Personal tax",money(F.utax),money(F.dtax)],
-    ["CPP",money(F.cpp),"$0 (dividends)"],
-    ["RRSP contribution",money(F.R),"$0 (no room from dividends)"],
-    ["Total saved or invested",money(F.uSave),money(Math.max(0,F.keep)+F.ctf)],
-    ["Taxes + CPP this year",money(F.utax+F.cpp),money(F.ctax+F.dtax)]];
+    ["Salary / dividends paid to you","—",money(F.S)+" / "+money(F.D)],
+    ["Personal tax",money(F.utax),money(F.ptax)],
+    ["CPP",money(F.cpp),money(F.ccpp)],
+    ["RRSP contribution",money(F.R),money(F.RR)],
+    ["Total saved or invested",money(F.uSave),money(Math.max(0,F.keep)+F.ctf+F.RR)],
+    ["Taxes + CPP this year",money(F.utax+F.cpp),money(F.ctax+F.ptax+F.ccpp)]];
   $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
   $("#cap").textContent=`Both paths spend the same ${money(v.spend)} a year. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year.`;
   draw(s);
@@ -145,7 +157,7 @@ const cases=Array.from({length:30},()=>{const w=pk(WHO),bill=Math.round((w[1]+R(
  return {who:w[0],employee:false,bill,ovh:+w[3],spend:Math.round(N*(.25+R()*.33)/5000)*5000,age:30+Math.floor(R()*18),ret:60,r:.04,cost:4000,draw:120000};});
 practiceGate({key:"inc",cases,
  options:[{v:"y",label:"Incorporate",cls:"y"},{v:"c",label:"Marginal",cls:"m"},{v:"n",label:"Don’t bother",cls:"n"}],
- show:c=>({q:`${c.who}, age ${c.age}`,facts:[["Billings",kmoney(c.bill)],["Overhead",pct(c.ovh)],["Spends per year",kmoney(c.spend)]],note:"Retiring at 60, Ontario."}),
+ show:c=>({q:`${c.who}, age ${c.age}, fee-for-service`,facts:[["Billings",kmoney(c.bill)+"/yr"],["Overhead",pct(c.ovh)],["Net practice income",kmoney(c.bill*(1-c.ovh))+"/yr"],["Household spends",kmoney(c.spend)+"/yr"],["Years to retirement",String(c.ret-c.age)]],note:`Ontario. An accountant and lawyer would add about $4,000 a year, plus $3,000 to set up. If incorporated: salary up to the RRSP maximum, then dividends.`}),
  judge:c=>{const s=simulate(c),k=s.first.keep,d=s.end.c-s.end.u;const v=k<=0||d<0?"n":d>=75000?"y":"c";
   return {v,text:`They’d leave ${money(Math.max(0,k))} a year in the corporation, ${d>=0?"gaining":"losing"} about ${kmoney(Math.abs(d))} after tax by 60.`};}});}
 </script>
