@@ -206,7 +206,7 @@ function project(P,o){
  const down=Math.min(o.down,P), mort=Math.max(0,P-down), pay=pmt(mort,o.rate,o.am);
  const run0=P*.007/12+P*.01/12+300+P*.0005/12;               // property tax, upkeep, insurance, utilities (as above)
  const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow(1+INFL+o.real,1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
- let inv=o.assets+(o.down-down)-ltt(P,o.prov)-P*.012, bal=mort, fi=null, at65=null;
+ let inv=o.assets+(o.down-down)-ltt(P,o.prov)-P*.012, bal=mort, fi=null, at65=null; const inv0=inv;
  const months=Math.max(0,(90-o.age)*12);
  for(let m=0;m<=months;m++){
   const gf=Math.pow(1+gi,m), run=run0*gf, need=(o.spend+run0)*12*gf/(1-RTAX)/SWR+bal;
@@ -217,7 +217,7 @@ function project(P,o){
   inv=inv*(1+ri)+(o.netm-o.spend)*gf-run-mpay;
   if(bal>0) bal=Math.max(0,bal*(1+j)-mpay);
  }
- return {house:pay+run0,left:o.netm-o.spend-pay-run0,fi,at65};
+ return {house:pay+run0,left:o.netm-o.spend-pay-run0,fi,at65,inv0,need0:(o.spend+run0)*12/(1-RTAX)/SWR};
 }
 let cmpTouched=false;
 const round50=v=>Math.max(50000,Math.round(v/50000)*50000);
@@ -234,8 +234,8 @@ function compare(o){
  let t;
  if(rp.fi===null) t=`At ${money(o.price)}, your investments don’t reach independence by 90 under these assumptions.`+(ra.fi!==null?` At ${money(pa)}, they would by about ${Math.floor(ra.fi)}.`:"");
  else{
-  t=`At ${money(o.price)} you’d be financially independent at about <b>${Math.floor(rp.fi)}</b>.`;
-  if(less!==null&&less>0.05) t+=` Buying at ${money(pa)} instead would free you about <b>${f1(less)} year${f1(less)==="1"?"":"s"} sooner</b>.`;
+  t=`If you buy this <b>${money(o.price)}</b> house, you’d be financially independent at about <b>${Math.floor(rp.fi)}</b>: the age your investments could pay for your spending and the home’s running costs for good, with the mortgage paid off. That starts from the ${kmoney(Math.max(0,rp.inv0))} you’d have invested after closing (your other savings plus any unused down payment, less land transfer tax and closing costs) and assumes you keep investing the ${money(Math.max(0,rp.left))} a month left over after housing and spending. You’d need about ${kmoney(rp.need0)} invested, in today’s dollars.`;
+  if(less!==null&&less>0.05) t+=` A ${money(pa)} house instead would free you about <b>${f1(less)} year${f1(less)==="1"?"":"s"} sooner</b>.`;
   if(more!==null&&more>0.05) t+=` Stretching to ${money(pb)} would cost about <b>${f1(more)} more year${f1(more)==="1"?"":"s"} of work</b>.`;
   else if(rb.fi===null) t+=` At ${money(pb)}, you wouldn’t get there by 90.`;
  }

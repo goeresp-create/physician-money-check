@@ -169,7 +169,8 @@ function practiceGate(opts){
     "fees":"A fee-only financial planner can help you compare options before you move money.",
     "loc":"Check with your lender and a fee-only financial planner before you change your plan.",
     "resp":"Check grant details with your RESP provider.",
-    "shift":"Your accountant can confirm your actual tax rate."
+    "shift":"Your accountant can confirm your actual tax rate.",
+    "donate":"Check with your accountant before donating shares, especially from a corporation, and keep official receipts."
   };
   const add=()=>{
     const v=document.querySelector(".verdict"); if(!v||document.querySelector(".advice")) return;

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- share -->
+<meta name="description" content="See your real cost of giving in Ontario: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<link rel="canonical" href="https://goeresp-create.github.io/physician-money-check/donate.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Physician Money Check">
+<meta property="og:title" content="What is my donation really worth? A charitable giving calculator for doctors">
+<meta property="og:description" content="See your real cost of giving in Ontario: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<meta property="og:url" content="https://goeresp-create.github.io/physician-money-check/donate.html">
+<meta property="og:image" content="https://goeresp-create.github.io/physician-money-check/og/donate.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7F3EC">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- /share -->
+<title>What is my donation really worth? A charitable giving calculator for doctors · Physician Money Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+.ed .routes td.best{font-weight:600;color:var(--green)}
+.ed .routes tr.best{background:#EAF2EC}
+.ed .research{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:12px}
+.ed .research article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ed .research h4{font-family:var(--serif);font-size:18px;margin:0 0 6px;color:var(--ink)}
+.ed .research p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.ed .research cite{display:block;font-style:normal;font-size:12px;color:var(--mute);line-height:1.45}
+.ed .research cite a{color:var(--mute)}
+.ed .strength{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.ed .strength.solid{background:#EAF2EC;color:#2D6A4F}.ed .strength.some{background:#FBF2EB;color:#B04B10}.ed .strength.weak{background:#F3EDE4;color:var(--mute)}
+</style>
+</head>
+<body class="ed">
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html">Extra shift</a><a href="other.html" aria-current="page">Other</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>What is my donation really worth?</h1>
+    <p class="lede">The tax back, the cheapest way to give, and what the research says giving does for you.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Amount you want to give this year</span><input name="gift" type="number" inputmode="decimal" step="1000" value="10000"></label>
+        <label><span>Your taxable income this year</span><input name="inc" type="number" inputmode="decimal" step="10000" value="300000"><span class="hint">Personal income, after overhead.</span></label>
+        <label class="full"><span>If you gave shares instead: what those shares originally cost</span><input name="cost" type="number" inputmode="decimal" step="1000" value="4000"><span class="hint">Publicly traded shares or ETFs that have gone up. The rest of their value is a capital gain.</span></label>
+      </form>
+      <p class="note">Ontario rates. Assumes money in a corporation would otherwise reach you as dividends, and that your corporation has enough active business income to use the deduction.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="panel"><table class="routes"><thead><tr><th>Four ways to give the same amount</th><th class="num">Tax saved</th><th class="num">Real cost to you</th><th class="num">Per $100 given</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="small" id="cap"></p>
+    </div>
+  </div>
+</main>
+<section class="band mist">
+ <div class="wrap">
+  <h2>What the research says giving does for you</h2>
+  <p class="small">The tax maths is exact. These benefits aren’t, so we don’t put a dollar figure on them. Each comes with its source and how strong the evidence is.</p>
+  <div class="research">
+   <article><span class="strength solid">Strong evidence</span><h4>It makes you happier</h4><p>People randomly given money to spend on someone else were happier by the end of the day than people told to spend it on themselves. The amount ($5 or $20) didn’t matter. A 2022 replication found the same.</p><cite>Dunn, Aknin &amp; Norton (2008). Spending money on others promotes happiness. <i>Science</i> 319, 1687–1688. Replication: <a href="https://pubmed.ncbi.nlm.nih.gov/36070255/" rel="noopener">Aknin et al. (2022), <i>PLoS One</i></a>.</cite></article>
+   <article><span class="strength solid">Strong evidence</span><h4>Almost everywhere</h4><p>Across survey data from 136 countries, people who had given to charity in the past month were happier, in poor and rich countries alike.</p><cite>Aknin et al. (2013). Prosocial spending and well-being: cross-cultural evidence for a psychological universal. <i>Journal of Personality and Social Psychology</i> 104(4), 635–652.</cite></article>
+   <article><span class="strength some">Some evidence</span><h4>Possibly good for your heart</h4><p>Older adults who spent more on others had lower blood pressure two years later, and in a small trial, people with high blood pressure who spent money on others saw it fall. The first study can’t prove cause.</p><cite><a href="https://pubmed.ncbi.nlm.nih.gov/26867038/" rel="noopener">Whillans et al. (2016). Is spending money on others good for your heart? <i>Health Psychology</i> 35(6), 574–583.</a></cite></article>
+   <article><span class="strength weak">Debated</span><h4>Givers earn more later?</h4><p>One study of US survey data from 2000 argued that giving leads to higher income, not just the other way round. Big caveats: it’s one data set, people who give may differ in ways a survey can’t see, and cause is very hard to prove. Treat it as a fun maybe, not a reason to give.</p><cite><a href="https://link.springer.com/article/10.1007/BF02885730" rel="noopener">Brooks (2007). Does giving make us prosperous? <i>Journal of Economics and Finance</i> 31(3), 403–411.</a></cite></article>
+  </div>
+  <h3>What this leaves out</h3>
+  <ul class="note">
+   <li><b>Personal credits:</b> 14% federal and 5.05% Ontario on the first $200 a year, then 29% federal (33% against income in the top federal bracket) and 11.16% Ontario. Because the Ontario credit also cuts the Ontario surtax, it’s worth up to 17.41% at higher incomes. You can claim up to 75% of your net income, and carry unused gifts forward 5 years. Spouses can pool receipts.</li>
+   <li><b>Shares, personally:</b> no tax on the capital gain when you donate listed shares directly instead of selling them first.</li>
+   <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. Donated listed shares carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If shares were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
+   <li>Not modelled: flow-through shares, private company shares, donor-advised funds, and other provinces.</li>
+  </ul>
+ </div>
+</section>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js"></script>
+<script>
+const f=$("#f");
+const INV=.5017, RDTOH=.3067, INCL=.5;     // Ontario CCPC investment income rate, refundable part, capital gains inclusion
+// Personal tax with the donation credit applied before the Ontario surtax (as on the return)
+function taxWithGift(inc,g){
+  const claim=Math.max(0,Math.min(g,.75*inc)), lo=Math.min(200,claim), hi=claim-lo, topAt=T.fed[3][0];
+  const fedC=lo*T.fed[0][1]+hi*.29+Math.min(hi,Math.max(0,inc-topAt))*.04, onC=lo*T.on[0][1]+hi*.1116;
+  let fed=Math.max(0,brackets(inc,T.fed)-T.fedBPA*T.fed[0][1]-fedC);
+  let onb=Math.max(0,brackets(inc,T.on)-T.onBPA*T.on[0][1]-onC);
+  const sur=Math.max(0,onb-T.sur1[0])*T.sur1[1]+Math.max(0,onb-T.sur2[0])*T.sur2[1];
+  let on=Math.max(0,onb+sur); on=Math.max(0,on-Math.max(0,2*300-on));
+  return fed+on+healthPremium(inc);
+}
+function update(){
+  const v=readForm(f), G=Math.max(0,v.gift), inc=Math.max(0,v.inc), gain=Math.max(0,G-Math.max(0,v.cost));
+  const credit=personalTax(inc)-taxWithGift(inc,G);
+  const m=(personalTax(inc+1000)-personalTax(inc))/1000;            // your top rate on ordinary income
+  const td=(personalTax(inc,1000)-personalTax(inc,0))/1000;         // your top rate on non-eligible dividends
+  // 1 cash personally
+  const p1=G-credit;
+  // 2 shares personally: you'd otherwise sell and pay tax on half the gain
+  const capP=gain*INCL*m, p2=(G-capP)-credit;
+  // 3 cash from the corporation: deduction at the small business rate; corporate dollars reach you after dividend tax
+  const ded=G*T.sbd, c3=(G-ded)*(1-td);
+  // 4 shares from the corporation: no gain tax, deduction, and the whole gain becomes tax-free capital dividend room
+  const sold=(G-gain*INCL-gain*INCL*INV+gain*INCL*RDTOH)*(1-td)+gain*INCL;
+  const c4=sold-ded*(1-td)-gain*td;   // the whole gain becomes capital dividend room: that much can be paid to you tax-free
+  const rows=[["Cash, personally",G-p1,p1],["Shares, personally",G-p2,p2],["Cash, from your corporation",G-c3,c3],["Shares, from your corporation",G-c4,c4]];
+  const best=rows.reduce((a,r)=>r[2]<a[2]?r:a,rows[0]);
+  $("#tb").innerHTML=rows.map(r=>`<tr${r===best?' class="best"':""}><td>${r[0]}</td><td class="num">${money(r[1])}</td><td class="num${r===best?" best":""}">${money(r[2])}</td><td class="num">${money(G?r[2]/G*100:0)}</td></tr>`).join("");
+  $("#vd").className="verdict"; $("#vnum").textContent=money(best[2]);
+  $("#vt").textContent=`To give ${money(G)}`;
+  $("#vp").textContent=G?`Giving ${best[0].toLowerCase()} costs you about ${money(best[2])} after tax: ${Math.round(best[2]/G*100)} cents per dollar the charity receives. As plain cash from your own pocket, the same gift costs ${money(p1)}.`:"Enter an amount to give.";
+  $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}%.`;
+}
+persist(f,"pmc-donate",update);
+</script>
+<script src="feedback.js" defer></script>
+<script src="auth.js" defer></script>
+</body>
+</html>
