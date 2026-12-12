@@ -1,9 +1,11 @@
-// Optional Google sign-in. Signed-out visitors keep the "answer 3 cases" access in this browser.
+// Optional sign-in (Google, Apple, Microsoft or an emailed link). Signed-out visitors keep the "answer 3 cases" access in this browser.
 // Signed-in visitors get their access, case answers and calculator inputs saved to their account
 // (public.user_state, readable and writable only by its owner), with no yearly expiry.
-// Switch on only after Google is enabled in Supabase Auth: set AUTH_ON to true.
+// Switch on only after the providers are enabled in Supabase Auth: set AUTH_ON to true,
+// and list in PROVIDERS only the ones that are set up (see auth-setup.md).
 (function(){
   const AUTH_ON=false;
+  const PROVIDERS=["google","apple","azure","email"];   // azure = Microsoft
   if(!AUTH_ON) return;
   const URL="https://hwsnjijmyajvjesegfqs.supabase.co", KEY="sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a";
   const SYNC=k=>k.startsWith("pmc-")&&k!=="pmc-signedin";
@@ -12,7 +14,12 @@
   const nav=document.querySelector(".sitenav"); if(!nav) return;
   const box=document.createElement("span"); box.className="acct"; nav.append(box);
   function paint(){
-    if(!user){ box.innerHTML=`<button type="button" class="acct-in">Sign in</button>`; box.querySelector("button").onclick=signIn; return; }
+    if(!user){ box.innerHTML=`<button type="button" class="acct-in" aria-haspopup="true" aria-expanded="false">Sign in</button>`+panel();
+      const b=box.querySelector(".acct-in"), m=box.querySelector(".acct-menu");
+      b.onclick=()=>{ m.hidden=!m.hidden; b.setAttribute("aria-expanded",String(!m.hidden)); if(!m.hidden) (m.querySelector("button,input")||b).focus(); };
+      m.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>signIn(x.dataset.p));
+      const f=m.querySelector("form"); if(f) f.onsubmit=emailLink;
+      return; }
     const name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||user.email||"Account";
     box.innerHTML=`<button type="button" class="acct-me" aria-haspopup="true" aria-expanded="false"><span class="acct-av">${esc(name.trim()[0]||"?").toUpperCase()}</span><span class="acct-nm">${esc(name.split(" ")[0])}</span></button>
       <div class="acct-menu" hidden><p>Signed in as <b>${esc(user.email||name)}</b>. Your access, answers and calculator inputs are saved to your account.</p><button type="button" class="acct-out">Sign out</button></div>`;
@@ -22,7 +29,24 @@
   }
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-  function signIn(){ sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}}); }
+  const LOGO={
+    google:`<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`,
+    apple:`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>`,
+    azure:`<svg viewBox="0 0 23 23" width="18" height="18" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M12 1h10v10H12z"/><path fill="#00A4EF" d="M1 12h10v10H1z"/><path fill="#FFB900" d="M12 12h10v10H12z"/></svg>`};
+  const NAME={google:"Google",apple:"Apple",azure:"Microsoft"};
+  function panel(){
+    const oauth=PROVIDERS.filter(p=>NAME[p]).map(p=>`<button type="button" class="acct-p" data-p="${p}">${LOGO[p]}<span>Continue with ${NAME[p]}</span></button>`).join("");
+    const mail=PROVIDERS.includes("email")?`${oauth?`<p class="acct-or"><span>or</span></p>`:""}<form class="acct-mail"><label><span>Email</span><input type="email" required autocomplete="email" placeholder="you@example.com"></label><button type="submit">Email me a sign-in link</button><p class="acct-msg small" aria-live="polite"></p></form>`:"";
+    return `<div class="acct-menu acct-login" hidden><p class="acct-h"><b>Sign in</b> to keep your access, answers and inputs on every device. Optional, and your votes stay anonymous.</p>${oauth}${mail}</div>`;
+  }
+  const back=()=>location.href.split("#")[0];
+  function signIn(p){ sb.auth.signInWithOAuth({provider:p,options:Object.assign({redirectTo:back()},p==="azure"?{scopes:"email"}:{})}); }
+  async function emailLink(e){
+    e.preventDefault(); const f=e.target, i=f.querySelector("input"), msg=f.querySelector(".acct-msg"), b=f.querySelector("button");
+    b.disabled=true; msg.textContent="Sending…";
+    const {error}=await sb.auth.signInWithOtp({email:i.value.trim(),options:{emailRedirectTo:back()}});
+    b.disabled=false; msg.textContent=error?"Couldn’t send the link right now. Please try again in a minute.":"Check your email for a sign-in link. You can close this.";
+  }
   async function signOut(){
     await push(); await sb.auth.signOut(); localStorage.removeItem("pmc-signedin");
     // leave this browser as a signed-out visitor: keep nothing that came from the account
