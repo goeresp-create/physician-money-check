@@ -197,7 +197,7 @@ function calc(){
   ["Parental-leave runway",months>=99?"99+ mo":months.toFixed(1)+" mo",F(-months,-6,-3),"≥ 6 months of costs, physician off"],
   ["Extra housing, invested to 65",money(fv),["ok",""],"what the upgrade costs your future self at 5%"]];
  g("lab").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td><td><span class="flag ${r[2][0]}">${r[2][1]}</span></td><td class="ref">${esc(r[3])}</td></tr>`).join("");
- try{localStorage.setItem("pmc-afford",JSON.stringify(Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov","cmpR"].map(k=>[k,g(k).value]).concat([["loc",loc],["mat",mat]]))))}catch(e){}
+ if(!SHARED) try{localStorage.setItem("pmc-afford",JSON.stringify(houseVals()))}catch(e){}
  draw(); compare({price,rate,am,prov,age,spend,netm,assets,down:n("down")});
 }
 // Years of work: project investments month by month for a given price until they can fund retirement.
@@ -297,8 +297,11 @@ g("f").addEventListener("input",calc);
 g("f").addEventListener("change",calc);
 g("f").addEventListener("submit",e=>e.preventDefault());
 ["price","down","inc1","inc2","assets","spend","cur"].forEach(id=>g(id).addEventListener("blur",()=>{const v=n(id);g(id).value=v?v.toLocaleString("en-CA"):"0"}));
-let saved=null;try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
+function houseVals(){ return Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov","cmpR","cmpA","cmpB"].map(k=>[k,g(k).value]).concat([["loc",g("loc").checked],["mat",g("mat").checked]])); }
+window.PMC_SHARE={get:houseVals,keep:()=>calc()};
+let saved=SHARED;if(!saved)try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
+if(SHARED&&SHARED.cmpA)cmpTouched=true;
 calc();
 practiceGate({key:"afford",cases:CASES,
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],

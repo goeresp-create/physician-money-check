@@ -42,10 +42,18 @@ function fmtInputs(form){
   for(const el of form.querySelectorAll('input[type=range]')){ const o=form.querySelector(`output[data-for="${el.name}"]`);
     if(o) o.textContent=(+el.value*100).toFixed(2).replace(/\.?0+$/,"")+"%"; }
 }
+// Shared links: the numbers travel in the link's #s= part, which browsers never send to a server.
+function encodeVals(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function sharedVals(){ const m=location.hash.match(/^#s=([A-Za-z0-9_-]+)/); if(!m) return null; try{ const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/"))))); return o&&typeof o==="object"?o:null; }catch(e){ return null; } }
+let SHARED=sharedVals();
+function formVals(form){ const v={}; for(const el of form.elements){ if(el.name && !(el.type==="radio" && !el.checked)) v[el.name]= el.type==="checkbox"?el.checked:el.value; } return v; }
 function persist(form, key, update){
   prepInputs(form);
-  try{ const s=JSON.parse(localStorage.getItem(key)||"{}"); for(const el of form.elements){ if(el.name && s[el.name]!==undefined){ if(el.type==="radio") el.checked=el.value===String(s[el.name]); else if(el.type==="checkbox") el.checked=s[el.name]; else el.value=s[el.name]; } } }catch(e){}
-  const run=()=>{ const v={}; for(const el of form.elements){ if(el.name && !(el.type==="radio" && !el.checked)) v[el.name]= el.type==="checkbox"?el.checked:el.value; } try{localStorage.setItem(key,JSON.stringify(v));}catch(e){} fmtInputs(form); update(); };
+  let s={}; try{ s=SHARED||JSON.parse(localStorage.getItem(key)||"{}"); }catch(e){}
+  for(const el of form.elements){ if(el.name && s[el.name]!==undefined){ if(el.type==="radio") el.checked=el.value===String(s[el.name]); else if(el.type==="checkbox") el.checked=!!s[el.name]; else el.value=s[el.name]; } }
+  const save=()=>{ try{localStorage.setItem(key,JSON.stringify(formVals(form)));}catch(e){} };
+  const run=()=>{ if(!SHARED) save(); fmtInputs(form); update(); };
+  window.PMC_SHARE={get:()=>formVals(form), keep:save};
   form.addEventListener("input",run); form.addEventListener("change",run); form.addEventListener("submit",e=>e.preventDefault());
   form.addEventListener("focusout",()=>setTimeout(()=>fmtInputs(form)));
   fmtInputs(form); update();
@@ -169,6 +177,29 @@ function practiceGate(opts){
     const p=document.createElement("p"); p.className="advice";
     p.innerHTML="<b>Not financial, tax or legal advice.</b> "+(PRO[page]||"Talk to a qualified professional before acting.");
     v.after(p);
+    shareUI(p);
   };
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",add):add();
 })();
+
+// "Share these numbers" under each result, and a note when someone opens a shared link
+function shareUI(after){
+  if(!window.PMC_SHARE) return;
+  const box=document.createElement("div"); box.className="share";
+  box.innerHTML=`<button type="button" class="share-btn"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3v9M6.5 6.5 10 3l3.5 3.5M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Share these numbers</button><span class="share-s" aria-live="polite">The link carries the numbers on this page, so a colleague sees the same case. Nothing is stored by us.</span>`;
+  after.after(box);
+  const st=box.querySelector(".share-s");
+  box.querySelector("button").onclick=async()=>{
+    const url=location.href.split("#")[0]+"#s="+encodeVals(PMC_SHARE.get()), title=document.title.split(" · ")[0];
+    if(navigator.share && matchMedia("(pointer:coarse)").matches){ try{ await navigator.share({title,text:"Try these numbers:",url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+    try{ await navigator.clipboard.writeText(url); st.textContent="Link copied. Paste it into a text, email or chat."; }
+    catch(e){ st.innerHTML=""; const i=document.createElement("input"); i.value=url; i.className="share-url"; i.readOnly=true; st.append("Copy this link: ",i); i.select(); }
+  };
+  if(SHARED){
+    const n=document.createElement("div"); n.className="shared-note"; n.setAttribute("role","status");
+    n.innerHTML=`<span>You’re looking at numbers someone shared with you.</span><button type="button" class="sn-keep">Keep these</button><button type="button" class="sn-mine">Use my own numbers</button>`;
+    const host=document.querySelector("#tool")||document.querySelector("main .wrap"); host.parentNode.insertBefore(n,host);
+    n.querySelector(".sn-mine").onclick=()=>location.replace(location.pathname+location.search);
+    n.querySelector(".sn-keep").onclick=()=>{ SHARED=null; PMC_SHARE.keep(); history.replaceState(null,"",location.pathname+location.search); n.remove(); };
+  }
+}
