@@ -206,3 +206,6 @@ body.ed{
 .ed .shared-note span{flex:1;min-width:14em}
 .ed .shared-note button{border-radius:999px;padding:7px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #2D6A4F}
 .ed .shared-note .sn-keep{background:#2D6A4F;color:#fff}.ed .shared-note .sn-mine{background:#fff;color:#2D6A4F}
+
+.ed button.gskip{display:block;margin:10px 0 0;padding:4px 0;background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ed button.gskip:hover{background:none;color:var(--green)}
