@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part-time FI · Physician Money Check</title>
+<meta name="claude:search" content="A part-time FI (barista FI) calculator for Canadian doctors. See how far you could cut back now, or the earliest age you could go part-time, with your investments covering the gap. Accounts for fixed overhead, tax and CPP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="coast.css">
+</head>
+<body class="ed">
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html" aria-current="page">Part-time FI</a><a href="shift.html">Extra shift</a><a href="other.html">Other</a></nav>
+<header class="band hero">
+  <div class="wrap">
+    <h1>Can I go part-time?</h1>
+    <p class="lede">Also called <b>barista FI</b>: you work less, and your investments cover the gap until you fully retire.</p>
+    <div class="presets" role="group" aria-label="Example profiles"><button type="button" data-p="mid" aria-pressed="false">Mid career</button><button type="button" data-p="late" aria-pressed="false">Late career</button><button type="button" data-p="fam" aria-pressed="false">Young family</button></div>
+  </div>
+</header>
+<main class="band" style="padding-top:8px">
+  <div class="wrap tool locked" id="tool">
+    <div class="col-l">
+      <form id="f" autocomplete="off" aria-label="Your numbers">
+        <fieldset class="grp">
+          <legend>You now</legend>
+          <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="45"></label>
+          <label><span>Fully retire at</span><input name="stop" type="number" inputmode="numeric" value="65"></label>
+          <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="1500000"><span class="hint">Including corporate. Not your home.</span></label>
+          <label><span>Spending per year</span><input name="spend" type="number" inputmode="decimal" step="5000" value="140000"><span class="hint">After tax, now and in retirement.</span></label>
+          <label><span>Pension + CPP + OAS from 65</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax.</span></label>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Your practice</legend>
+          <label><span>Gross billings per year, full-time</span><input name="bill" type="number" inputmode="decimal" step="10000" value="450000"></label>
+          <label><span>Fixed overhead per year</span><input name="fixed" type="number" inputmode="decimal" step="5000" value="40000"><span class="hint">Costs that don’t shrink when you work less: fees, rent share, insurance.</span></label>
+          <label class="full"><span>Overhead that scales with work</span><select name="varoh"><option value="0">0% (hospital or salaried)</option><option value="0.05">5%</option><option value="0.1" selected>10%</option><option value="0.2">20%</option><option value="0.3">30% (typical clinic)</option></select></label>
+          <label class="rng full"><span>Part-time level you’re considering <output data-for="fte">0.5</output></span><input type="range" name="fte" min="0.2" max="0.9" step="0.05" value="0.5"></label>
+        </fieldset>
+        <fieldset class="grp">
+          <legend>Assumptions</legend>
+          <fieldset class="seg full"><legend>Tax on money from investments</legend><div class="pills">
+            <label><input type="radio" name="tax" value="0.15"><span>15%</span></label><label><input type="radio" name="tax" value="0.20"><span>20%</span></label><label><input type="radio" name="tax" value="0.25" checked><span>25%</span></label><label><input type="radio" name="tax" value="0.30"><span>30%</span></label>
+          </div></fieldset>
+          <label class="rng full"><span>Return above inflation <output data-for="r">4%</output></span><input type="range" name="r" min="0.01" max="0.07" step="0.0025" value="0.04"></label>
+        </fieldset>
+      </form>
+      <p class="note">Today’s dollars. Ontario tax on practice income, paid to you personally. The plan works if your investments last to 95.</p>
+    </div>
+    <div class="col-r">
+      <div class="out">
+        <div class="verdict" id="vd" aria-live="polite">
+          <div class="k k-coast"><div class="l">Go part-time</div><div class="fig-num" id="vnum">–</div><div class="vt" id="vt">–</div></div>
+          <div class="k"><div class="l">Least you could work from today</div><div class="v" id="minx">–</div><div class="s" id="minxS"></div></div>
+          <div class="k k-fte"><div class="l">Part-time take-home</div><div class="v" id="pth">–</div><div class="s" id="pthS"></div></div>
+          <div class="k"><div class="l">Investments at <span id="stopA"></span></div><div class="v" id="atStop">–</div><div class="s" id="atStopS"></div></div>
+          <p id="vp"></p>
+        </div>
+        <div class="card scen-card">
+          <h2>Three return scenarios</h2>
+          <p class="small">The same plan at a lower and a higher return.</p>
+          <div class="scroll"><table class="scen"><thead><tr><th scope="col">Scenario</th><th scope="col" class="num">Return</th><th scope="col" class="num">Go to <span class="xlab"></span> FTE</th><th scope="col" class="num">Least FTE today</th></tr></thead><tbody id="scen"></tbody></table></div>
+        </div>
+        <div class="card chart-card">
+          <h2>Your investments by age</h2>
+          <p class="small">Part-time from the age shown above, then fully retired, compared with staying full-time until you retire.</p>
+          <div class="fig"><svg id="ch" role="img" aria-label="Projected investments by age, part-time plan compared with staying full-time"></svg></div>
+          <div class="legend"><span><i class="lg-inv"></i>Part-time plan</span><span><i class="lg-coast"></i>Full-time until you retire</span></div>
+        </div>
+      </div>
+      <section class="watch" aria-labelledby="watchH">
+        <h3 id="watchH">Doctor-specific things to watch</h3>
+        <div class="minis">
+          <article class="mini"><h4>Overhead doesn’t halve</h4><p>Fixed costs mean half the work brings in less than half the take-home.</p></article>
+          <article class="mini"><h4>Disability insurance</h4><p>Lower income can mean a lower benefit or a policy review. Check before you cut back.</p></article>
+          <article class="mini"><h4>Smaller CPP</h4><p>Lower earnings shrink your CPP. Use your Service Canada estimate.</p></article>
+          <article class="mini"><h4>Keeping your licence</h4><p>College, CMPA, CME and privileges cost about the same at any FTE, and some need minimum hours.</p></article>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<section class="band mist" id="practice">
+ <div class="wrap two">
+  <div><h2>Your call: can they go part-time?</h2><p class="small">Answer 3 invented cases to unlock your results and the community answers.</p><p class="small" id="gscore"></p></div>
+  <div class="case" id="gcase" aria-live="polite"></div>
+ </div>
+</section>
+
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js"></script>
+<script>
+const f=$("#f");
+const P={mid:{age:45,stop:65,assets:1500000,spend:140000,pen:25000,bill:450000,fixed:40000,varoh:"0.1",fte:"0.5",tax:"0.25",r:"0.04"},
+         late:{age:55,stop:67,assets:2600000,spend:150000,pen:30000,bill:420000,fixed:45000,varoh:"0.1",fte:"0.5",tax:"0.25",r:"0.04"},
+         fam:{age:38,stop:65,assets:600000,spend:160000,pen:25000,bill:400000,fixed:30000,varoh:"0.3",fte:"0.6",tax:"0.25",r:"0.04"}};
+const presetBtns=document.querySelectorAll("[data-p]");
+presetBtns.forEach(b=>b.onclick=()=>{setForm(f,P[b.dataset.p]);presetBtns.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+f.addEventListener("input",()=>presetBtns.forEach(x=>x.setAttribute("aria-pressed","false")));
+
+const END=95;
+// After-tax take-home at a given FTE: billings less overhead, less Ontario personal tax and CPP
+function takeHome(v,x){ if(x<=0) return 0; const net=Math.max(0,x*v.bill*(1-v.varoh)-v.fixed); return net-personalTax(net)-cppSelf(net); }
+// Year-by-year: full-time until `sw`, then FTE x until `stop`, then retired. Returns balances and the age money runs out (null if it lasts).
+function sim(v,x,sw){
+  const full=takeHome(v,1), part=takeHome(v,x); let A=v.assets, pts=[[v.age,A]], out=null;
+  for(let a=v.age;a<END;a++){
+    const pen=a>=65?v.pen:0, inc=a<v.stop?(a<sw?full:part):0, gap=v.spend-inc;
+    // a surplus is saved; a shortfall is drawn from investments, grossed up for tax, after pension
+    const flow=gap<=0?-gap:-Math.max(0,gap/(1-v.tax)-pen);
+    A=A*(1+v.r)+flow; if(A<0&&out===null) out=a+1; pts.push([a+1,Math.max(A,0)]);
+  }
+  return {pts,out,full,part};
+}
+const works=(v,x,sw)=>sim(v,x,sw).out===null;
+function analyse(v){
+  const stopA=Math.max(v.stop,v.age);
+  let minx=null; if(works(v,0,v.age)) minx=0; else if(works(v,1,v.age)){ let lo=0,hi=1; for(let i=0;i<30;i++){const m=(lo+hi)/2; works(v,m,v.age)?hi=m:lo=m;} minx=Math.ceil(hi*20)/20; }
+  let sw=null; for(let a=v.age;a<=stopA;a++){ if(works(v,v.fte,a)){sw=a;break;} }
+  return {minx,sw,stopA};
+}
+const fteTxt=x=>x===0?"0":x.toFixed(2).replace(/0$/,"");
+function update(){
+  const v=readForm(f); ["varoh","fte","tax","r"].forEach(k=>v[k]=+v[k]);
+  const a=analyse(v), full=takeHome(v,1), part=takeHome(v,v.fte), plan=sim(v,v.fte,a.sw??a.stopA);
+  $("#minx").textContent=a.minx===null?"Not enough":a.minx===0?"Nothing":fteTxt(a.minx)+" FTE";
+  $("#minxS").textContent=a.minx===null?"Even full-time runs short before 95":a.minx===0?"You could stop now":"And still last to 95";
+  $("#pth").textContent=kmoney(part)+"/yr"; $("#pthS").textContent=`At ${fteTxt(v.fte)} FTE: ${Math.round(part/Math.max(1,full)*100)}% of your ${kmoney(full)} full-time`;
+  const atStop=plan.pts.find(p=>p[0]===a.stopA); $("#stopA").textContent=a.stopA; $("#atStop").textContent=atStop?kmoney(atStop[1]):"–";
+  $("#atStopS").textContent=plan.out?`Runs out at ${plan.out}`:"Lasts past 95";
+  let cls,num,word,msg; const x=fteTxt(v.fte);
+  if(a.sw===v.age){cls="";num="Now";word=`${x} FTE works today`;msg=`Your investments can cover the gap from now: you’d have ${kmoney(part)} a year of take-home against ${kmoney(v.spend)} of spending, and the money lasts to 95.`;}
+  else if(a.sw!==null){cls=a.sw-v.age<=5?"":"mid";num=String(a.sw);word=`${x} FTE from ${a.sw}`;msg=`Stay full-time for ${a.sw-v.age} more year${a.sw-v.age>1?"s":""}, then ${x} FTE until ${a.stopA} works.`+(a.minx!==null&&a.minx>0&&a.minx<1?` To cut back today, you’d need to keep at least ${fteTxt(a.minx)} FTE.`:"");}
+  else {cls="no";num="—";word=`Not before ${a.stopA}`;msg=`At ${x} FTE the money runs short before 95 whenever you switch. Work more, spend less, or retire later.`;}
+  $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
+  scen(v); draw(v,a);
+}
+function scen(v){
+  document.querySelectorAll(".xlab").forEach(e=>e.textContent=fteTxt(v.fte));
+  $("#scen").innerHTML=[["Conservative",v.r-.01],["Yours",v.r],["Optimistic",v.r+.01]].map(([n,r])=>{const w={...v,r},a=analyse(w);
+    const sw=a.sw===v.age?"Now":a.sw!==null?"age "+a.sw:`not before ${a.stopA}`, mx=a.minx===null?"not enough":a.minx===0?"none":fteTxt(a.minx);
+    return `<tr${n==="Yours"?' class="base"':""}><th scope="row">${n}</th><td class="num">${(r*100).toFixed(2).replace(/\.?0+$/,"")}%</td><td class="num">${sw}</td><td class="num">${mx}</td></tr>`;}).join("");
+}
+let lastV=null,lastA=null;
+function draw(v,a){ if(v){lastV=v;lastA=a;} if(!lastV) return; v=lastV; a=lastA;
+  const plan=sim(v,v.fte,a.sw??a.stopA), ft=sim(v,1,a.stopA);
+  const geo=lineChart($("#ch"),[{pts:ft.pts,color:"var(--terra)",dash:true,w:2},{pts:plan.pts,color:"var(--green)",area:true,fill:"url(#ptFill)",w:2.75}],
+   {xfmt:x=>"age "+x,defs:'<linearGradient id="ptFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4332" stop-opacity=".22"/><stop offset="1" stop-color="#1B4332" stop-opacity="0"/></linearGradient>'});
+  if(a.sw!==null){ const p=plan.pts.find(q=>q[0]===a.sw), X=geo.X(p[0]), Y=geo.Y(p[1]), right=X>geo.W-170;
+    $("#ch").insertAdjacentHTML("beforeend",`<g class="xover"><circle cx="${X}" cy="${Y}" r="5" fill="#fff" stroke="var(--green)" stroke-width="2.5"/><text class="callout" x="${right?X-12:X+12}" y="${Math.max(geo.m.t+14,Y-12)}" text-anchor="${right?"end":"start"}">${fteTxt(v.fte)} FTE from ${a.sw}</text></g>`); }
+}
+new ResizeObserver(()=>draw()).observe($("#ch"));
+persist(f,"pmc-part",update);
+
+{const R=seeded(7373);
+const cases=Array.from({length:30},()=>{const age=40+Math.floor(R()*18),spend=Math.round((110+R()*80))*1000;
+ const c={age,stop:65,assets:0,spend,pen:25000,bill:Math.round((300+R()*250)/10)*10000,fixed:Math.round((20+R()*40))*1000,varoh:[0,.1,.1,.3][Math.floor(R()*4)],fte:[.4,.5,.5,.6,.7][Math.floor(R()*5)],tax:.25,r:.04};
+ c.assets=Math.round(spend*(6+R()*16)/10000)*10000; return c;});
+practiceGate({key:"part",cases,
+ options:[{v:"y",label:"Yes, now",cls:"y"},{v:"c",label:"Within 5 years",cls:"m"},{v:"n",label:"Not yet",cls:"n"}],
+ show:c=>({q:`Age ${c.age}, wants to drop to ${fteTxt(c.fte)} FTE`,facts:[["Invested",kmoney(c.assets)],["Spending",kmoney(c.spend)+"/yr"],["Full-time billings",kmoney(c.bill)+"/yr"],["Fixed overhead",kmoney(c.fixed)+"/yr"],["Overhead that scales",Math.round(c.varoh*100)+"%"],["Retires fully at",String(c.stop)]],note:"4% return above inflation, 25% tax on investment withdrawals, $25k/yr of CPP, OAS and pension from 65. Money has to last to 95."}),
+ judge:c=>{const a=analyse(c), v=a.sw===c.age?"y":a.sw!==null&&a.sw-c.age<=5?"c":"n", x=fteTxt(c.fte);
+  return {v,text:a.sw===c.age?`Their investments can cover the gap at ${x} FTE from today.`:a.sw!==null?`They could go to ${x} FTE at ${a.sw}.`:`At ${x} FTE the money runs short before 95, even if they wait until 65.`};}});}
+</script>
+<script src="feedback.js" defer></script>
+</body>
+</html>

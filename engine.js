@@ -156,6 +156,7 @@ function practiceGate(opts){
     "salary-dividend":"Have your accountant set your actual pay mix.",
     "leave":"Confirm your benefit with your provincial program or employer, and check your insurance, before you plan around it.",
     "coastfi":"Have a fee-only financial planner check your plan before you cut back.",
+    "parttime":"Have a fee-only financial planner check your plan, and check your disability insurance, before you cut back.",
     "drawdown":"Have a fee-only financial planner check your plan before you retire or change your spending.",
     "fees":"A fee-only financial planner can help you compare options before you move money.",
     "loc":"Check with your lender and a fee-only financial planner before you change your plan.",

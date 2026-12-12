@@ -2,18 +2,19 @@
 (function(){
   const URL="https://hwsnjijmyajvjesegfqs.supabase.co/rest/v1/site_feedback", KEY="sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a";
   const page=(location.pathname.split("/").pop()||"index.html");
-  const b=document.createElement("button"); b.type="button"; b.className="fb-btn"; b.textContent="Feedback"; b.setAttribute("aria-haspopup","dialog");
+  const b=document.createElement("button"); b.type="button"; b.className="fb-btn"; b.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 3v-3h0A1.5 1.5 0 0 1 3 12.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Feedback</span>'; b.setAttribute("aria-haspopup","dialog");
   const d=document.createElement("div"); d.className="fb-box"; d.hidden=true; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Send feedback");
   d.innerHTML=`<form>
-    <div class="fb-h"><b>Spot an error? Have an idea?</b><button type="button" class="fb-x" aria-label="Close">×</button></div>
-    <div class="fb-k"><label><input type="radio" name="fbk" value="error" checked><span>Error</span></label><label><input type="radio" name="fbk" value="idea"><span>Suggestion</span></label></div>
-    <textarea name="fbm" rows="5" maxlength="2000" required placeholder="What did you notice? If a number looks wrong, tell us what you entered."></textarea>
-    <p class="fb-n">Anonymous, so we can't reply. Please leave out names and patient details.</p>
-    <div class="fb-f"><span class="fb-s" aria-live="polite"></span><button type="submit" class="pri">Send</button></div>
+    <div class="fb-h"><div><b>Send feedback</b><span>Spotted an error, or have an idea?</span></div><button type="button" class="fb-x" aria-label="Close">×</button></div>
+    <div class="fb-k" role="radiogroup" aria-label="Type"><label><input type="radio" name="fbk" value="error" checked><span>Something’s wrong</span></label><label><input type="radio" name="fbk" value="idea"><span>Suggestion</span></label></div>
+    <textarea name="fbm" rows="4" maxlength="2000" required aria-label="Your feedback" placeholder="What did you notice? If a number looks off, tell us what you entered."></textarea>
+    <div class="fb-f"><p class="fb-n">Anonymous, so we can’t reply. No names or patient details, please.</p><button type="submit">Send</button></div>
+    <p class="fb-s" aria-live="polite"></p>
   </form>`;
   document.body.append(b,d);
+  document.querySelectorAll(".sitefoot .wrap").forEach(w=>{ const l=document.createElement("a"); l.href="#"; l.textContent="Send feedback"; l.onclick=e=>{e.preventDefault(); open(true);}; w.append(" · ",l); });
   const f=d.querySelector("form"), st=d.querySelector(".fb-s"), ta=f.fbm;
-  const open=v=>{ d.hidden=!v; b.setAttribute("aria-expanded",v); if(v){ st.textContent=""; ta.focus(); } else b.focus(); };
+  function open(v){ d.hidden=!v; b.setAttribute("aria-expanded",v); if(v){ st.textContent=""; ta.focus(); } else b.focus(); }
   b.onclick=()=>open(d.hidden); d.querySelector(".fb-x").onclick=()=>open(false);
   d.addEventListener("keydown",e=>{ if(e.key==="Escape") open(false); });
   f.onsubmit=async e=>{
