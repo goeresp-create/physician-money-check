@@ -133,7 +133,8 @@ function practiceGate(opts){
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
   let real=[], cur=null; const seen=new Set(st.done||[]);
   const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div></div>`);
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span><p class="gor" hidden>or <button type="button" class="glink">sign in and submit your own case for peer review</button></p></div></div>`);
+  gateAsk(opts);
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
@@ -210,6 +211,20 @@ const roundMoney=v=>{ const a=Math.abs(v); return a>=100000?Math.round(v/10000)*
 function caseFrom(form,extra){ const o=readForm(form); for(const k in o){ let v=o[k]; if(typeof v==="string"&&/^-?\d*\.?\d+$/.test(v)) v=+v; if(typeof v==="number") v=roundMoney(v); o[k]=v; } return Object.assign(o,extra||{}); }
 const myCases=()=>{ try{ return JSON.parse(localStorage.getItem("pmc-mycases")||"[]"); }catch(e){ return []; } };
 async function rpc(fn,body){ const r=await fetch(`${PMC_DB.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json"}),body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status); return r.json(); }
+// Second way in: signed-in people who submit their own case for peer review get access too.
+// Shown only when both sign-in (auth.js) and case submissions (ASK_ON) are on.
+function grantAccess(tag){ const a=readAccess(); for(let i=0;a.ids.length<ACCESS_NEED;i++) a.ids.push(tag+":"+i); if(!a.at) a.at=Date.now(); saveAccess(a); }
+function gateAsk(opts){
+  if(!ASK_ON||!opts.mine) return;
+  const tool=$("#tool"), line=tool.querySelector(".gor");
+  const ready=()=>{ const A=window.PMC_AUTH; if(!A) return; line.hidden=false;
+    if(A.user&&sessionStorage.getItem("pmc-ask")===opts.key){ sessionStorage.removeItem("pmc-ask"); openAsk(); } };
+  function openAsk(){ const box=tool.querySelector(".ask"); if(!box) return setTimeout(openAsk,200);
+    tool.classList.add("asking"); box.querySelector(".ask-btn").click(); box.scrollIntoView({behavior:"smooth",block:"center"}); }
+  tool.querySelector(".glink").onclick=()=>{ const A=window.PMC_AUTH; if(!A) return;
+    if(A.user) openAsk(); else { sessionStorage.setItem("pmc-ask",opts.key); A.open(); } };
+  addEventListener("pmc-auth",ready); ready();
+}
 function askUI(opts){
   if(!ASK_ON||!PMC_DB.url) return;
   const run=()=>{
@@ -224,18 +239,20 @@ function askUI(opts){
       form.hidden=false; box.querySelector(".ask-btn").hidden=true;
       form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" value="${escH(s.q)}"></label>
 <label><span>Anything they should know? (optional)</span><textarea class="ask-n" rows="3" maxlength="400" placeholder="e.g. planning a second child in two years. No names, places or anything that could identify you."></textarea></label>
-<p class="small">Other doctors will see only this, with your numbers rounded:</p><dl>${s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
+<p class="small">Your peers will see only this, with your numbers rounded:</p><dl>${s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
 <p class="small">A person reviews every case before it appears. Nothing links it to you.</p>
 <div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
-      form.querySelector(".ask-cancel").onclick=()=>{ form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
+      form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
       form.querySelector(".ask-send").onclick=async e=>{
         const b=e.target, res=form.querySelector(".ask-res"), q=form.querySelector(".ask-q").value.trim(), nt=form.querySelector(".ask-n").value.trim();
         b.disabled=true; res.textContent="Sending…";
         try{
           const r=await rpc("submit_case",{p_tool:opts.key,p_data:c,p_question:q,p_note:nt});
           const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
+          const signedIn=!!(window.PMC_AUTH&&PMC_AUTH.user), wasLocked=!hasAccess();
+          if(signedIn&&wasLocked){ grantAccess("sub:"+r.token.slice(0,8)); const t=$("#tool"); t.classList.remove("locked","asking"); const g=t.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); }
           const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.href.split("#")[0]+"#mycase="+r.token;
-          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, your peers will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p></div>`;
+          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, your peers will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p>${signedIn&&wasLocked?`<p><b>Thanks for sharing your case. Every tool is now unlocked.</b></p>`:""}</div>`;
           form.querySelector("input").onclick=function(){ this.select(); };
         }catch(err){ res.textContent="Couldn’t send right now. Please try again in a minute."; b.disabled=false; }
       };

@@ -284,3 +284,8 @@ body.ed{
 .ed .acct-mail button:disabled{opacity:.6}
 .ed .acct-msg{margin:8px 0 0!important}
 @media (max-width:520px){.ed .acct-login{position:fixed;left:12px;right:12px;top:64px;width:auto}}
+/* gate: second way in */
+.ed .gate .gor{margin:4px 0 0;font-size:14px;color:var(--mute,#6b5a4c)}
+.ed .gate .glink{background:none;border:0;padding:0;font:inherit;color:#2D6A4F;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ed .asking .gate{display:none}
+.ed .locked.asking .out>.ask{filter:none;pointer-events:auto;user-select:auto;position:relative;z-index:3}

@@ -19,6 +19,7 @@
       b.onclick=()=>{ m.hidden=!m.hidden; b.setAttribute("aria-expanded",String(!m.hidden)); if(!m.hidden) (m.querySelector("button,input")||b).focus(); };
       m.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>signIn(x.dataset.p));
       const f=m.querySelector("form"); if(f) f.onsubmit=emailLink;
+      announce(()=>{ m.hidden=false; b.setAttribute("aria-expanded","true"); b.scrollIntoView({block:"nearest"}); (m.querySelector("button,input")||b).focus(); });
       return; }
     const name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||user.email||"Account";
     box.innerHTML=`<button type="button" class="acct-me" aria-haspopup="true" aria-expanded="false"><span class="acct-av">${esc(name.trim()[0]||"?").toUpperCase()}</span><span class="acct-nm">${esc(name.split(" ")[0])}</span></button>
@@ -26,7 +27,10 @@
     const me=box.querySelector(".acct-me"), menu=box.querySelector(".acct-menu");
     me.onclick=()=>{ menu.hidden=!menu.hidden; me.setAttribute("aria-expanded",String(!menu.hidden)); };
     box.querySelector(".acct-out").onclick=signOut;
+    announce(()=>{});
   }
+  // lets the page offer "sign in and submit your case" (engine.js gateAsk)
+  function announce(open){ window.PMC_AUTH={user,open}; dispatchEvent(new Event("pmc-auth")); }
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
   const LOGO={
