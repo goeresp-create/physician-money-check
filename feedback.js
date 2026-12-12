@@ -15,6 +15,8 @@
   document.querySelectorAll(".sitefoot .wrap").forEach(w=>{ const l=document.createElement("a"); l.href="#"; l.textContent="Send feedback"; l.onclick=e=>{e.preventDefault(); open(true);}; w.append(" · ",l); });
   const f=d.querySelector("form"), st=d.querySelector(".fb-s"), ta=f.fbm;
   function open(v){ d.hidden=!v; b.setAttribute("aria-expanded",v); if(v){ st.textContent=""; ta.focus(); } else b.focus(); }
+  // Used by the sponsor "Become a partner" link: opens the panel as a suggestion with a starter message
+  window.PMC_FB=text=>{ f.fbk.value="idea"; ta.value=text||""; open(true); ta.setSelectionRange(ta.value.length,ta.value.length); };
   b.onclick=()=>open(d.hidden); d.querySelector(".fb-x").onclick=()=>open(false);
   d.addEventListener("keydown",e=>{ if(e.key==="Escape") open(false); });
   f.onsubmit=async e=>{
