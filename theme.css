@@ -64,9 +64,11 @@ body.ed{
 .ed .tip em{font-style:normal;margin-left:auto;font-weight:600;color:var(--ink)}
 .ed .tip i{display:inline-block}
 /* gate */
-.ed .locked .gate{align-content:start;justify-content:center;padding-top:48px}
+.ed .locked .gate{align-content:start;justify-content:center;padding-top:32px}
 .ed .locked .gate>*{position:relative}
-.ed .locked .gate::before{content:"";position:absolute;left:50%;top:28px;transform:translateX(-50%);width:min(380px,92%);height:190px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(58,36,22,.14)}
+.ed .gate .gbox{display:grid;justify-items:center;gap:12px;width:min(400px,100%);box-sizing:border-box;padding:26px 28px 24px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(58,36,22,.14)}
+.ed .gate .gbox p{font-size:24px;max-width:18ch}
+.ed .gate .gbox .small:last-child{font-size:13px;max-width:26ch}
 .ed .gate .small{color:var(--mute)}
 .ed .gate p{font-family:var(--serif);color:var(--ink)}
 .ed .gate a{background:var(--btn);color:#fff;border-radius:999px}
