@@ -116,7 +116,7 @@ function update(){
   $("#vd").className="verdict"; $("#vnum").textContent=money(best[2]);
   $("#vt").textContent=`To give ${money(G)}`;
   $("#vp").textContent=G?`Giving ${best[0].toLowerCase()} costs you about ${money(best[2])} after tax: ${Math.round(best[2]/G*100)} cents per dollar the charity receives. As plain cash from your own pocket, the same gift costs ${money(p1)}.`:"Enter an amount to give.";
-  $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}%.`;
+  $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}% (2027 Ontario rates).`;
 }
 persist(f,"pmc-donate",update);
 </script>
