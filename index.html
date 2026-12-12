@@ -24,7 +24,7 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html" aria-current="page">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html">Other</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html" aria-current="page">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="shift.html">Extra shift</a><a href="other.html">Other</a></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>The money questions doctors ask most</h1>
@@ -290,5 +290,6 @@ practiceGate({key:"afford",cases:CASES,
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 doctors would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
+<script src="feedback.js" defer></script>
 </body>
 </html>

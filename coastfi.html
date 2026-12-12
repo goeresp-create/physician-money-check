@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="coast.css">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="other.html">Other</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="shift.html">Extra shift</a><a href="other.html">Other</a></nav>
 <header class="band hero">
   <div class="wrap">
     <h1>When can I coast?</h1>
@@ -166,5 +166,6 @@ practiceGate({key:"coast",cases,
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
   return {v,text:s.coast===null?`They won’t cross the coast line before 60 at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
 </script>
+<script src="feedback.js" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="theme.css">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html">Can I afford this?</a><a href="incorporate.html" aria-current="page">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html">Other</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html" aria-current="page">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="shift.html">Extra shift</a><a href="other.html">Other</a></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Should I incorporate?</h1>
@@ -162,5 +162,6 @@ practiceGate({key:"inc",cases,
  judge:c=>{const s=simulate(c),k=s.first.keep,d=s.end.c-s.end.u;const v=k<=0||d<0?"n":d>=75000?"y":"c";
   return {v,text:`They’d leave ${money(Math.max(0,k))} a year in the corporation, ${d>=0?"gaining":"losing"} about ${kmoney(Math.abs(d))} after tax by 60.`};}});}
 </script>
+<script src="feedback.js" defer></script>
 </body>
 </html>
