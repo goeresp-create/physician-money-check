@@ -176,9 +176,9 @@ persist(f,"pmc-coast",update);
 const cases=Array.from({length:30},()=>{const age=30+Math.floor(R()*22),now=Math.round((120+R()*100))*1000;
  const c={age,fi:60,assets:0,save:Math.round((40+R()*110))*1000,now,spend:Math.round(now*.85/5000)*5000,pen:25000,take:Math.round((200+R()*120))*1000,tax:.25,r:.04,swr:.04};
  c.assets=Math.round(calc(c).need(age)*(.3+R()*1.1)/10000)*10000; return c;});
-practiceGate({key:"coast",cases,
+practiceGate({key:"coast",cases,mine:()=>caseFrom(f),
  options:[{v:"y",label:"Coasting now",cls:"y"},{v:"c",label:"Within 5 years",cls:"m"},{v:"n",label:"Not yet",cls:"n"}],
- show:c=>({q:`Age ${c.age}, wants to retire at 60`,facts:[["Invested",kmoney(c.assets)],["Saving per year",kmoney(c.save)],["Spending now",kmoney(c.now)+"/yr"],["Retirement spending",kmoney(c.spend)+"/yr"],["Full-time take-home",kmoney(c.take)+"/yr"]],note:"4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65."}),
+ show:c=>({q:`Age ${c.age}, wants to retire at ${c.fi||60}`,facts:[["Invested",kmoney(c.assets)],["Saving per year",kmoney(c.save)],["Spending now",kmoney(c.now)+"/yr"],["Retirement spending",kmoney(c.spend)+"/yr"],["Full-time take-home",kmoney(c.take)+"/yr"]],note:"4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65."}),
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
   return {v,text:s.coast===null?`They won’t cross the coast line before 60 at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
 </script>

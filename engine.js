@@ -124,11 +124,13 @@ function practiceGate(opts){
   const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
   let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
+  let real=[], cur=null; const seen=new Set(st.done||[]);
+  const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
   tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 doctor cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div></div>`);
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
-    const c=opts.cases[st.i%opts.cases.length], s=opts.show(c);
-    let h=`<p class="small">Example ${st.i%opts.cases.length+1} of ${opts.cases.length}</p><p class="q">${escH(s.q)}</p><dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
+    if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
+    let h=(isReal?`<p class="small real-tag">Real case, submitted anonymously</p>`:`<p class="small">Example ${cur.idx+1} of ${opts.cases.length} (invented)</p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
       h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what other doctors said.`:PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
@@ -136,13 +138,13 @@ function practiceGate(opts){
     score.innerHTML=`<span class="gprog2">${progressHTML()}</span>`+(st.v?`<br>On this tool you’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"");
   }
   card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-    if(b.id==="gnext"||b.id==="gskip"){ st.i++; save(); render(false); return; }
+    if(b.id==="gnext"||b.id==="gskip"){ if(cur.idx===undefined){ seen.add(cur.id); st.done=[...seen]; } else st.i++; save(); render(false); return; }
     if(b.id==="gsend"){ const t=$("#gnote").value.trim(), out=$("#gsent");
       if(t.length<3){ out.textContent="Add a few words first."; return; }
       b.disabled=true; out.textContent="Sending…";
-      sendNote(opts.key,st.i%opts.cases.length,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next doctor with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
+      sendNote(opts.key,cur.id,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next doctor with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
       return; }
-    const id=st.i%opts.cases.length, j=opts.judge(opts.cases[id]); st.v++; if(b.dataset.v===j.v) st.agree++; save(); countAnswer(opts.key,id); render(b.dataset.v); unlock();
+    const id=cur.id, j=opts.judge(cur.c); st.v++; if(b.dataset.v===j.v) st.agree++; save(); countAnswer(opts.key,id); render(b.dataset.v); unlock();
     community(id,b.dataset.v); });
   async function community(id,mine){
     if(!PMC_DB.url) return;
@@ -154,6 +156,67 @@ function practiceGate(opts){
     el.innerHTML=`<p><b>What ${tot} doctors said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${t[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(t[o.v]/tot*100)}%</span></div>`).join("");
   }
   unlock(); render(false);
+  // Real, approved cases go first, newest first, until this browser has answered or skipped them
+  if(ASK_ON&&PMC_DB.url) fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note&order=num.desc&limit=30`,{headers:dbHeaders()})
+    .then(r=>r.ok?r.json():[]).then(rows=>{ real=(Array.isArray(rows)?rows:[]).map(r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note})).filter(x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } });
+      if(real.some(x=>!seen.has(x.id)) && !card.querySelector(".reveal")) render(false); }).catch(()=>{});
+  if(opts.mine) askUI(opts);
+}
+
+// "Ask other doctors about my case": anonymous, rounded, reviewed before it appears. The instant answer comes from the calculator.
+const ASK_ON=false;   // switch on once case_submissions.sql has been run in Supabase
+const roundMoney=v=>{ const a=Math.abs(v); return a>=100000?Math.round(v/10000)*10000:a>=10000?Math.round(v/1000)*1000:a>=1000?Math.round(v/100)*100:v; };
+function caseFrom(form,extra){ const o=readForm(form); for(const k in o){ let v=o[k]; if(typeof v==="string"&&/^-?\d*\.?\d+$/.test(v)) v=+v; if(typeof v==="number") v=roundMoney(v); o[k]=v; } return Object.assign(o,extra||{}); }
+const myCases=()=>{ try{ return JSON.parse(localStorage.getItem("pmc-mycases")||"[]"); }catch(e){ return []; } };
+async function rpc(fn,body){ const r=await fetch(`${PMC_DB.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json"}),body:JSON.stringify(body)}); if(!r.ok) throw new Error(r.status); return r.json(); }
+function askUI(opts){
+  if(!ASK_ON||!PMC_DB.url) return;
+  const run=()=>{
+    const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
+    const box=document.createElement("div"); box.className="ask";
+    const mine=myCases().filter(m=>m.tool===opts.key);
+    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask other doctors.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and doctors’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
+    const adv=out.querySelector(".share")||out.querySelector(".advice")||out.querySelector(".verdict"); (adv||out.firstChild).after(box);
+    const form=box.querySelector(".ask-form");
+    box.querySelector(".ask-btn").onclick=()=>{
+      const c=opts.mine(), s=opts.show(c);
+      form.hidden=false; box.querySelector(".ask-btn").hidden=true;
+      form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" value="${escH(s.q)}"></label>
+<label><span>Anything they should know? (optional)</span><textarea class="ask-n" rows="3" maxlength="400" placeholder="e.g. planning a second child in two years. No names, places or anything that could identify you."></textarea></label>
+<p class="small">Other doctors will see only this, with your numbers rounded:</p><dl>${s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
+<p class="small">A person reviews every case before it appears. Nothing links it to you.</p>
+<div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
+      form.querySelector(".ask-cancel").onclick=()=>{ form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
+      form.querySelector(".ask-send").onclick=async e=>{
+        const b=e.target, res=form.querySelector(".ask-res"), q=form.querySelector(".ask-q").value.trim(), nt=form.querySelector(".ask-n").value.trim();
+        b.disabled=true; res.textContent="Sending…";
+        try{
+          const r=await rpc("submit_case",{p_tool:opts.key,p_data:c,p_question:q,p_note:nt});
+          const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
+          const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.href.split("#")[0]+"#mycase="+r.token;
+          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, other doctors will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p></div>`;
+          form.querySelector("input").onclick=function(){ this.select(); };
+        }catch(err){ res.textContent="Couldn’t send right now. Please try again in a minute."; b.disabled=false; }
+      };
+    };
+  };
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>setTimeout(run)):setTimeout(run);
+  myCaseView(opts);
+}
+// The submitter's private page: #mycase=<token>
+async function myCaseView(opts){
+  const m=location.hash.match(/^#mycase=([0-9a-f-]{36})$/i); if(!m) return;
+  const host=$("#practice .wrap"); if(!host) return;
+  const p=document.createElement("div"); p.className="mycase"; p.textContent="Loading your case…"; host.prepend(p);
+  try{
+    const r=await rpc("my_case",{p_token:m[1]});
+    if(!r||r.tool!==opts.key){ p.textContent="We couldn’t find that case."; return; }
+    const tot=r.y+r.c+r.n, s=opts.show(r.data), cols={y:"var(--green)",c:"var(--amber)",n:"var(--red)"};
+    const st=r.status==="approved"?(tot>=MIN_SHOW?`<p><b>What ${tot} doctors said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${r[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(r[o.v]/tot*100)}%</span></div>`).join(""):`<p>It’s live. ${tot} doctor${tot===1?" has":"s have"} answered so far; the split shows once ${MIN_SHOW} have.</p>`)
+      :r.status==="pending"?"<p>Waiting for review. Check back soon.</p>":"<p>This case wasn’t published, usually because it could identify someone or wasn’t a money question.</p>";
+    const notes=(r.notes||[]).filter(Boolean);
+    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What doctors said it depends on:</b></p><ul>${notes.map(n=>`<li>${escH(n)}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
+  }catch(e){ p.textContent="Couldn’t load your case right now."; }
 }
 
 // Advice warning under each page's main result

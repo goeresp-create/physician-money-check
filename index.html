@@ -159,7 +159,7 @@ const PRE={
 const DEF={price:1750000,down:350000,inc1:450000,inc2:120000,assets:250000,spend:9000,rate:4.2,amort:30,cur:3500,age:35,stage:"new",prov:"bc",loc:false,mat:true};
 function fill(o){for(const[k,v]of Object.entries(o)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=v;else el.value=typeof v==="number"&&v>=1000?v.toLocaleString("en-CA"):v;}calc()}
 const score=(ratio,a,adj)=>1/(1+Math.exp(-(3.39-.962*ratio+1.134*a+adj)));
-let me={x:3.5,s:.5,a:.3,adj:0};
+let me={x:3.5,s:.5,a:.3,adj:0}, myCase=null;
 function calc(){
  const price=n("price"),down=Math.min(n("down"),price),i1=n("inc1"),i2=n("inc2"),inc=i1+i2,assets=n("assets"),spend=n("spend"),rate=n("rate"),am=+g("amort").value,cur=n("cur"),age=n("age"),stage=g("stage").value,prov=g("prov").value,loc=g("loc").checked,mat=g("mat").checked;
  const mort=Math.max(0,price-down),pay=pmt(mort,rate,am);
@@ -180,6 +180,7 @@ function calc(){
  if(left<0){adj-=1;why.push("you’d spend more than you earn");}
  if(ratio>4)why.unshift("the price is over 4× income");
  const s=score(ratio,a,adj); me={x:ratio,s,a,adj};
+ { const rk=v=>Math.round(v/10000)*10; myCase={t:`Can we afford a ${kf(Math.round(price/25000)*25)} home?`,p:Math.round(price/25000)*25,i:rk(inc),i1:rk(i1),i2:rk(i2),sav:rk(down+assets),kids:null,spend:Math.round(spend/500)*500,house:Math.round(house/100)*100,left:Math.round(left/100)*100,hs:Math.round(hshare*100)/100,x:Math.round(ratio*10)/10,s:Math.round(s*100)/100,rate,am,notes:why.slice(0,4)}; }
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
  g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
@@ -303,9 +304,9 @@ let saved=SHARED;if(!saved)try{saved=JSON.parse(localStorage.getItem("pmc-afford
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
 if(SHARED&&SHARED.cmpA)cmpTouched=true;
 calc();
-practiceGate({key:"afford",cases:CASES,
+practiceGate({key:"afford",cases:CASES,mine:()=>myCase,
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
- show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at 4.2% over 30 years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
+ show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",d.kids==null?"not given":String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at ${d.rate||4.2}% over ${d.am||30} years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 doctors would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>

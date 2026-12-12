@@ -209,3 +209,29 @@ body.ed{
 
 .ed button.gskip{display:block;margin:10px 0 0;padding:4px 0;background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ed button.gskip:hover{background:none;color:var(--green)}
+
+/* Ask other doctors about my case */
+.ed .ask{margin-top:14px;background:#EAF2EC;border:1px solid #CFE0D4;border-radius:16px;padding:16px 18px}
+.ed .ask-top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ed .ask-top>div{flex:1 1 15em}
+.ed .ask-top b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink);margin-bottom:3px}
+.ed .ask-top span{font-size:14px;line-height:1.45}
+.ed button.ask-btn{background:var(--btn);color:#fff;border:0;border-radius:999px;padding:11px 20px;font:600 15px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ed button.ask-btn:hover{background:var(--btn-h)}
+.ed .ask-form{display:block;margin-top:14px}
+.ed .ask-form label{display:block;margin-bottom:10px}
+.ed .ask-form label span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.ed .ask-form input,.ed .ask-form textarea{width:100%;box-sizing:border-box}
+.ed .ask-form dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:6px 14px;margin:6px 0 10px;font-size:13px}
+.ed .ask-form dt{color:var(--mute)}.ed .ask-form dd{margin:0;font-weight:600}
+.ed .ask-acts{display:flex;gap:10px;align-items:center}
+.ed .ask-acts .ask-send{background:var(--btn);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer}
+.ed .ask-acts .ask-cancel{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer}
+.ed .ask-res{font-size:13px;margin-top:6px}
+.ed .ask-done p{margin:0 0 8px}
+.ed .ask-mine{margin:10px 0 0}
+.ed .real-tag{display:inline-block;background:#FBF2EB;color:#B04B10;font-weight:600;border-radius:999px;padding:3px 10px}
+.ed .mycase{background:#fff;border:2px solid var(--btn);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.ed .mycase h3{margin:0 0 6px}
+.ed .mycase .vrow{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.ed .mycase .vrow .track{height:16px;background:var(--well);border-radius:4px;overflow:hidden}
