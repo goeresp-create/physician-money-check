@@ -175,11 +175,11 @@ function practiceGate(opts){
 // TFSA and non-registered money don't (unrealised gains ignored). Home equity is shown but not counted.
 // mode "after": the field gets the after-tax total. mode "model": the page taxes every withdrawal at t, so the field gets
 // the pre-tax equivalent, RRSP + corporate + (TFSA + non-registered) / (1 - t), which is worth the same after tax.
-const SPLIT=[["rrsp","RRSP, RRIF, LIRA"],["tfsa","TFSA and FHSA"],["corp","In your corporation"],["nonreg","Non-registered (taxable)"],["home","Home equity"]];
+const SPLIT=[["rrsp","RRSP, RRIF, LIRA"],["tfsa","TFSA and FHSA"],["corp","In your corporation"],["nonreg","Non-registered (taxable)"]];
 function savingsSplit(form,name,o){
   const inp=form.elements[name]||form.querySelector("#"+name); if(!inp) return;
   const lab=inp.closest("label"), hint=lab.querySelector(".hint"), hint0=hint?hint.textContent:"";
-  const keys=SPLIT.filter(s=>s[0]!=="home"||o.home!==false);
+  const keys=SPLIT;
   const box=document.createElement("div"); box.className="full acct-split";
   box.innerHTML=`<button type="button" class="split-tog" aria-expanded="false">Break this down by account</button><div class="split-box" hidden><div class="split-grid">`+keys.map(([k,l])=>`<label><span>${l}</span><input name="${name}_${k}" id="${name}_${k}" type="text" inputmode="decimal" data-money="1" placeholder="0"></label>`).join("")+`</div><p class="small split-sum"></p></div>`;
   lab.after(box);
@@ -187,7 +187,7 @@ function savingsSplit(form,name,o){
   const val=k=>{ const el=box.querySelector(`[name="${name}_${k}"]`); return el?Math.max(0,parseFloat(String(el.value).replace(/[^0-9.]/g,""))||0):0; };
   const pct=t=>Math.round(t*100)+"%";
   function apply(){
-    const r=val("rrsp"),tf=val("tfsa"),c=val("corp"),nr=val("nonreg"),h=val("home"), used=r+tf+c+nr+h>0;
+    const r=val("rrsp"),tf=val("tfsa"),c=val("corp"),nr=val("nonreg"), used=r+tf+c+nr>0;
     if(used&&!inp.readOnly) inp.dataset.before=inp.value;
     if(!used&&inp.readOnly&&inp.dataset.before!==undefined){ inp.value=inp.dataset.before; delete inp.dataset.before; setTimeout(()=>inp.dispatchEvent(new Event("input",{bubbles:true}))); }
     inp.readOnly=used; lab.classList.toggle("from-split",used);
@@ -195,7 +195,7 @@ function savingsSplit(form,name,o){
     const t=Math.min(.6,Math.max(0,+o.tax()||0)), after=(r+c)*(1-t)+tf+nr, x=o.mode==="model"?r+c+(tf+nr)/(1-t):after;
     inp.value=Math.round(x).toLocaleString("en-CA");
     if(hint) hint.textContent="Worked out from your accounts below.";
-    out.innerHTML=`After tax, about <b>${money(after)}</b>: RRSP and corporate money less ${pct(t)} tax when it comes out; TFSA and non-registered money as is.`+(o.mode==="model"?` This page takes ${pct(t)} tax off every withdrawal, so it counts this as ${money(x)} before tax.`:"")+(h?` Home equity (${money(h)}) isn’t counted, since you live there.`:"")+` Simplified: corporate money is treated like RRSP money, and tax on unrealised gains is ignored.`;
+    out.innerHTML=`After tax, about <b>${money(after)}</b>: RRSP and corporate money less ${pct(t)} tax when it comes out; TFSA and non-registered money as is.`+(o.mode==="model"?` This page takes ${pct(t)} tax off every withdrawal, so it counts this as ${money(x)} before tax.`:"")+` Simplified: corporate money is treated like RRSP money, and tax on unrealised gains is ignored.`;
   }
   tog.onclick=()=>{ pane.hidden=!pane.hidden; tog.setAttribute("aria-expanded",String(!pane.hidden)); tog.textContent=pane.hidden?"Break this down by account":"Hide the breakdown"; if(!pane.hidden) apply(); };
   form.addEventListener("input",apply); form.addEventListener("change",apply);

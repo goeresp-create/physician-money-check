@@ -287,7 +287,7 @@ const PARTNERS=[
 g("partners").innerHTML=PARTNERS.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><b>${esc(p.name)}</b><span>${esc(p.what)}</span></a>`).join("");
 document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>fill(PRE[b.dataset.p])));
 g("reset").addEventListener("click",()=>fill(DEF));
-savingsSplit(g("f"),"assets",{mode:"after",home:false,tax:()=>RTAX});
+savingsSplit(g("f"),"assets",{mode:"after",tax:()=>RTAX});
 g("f").addEventListener("input",calc);
 g("f").addEventListener("change",calc);
 g("f").addEventListener("submit",e=>e.preventDefault());
