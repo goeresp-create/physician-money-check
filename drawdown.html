@@ -40,7 +40,7 @@
       <form id="f" autocomplete="off">
         <div class="full presets"><button type="button" data-p="early">Retire at 55</button><button type="button" data-p="std">Retire at 62</button><button type="button" data-p="late">Retire at 67</button></div>
         <label><span>Retire at age</span><input name="ret" type="number" inputmode="numeric" value="60"></label>
-        <label><span>Invested at retirement</span><input name="bal" type="number" inputmode="decimal" step="50000" value="3500000"><span class="hint">All accounts, including corporate.</span></label>
+        <label><span>Invested at retirement</span><input name="bal" type="number" inputmode="decimal" step="50000" value="3500000"><span class="hint">All accounts, including corporate. Not your home.</span></label>
         <label><span>Spending per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="130000"></label>
         <label><span>Average tax on withdrawals</span><select name="tax"><option value="0.15">15%</option><option value="0.20">20%</option><option value="0.25" selected>25%</option><option value="0.30">30%</option></select></label>
         <label><span>CPP + OAS + pension per year</span><input name="pen" type="number" inputmode="decimal" step="1000" value="25000"><span class="hint">Before tax, today’s dollars.</span></label>
@@ -98,6 +98,7 @@ function update(){
 }
 function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.b,color:"var(--ink)",dash:true,w:2},{pts:last.a,color:"var(--green)",area:true}],{xfmt:v=>"age "+v,marks:[{x:95,label:"95"}]}); }
 const ro=new ResizeObserver(draw);ro.observe($("#ch"));
+savingsSplit(f,"bal",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-draw",update);
 }
 </script>

@@ -168,6 +168,7 @@ function draw(v,a){ if(v){lastV=v;lastA=a;} if(!lastV) return; v=lastV; a=lastA;
     $("#ch").insertAdjacentHTML("beforeend",`<g class="xover"><circle cx="${X}" cy="${Y}" r="5" fill="#fff" stroke="var(--green)" stroke-width="2.5"/><text class="callout" x="${right?X-12:X+12}" y="${Math.max(geo.m.t+14,Y-12)}" text-anchor="${right?"end":"start"}">${fteTxt(v.fte)} FTE from ${a.sw}</text></g>`); }
 }
 new ResizeObserver(()=>draw()).observe($("#ch"));
+savingsSplit(f,"assets",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-part",update);
 
 {const R=seeded(7373);

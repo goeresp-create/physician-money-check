@@ -235,3 +235,15 @@ body.ed{
 .ed .mycase h3{margin:0 0 6px}
 .ed .mycase .vrow{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
 .ed .mycase .vrow .track{height:16px;background:var(--well);border-radius:4px;overflow:hidden}
+
+/* Savings breakdown by account */
+.ed .acct-split{grid-column:1/-1;margin:-4px 0 4px}
+.ed button.split-tog{background:none;border:0;padding:2px 0;color:var(--green);font:500 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ed button.split-tog:hover{background:none;color:var(--btn-h)}
+.ed .split-box{margin-top:8px;background:var(--well);border-radius:12px;padding:12px 14px}
+.ed .split-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px 12px}
+.ed .split-grid label{display:block;margin:0}
+.ed .split-grid label span{display:block;font-size:12px;margin-bottom:3px}
+.ed .split-grid input{width:100%;box-sizing:border-box}
+.ed .split-sum{margin:10px 0 0;line-height:1.45}
+.ed label.from-split input{background:var(--well);color:var(--ink);font-weight:600}

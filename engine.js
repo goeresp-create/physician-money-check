@@ -130,7 +130,7 @@ function practiceGate(opts){
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
-    let h=(isReal?`<p class="small real-tag">Real case, submitted anonymously</p>`:`<p class="small">Example ${cur.idx+1} of ${opts.cases.length} (invented)</p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
+    let h=(isReal?`<p class="small real-tag">Real case, submitted anonymously</p>`:`<p class="small">Example ${cur.idx+1} of ${opts.cases.length} (invented)</p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
       h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what other doctors said.`:PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
@@ -163,6 +163,40 @@ function practiceGate(opts){
   if(opts.mine) askUI(opts);
 }
 
+
+// Optional breakdown of a savings total by account. After tax: RRSP/RRIF and corporate money lose tax when it comes out;
+// TFSA and non-registered money don't (unrealised gains ignored). Home equity is shown but not counted.
+// mode "after": the field gets the after-tax total. mode "model": the page taxes every withdrawal at t, so the field gets
+// the pre-tax equivalent, RRSP + corporate + (TFSA + non-registered) / (1 - t), which is worth the same after tax.
+const SPLIT=[["rrsp","RRSP, RRIF, LIRA"],["tfsa","TFSA and FHSA"],["corp","In your corporation"],["nonreg","Non-registered (taxable)"],["home","Home equity"]];
+function savingsSplit(form,name,o){
+  const inp=form.elements[name]||form.querySelector("#"+name); if(!inp) return;
+  const lab=inp.closest("label"), hint=lab.querySelector(".hint"), hint0=hint?hint.textContent:"";
+  const keys=SPLIT.filter(s=>s[0]!=="home"||o.home!==false);
+  const box=document.createElement("div"); box.className="full acct-split";
+  box.innerHTML=`<button type="button" class="split-tog" aria-expanded="false">Break this down by account</button><div class="split-box" hidden><div class="split-grid">`+keys.map(([k,l])=>`<label><span>${l}</span><input name="${name}_${k}" id="${name}_${k}" type="text" inputmode="decimal" data-money="1" placeholder="0"></label>`).join("")+`</div><p class="small split-sum"></p></div>`;
+  lab.after(box);
+  const tog=box.querySelector(".split-tog"), pane=box.querySelector(".split-box"), out=box.querySelector(".split-sum");
+  const val=k=>{ const el=box.querySelector(`[name="${name}_${k}"]`); return el?Math.max(0,parseFloat(String(el.value).replace(/[^0-9.]/g,""))||0):0; };
+  const pct=t=>Math.round(t*100)+"%";
+  function apply(){
+    const r=val("rrsp"),tf=val("tfsa"),c=val("corp"),nr=val("nonreg"),h=val("home"), used=r+tf+c+nr+h>0;
+    if(used&&!inp.readOnly) inp.dataset.before=inp.value;
+    if(!used&&inp.readOnly&&inp.dataset.before!==undefined){ inp.value=inp.dataset.before; delete inp.dataset.before; setTimeout(()=>inp.dispatchEvent(new Event("input",{bubbles:true}))); }
+    inp.readOnly=used; lab.classList.toggle("from-split",used);
+    if(!used){ out.textContent="Fill in any accounts you have. Leave the rest blank, or leave the whole thing blank and use one total."; if(hint) hint.textContent=hint0; return; }
+    const t=Math.min(.6,Math.max(0,+o.tax()||0)), after=(r+c)*(1-t)+tf+nr, x=o.mode==="model"?r+c+(tf+nr)/(1-t):after;
+    inp.value=Math.round(x).toLocaleString("en-CA");
+    if(hint) hint.textContent="Worked out from your accounts below.";
+    out.innerHTML=`After tax, about <b>${money(after)}</b>: RRSP and corporate money less ${pct(t)} tax when it comes out; TFSA and non-registered money as is.`+(o.mode==="model"?` This page takes ${pct(t)} tax off every withdrawal, so it counts this as ${money(x)} before tax.`:"")+(h?` Home equity (${money(h)}) isn’t counted, since you live there.`:"")+` Simplified: corporate money is treated like RRSP money, and tax on unrealised gains is ignored.`;
+  }
+  tog.onclick=()=>{ pane.hidden=!pane.hidden; tog.setAttribute("aria-expanded",String(!pane.hidden)); tog.textContent=pane.hidden?"Break this down by account":"Hide the breakdown"; if(!pane.hidden) apply(); };
+  form.addEventListener("input",apply); form.addEventListener("change",apply);
+  box.addEventListener("focusout",ev=>{ const el=ev.target; if(el.tagName!=="INPUT") return; const v=parseFloat(String(el.value).replace(/[^0-9.]/g,"")); el.value=v?Math.round(v).toLocaleString("en-CA"):""; });
+  setTimeout(()=>{ if(SPLIT.some(([k])=>val(k)>0)){ pane.hidden=false; tog.setAttribute("aria-expanded","true"); tog.textContent="Hide the breakdown"; } apply(); });
+}
+// Breakdown lines for a case card, if the case has them
+function splitFacts(c){ const f=[]; for(const [k,l] of SPLIT) for(const key in c) if(key.endsWith("_"+k) && +c[key]>0) f.push([l,kmoney(+c[key])]); return f; }
 // "Ask other doctors about my case": anonymous, rounded, reviewed before it appears. The instant answer comes from the calculator.
 const ASK_ON=false;   // switch on once case_submissions.sql has been run in Supabase
 const roundMoney=v=>{ const a=Math.abs(v); return a>=100000?Math.round(v/10000)*10000:a>=10000?Math.round(v/1000)*1000:a>=1000?Math.round(v/100)*100:v; };
@@ -183,7 +217,7 @@ function askUI(opts){
       form.hidden=false; box.querySelector(".ask-btn").hidden=true;
       form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" value="${escH(s.q)}"></label>
 <label><span>Anything they should know? (optional)</span><textarea class="ask-n" rows="3" maxlength="400" placeholder="e.g. planning a second child in two years. No names, places or anything that could identify you."></textarea></label>
-<p class="small">Other doctors will see only this, with your numbers rounded:</p><dl>${s.facts.map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
+<p class="small">Other doctors will see only this, with your numbers rounded:</p><dl>${s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
 <p class="small">A person reviews every case before it appears. Nothing links it to you.</p>
 <div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
       form.querySelector(".ask-cancel").onclick=()=>{ form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };

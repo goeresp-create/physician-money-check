@@ -170,6 +170,7 @@ function draw(s){ last=s||last; if(!last) return;
   tip.hidden=false; const left=x*r.width/geo.W; tip.style.left=Math.min(Math.max(left,70),r.width-70)+"px"; });
  svg.addEventListener("pointerleave",()=>{tip.hidden=true; $("#hair")?.setAttribute("opacity","0");});}
 new ResizeObserver(()=>draw()).observe($("#ch"));
+savingsSplit(f,"assets",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-coast",update);
 
 {const R=seeded(5151);

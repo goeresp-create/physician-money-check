@@ -180,7 +180,7 @@ function calc(){
  if(left<0){adj-=1;why.push("you’d spend more than you earn");}
  if(ratio>4)why.unshift("the price is over 4× income");
  const s=score(ratio,a,adj); me={x:ratio,s,a,adj};
- { const rk=v=>Math.round(v/10000)*10; myCase={t:`Can we afford a ${kf(Math.round(price/25000)*25)} home?`,p:Math.round(price/25000)*25,i:rk(inc),i1:rk(i1),i2:rk(i2),sav:rk(down+assets),kids:null,spend:Math.round(spend/500)*500,house:Math.round(house/100)*100,left:Math.round(left/100)*100,hs:Math.round(hshare*100)/100,x:Math.round(ratio*10)/10,s:Math.round(s*100)/100,rate,am,notes:why.slice(0,4)}; }
+ { const rk=v=>Math.round(v/10000)*10; myCase={t:`Can we afford a ${kf(Math.round(price/25000)*25)} home?`,p:Math.round(price/25000)*25,i:rk(inc),i1:rk(i1),i2:rk(i2),sav:rk(down+assets),kids:null,spend:Math.round(spend/500)*500,house:Math.round(house/100)*100,left:Math.round(left/100)*100,hs:Math.round(hshare*100)/100,x:Math.round(ratio*10)/10,s:Math.round(s*100)/100,rate,am,notes:why.slice(0,4)}; for(const k of ["rrsp","tfsa","corp","nonreg"]){ const v=n("assets_"+k); if(v>0) myCase["assets_"+k]=Math.round(v/10000)*10000; } }
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
  g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
@@ -294,11 +294,12 @@ const PARTNERS=[
 g("partners").innerHTML=PARTNERS.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener sponsored"><b>${esc(p.name)}</b><span>${esc(p.what)}</span></a>`).join("");
 document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>fill(PRE[b.dataset.p])));
 g("reset").addEventListener("click",()=>fill(DEF));
+savingsSplit(g("f"),"assets",{mode:"after",home:false,tax:()=>RTAX});
 g("f").addEventListener("input",calc);
 g("f").addEventListener("change",calc);
 g("f").addEventListener("submit",e=>e.preventDefault());
 ["price","down","inc1","inc2","assets","spend","cur"].forEach(id=>g(id).addEventListener("blur",()=>{const v=n(id);g(id).value=v?v.toLocaleString("en-CA"):"0"}));
-function houseVals(){ return Object.fromEntries(["price","down","inc1","inc2","assets","spend","rate","amort","cur","age","stage","prov","cmpR","cmpA","cmpB"].map(k=>[k,g(k).value]).concat([["loc",g("loc").checked],["mat",g("mat").checked]])); }
+function houseVals(){ return Object.fromEntries(["price","down","inc1","inc2","assets","assets_rrsp","assets_tfsa","assets_corp","assets_nonreg","spend","rate","amort","cur","age","stage","prov","cmpR","cmpA","cmpB"].map(k=>[k,g(k).value]).concat([["loc",g("loc").checked],["mat",g("mat").checked]])); }
 window.PMC_SHARE={get:houseVals,keep:()=>calc()};
 let saved=SHARED;if(!saved)try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
