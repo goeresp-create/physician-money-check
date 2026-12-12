@@ -103,7 +103,7 @@ function readAccess(){
     for(const k of ["afford","inc","leave","coast"]){ try{ const o=JSON.parse(localStorage.getItem("pmc-g-"+k)||"{}"); for(let i=0;i<Math.min(o.v||0,ACCESS_NEED);i++) a.ids.push(k+":prev"+i); }catch(e){} }
     a.migrated=1; if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a);
   }
-  if(a.at && Date.now()-a.at>ACCESS_DAYS*864e5){ a.ids=[]; a.at=0; saveAccess(a); }   // yearly renewal
+  if(a.at && !localStorage.getItem("pmc-signedin") && Date.now()-a.at>ACCESS_DAYS*864e5){ a.ids=[]; a.at=0; saveAccess(a); }   // yearly renewal
   return a;
 }
 function saveAccess(a){ try{ localStorage.setItem(ACCESS_KEY,JSON.stringify(a)); }catch(e){} }

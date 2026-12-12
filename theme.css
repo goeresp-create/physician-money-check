@@ -187,3 +187,11 @@ body.ed{
 @media print{.fb-btn,.fb-box{display:none}}
 @media(max-width:1380px) and (min-width:601px){.ed .sitenav .brand{flex-basis:100%;margin-right:0}}
 .ed .fb-btn,.ed .fb-btn:hover,.ed .fb-f button{color:#fff}
+.ed .sitenav .acct{display:inline-flex;position:relative;margin-left:4px}
+.ed .acct-in{background:#fff;color:#2D6A4F;border:1px solid #2D6A4F;border-radius:999px;padding:6px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ed .acct-in:hover{background:#2D6A4F;color:#fff}
+.ed .acct-me{display:inline-flex;align-items:center;gap:7px;background:none;border:0;padding:2px;cursor:pointer;font:500 13px/1 Inter,system-ui,sans-serif;color:var(--ink)}
+.ed .acct-av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2D6A4F;color:#fff;font-weight:600}
+.ed .acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:250px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(58,36,22,.18);padding:14px;font-size:13px;color:var(--text)}
+.ed .acct-menu[hidden]{display:none}.ed .acct-menu p{margin:0 0 10px;line-height:1.45}
+.ed .acct-out{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:500 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
