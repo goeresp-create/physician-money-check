@@ -61,8 +61,8 @@
   </form>
   <div class="out">
     <div class="verdict" id="vd" aria-live="polite">
-      <div class="sc"><div class="fig-num" id="vpct">–</div><div class="sc-l">Affordability score<br>out of 100</div></div>
-      <div><div class="vt" id="vt">–</div><p id="vs"></p></div>
+      <div class="sc"><div class="fig-num" id="vpct">–</div><div class="sc-l">out of 100 doctors<br>would say yes</div></div>
+      <div><div class="vt" id="vt">–</div><p id="vs"></p><p class="sc-n">Estimated, with “yes, but” counted as half. A model’s guess, not a poll.</p></div>
     </div>
     <div class="panel">
       <table>
@@ -90,8 +90,8 @@
  </div>
  <div class="wrap" style="margin-top:28px">
   <h3>Where you sit among 40 example doctors</h3>
-  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is your affordability score at other prices, with your savings and situation held the same.</p>
-  <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score by price to income ratio, with your case marked"></svg></div>
+  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is the estimated number of doctors (out of 100) who’d say yes to you at other prices, with your savings and situation held the same.</p>
+  <div class="fig short"><svg id="chart" role="img" aria-label="Estimated doctors out of 100 saying yes, by price to income ratio, with your case marked"></svg></div>
  </div>
 </section>
 <section class="band mist" id="practice">
@@ -115,7 +115,7 @@
 <footer class="band mist" id="method">
  <div class="wrap">
   <h3 style="margin-top:0">How this works</h3>
-  <p class="small">The affordability score (out of 100) weighs price ÷ income and savings ÷ price, then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. A second opinion, not a rule. Approximate Ontario tax; property tax 0.7% and upkeep 1% of price a year.</p>
+  <p class="small">The big number estimates how many doctors out of 100 would say yes to this purchase, with “yes, but” counted as half. It’s a model’s guess, not a poll. It weighs price ÷ income and savings ÷ price, then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. Most doctors agreeing doesn’t make it right for you. A second opinion, not a rule. Approximate Ontario tax; property tax 0.7% and upkeep 1% of price a year.</p>
   <p class="small">Education only. Your inputs stay in this browser; see <a href="about.html">About</a> for what we store.</p>
  </div>
 </footer>
@@ -167,7 +167,7 @@ function calc(){
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
  g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
- g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most physician investors would say go ahead."):
+ g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most doctors would say go ahead."):
    (why.length?"Main concerns: "+why.join("; ")+".":"Workable if you keep a cash buffer and keep saving.");
  const F=(v,ok,h)=>v<=ok?["ok","✓"]:v<=h?["h","H"]:["hh","HH"];
  const L=[
@@ -263,9 +263,9 @@ function draw(){
  CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="6" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
- <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, score ${Math.round(me.s*100)}</text>
+ <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, ${Math.round(me.s*100)} in 100 say yes</text>
  <text x="${(m.l+W-m.r)/2}" y="${Hh-4}" text-anchor="middle" style="font-weight:600">House price ÷ gross household income</text>
- <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Affordability score (0–100)</text>`;
+ <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Doctors saying yes, of 100</text>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 // Swap url for your referral link once each program approves you.
@@ -287,7 +287,7 @@ calc();
 practiceGate({key:"afford",cases:CASES,
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
  show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at 4.2% over 30 years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
- judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Score ${Math.round(d.s*100)}: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
+ judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 doctors would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
 </body>
