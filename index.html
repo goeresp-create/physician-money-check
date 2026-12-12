@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- share -->
-<meta name="description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how other doctors would call it.">
+<meta name="description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how your peers would call it.">
 <link rel="canonical" href="https://goeresp-create.github.io/physician-money-check/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physician Money Check">
 <meta property="og:title" content="Can I afford this house? A calculator for Canadian doctors">
-<meta property="og:description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how other doctors would call it.">
+<meta property="og:description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how your peers would call it.">
 <meta property="og:url" content="https://goeresp-create.github.io/physician-money-check/">
 <meta property="og:image" content="https://goeresp-create.github.io/physician-money-check/og/index.png">
 <meta property="og:image:width" content="1200">
@@ -131,7 +131,7 @@
 <footer class="band mist" id="method">
  <div class="wrap">
   <h3 style="margin-top:0">How this works</h3>
-  <p class="small">The big number estimates how many doctors out of 100 would say yes to this purchase, with “yes, but” counted as half. It’s a model’s guess, not a poll. It weighs price ÷ income and savings ÷ price, then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. Most doctors agreeing doesn’t make it right for you. A second opinion, not a rule. Approximate Ontario tax; property tax 0.7% and upkeep 1% of price a year.</p>
+  <p class="small">The big number estimates how many doctors out of 100 would say yes to this purchase, with “yes, but” counted as half. It’s a model’s guess, not a poll. It weighs price ÷ income and savings ÷ price, then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. Most peers agreeing doesn’t make it right for you. A second opinion, not a rule. Approximate Ontario tax; property tax 0.7% and upkeep 1% of price a year.</p>
   <p class="small">Education only. Your inputs stay in this browser; see <a href="about.html">About</a> for what we store.</p>
  </div>
 </footer>
@@ -184,7 +184,7 @@ function calc(){
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
  g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
- g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most doctors would say go ahead."):
+ g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most peers would say go ahead."):
    (why.length?"Main concerns: "+why.join("; ")+".":"Workable if you keep a cash buffer and keep saving.");
  const F=(v,ok,h)=>v<=ok?["ok","✓"]:v<=h?["h","H"]:["hh","HH"];
  const L=[
@@ -308,7 +308,7 @@ calc();
 practiceGate({key:"afford",cases:CASES,mine:()=>myCase,
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
  show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",d.kids==null?"not given":String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at ${d.rate||4.2}% over ${d.am||30} years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
- judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 doctors would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
+ judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 peers would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
 <script src="feedback.js" defer></script>

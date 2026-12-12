@@ -126,14 +126,14 @@ function practiceGate(opts){
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
   let real=[], cur=null; const seen=new Set(st.done||[]);
   const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 doctor cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div></div>`);
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span></div></div>`);
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
     let h=(isReal?`<p class="small real-tag">Real case, submitted anonymously</p>`:`<p class="small">Example ${cur.idx+1} of ${opts.cases.length} (invented)</p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
-      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell other doctors what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what other doctors said.`:PMC_DB.url?"Loading what other doctors said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell your peers what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what your peers said.`:PMC_DB.url?"Loading what your peers said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
     card.innerHTML=h;
     score.innerHTML=`<span class="gprog2">${progressHTML()}</span>`+(st.v?`<br>On this tool you’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"");
   }
@@ -142,7 +142,7 @@ function practiceGate(opts){
     if(b.id==="gsend"){ const t=$("#gnote").value.trim(), out=$("#gsent");
       if(t.length<3){ out.textContent="Add a few words first."; return; }
       b.disabled=true; out.textContent="Sending…";
-      sendNote(opts.key,cur.id,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next doctor with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
+      sendNote(opts.key,cur.id,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next person with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
       return; }
     const id=cur.id, j=opts.judge(cur.c); st.v++; if(b.dataset.v===j.v) st.agree++; save(); countAnswer(opts.key,id); render(b.dataset.v); unlock();
     community(id,b.dataset.v); });
@@ -151,9 +151,9 @@ function practiceGate(opts){
     await sendVote(opts.key,id,mine); if(!hasAccess()) return; const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
     if(!t){ el.textContent="Couldn’t load community answers right now."; return; }
     const tot=t.y+t.c+t.n;
-    if(tot<MIN_SHOW){ el.textContent=`${tot} doctor${tot===1?" has":"s have"} answered this case so far. The split shows once ${MIN_SHOW} have.`; return; }
+    if(tot<MIN_SHOW){ el.textContent=`${tot} peer${tot===1?" has":"s have"} answered this case so far. The split shows once ${MIN_SHOW} have.`; return; }
     const cols={y:"var(--green)",c:"var(--amber)",n:"var(--red)"};
-    el.innerHTML=`<p><b>What ${tot} doctors said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${t[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(t[o.v]/tot*100)}%</span></div>`).join("");
+    el.innerHTML=`<p><b>What ${tot} peers said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${t[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(t[o.v]/tot*100)}%</span></div>`).join("");
   }
   unlock(); render(false);
   // Real, approved cases go first, newest first, until this browser has answered or skipped them
@@ -197,7 +197,7 @@ function savingsSplit(form,name,o){
 }
 // Breakdown lines for a case card, if the case has them
 function splitFacts(c){ const f=[]; for(const [k,l] of SPLIT) for(const key in c) if(key.endsWith("_"+k) && +c[key]>0) f.push([l,kmoney(+c[key])]); return f; }
-// "Ask other doctors about my case": anonymous, rounded, reviewed before it appears. The instant answer comes from the calculator.
+// "Ask peers about my case": anonymous, rounded, reviewed before it appears. The instant answer comes from the calculator.
 const ASK_ON=false;   // switch on once case_submissions.sql has been run in Supabase
 const roundMoney=v=>{ const a=Math.abs(v); return a>=100000?Math.round(v/10000)*10000:a>=10000?Math.round(v/1000)*1000:a>=1000?Math.round(v/100)*100:v; };
 function caseFrom(form,extra){ const o=readForm(form); for(const k in o){ let v=o[k]; if(typeof v==="string"&&/^-?\d*\.?\d+$/.test(v)) v=+v; if(typeof v==="number") v=roundMoney(v); o[k]=v; } return Object.assign(o,extra||{}); }
@@ -209,7 +209,7 @@ function askUI(opts){
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
     const mine=myCases().filter(m=>m.tool===opts.key);
-    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask other doctors.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and doctors’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
+    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
     const adv=out.querySelector(".share")||out.querySelector(".advice")||out.querySelector(".verdict"); (adv||out.firstChild).after(box);
     const form=box.querySelector(".ask-form");
     box.querySelector(".ask-btn").onclick=()=>{
@@ -228,7 +228,7 @@ function askUI(opts){
           const r=await rpc("submit_case",{p_tool:opts.key,p_data:c,p_question:q,p_note:nt});
           const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
           const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.href.split("#")[0]+"#mycase="+r.token;
-          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, other doctors will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p></div>`;
+          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, your peers will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p></div>`;
           form.querySelector("input").onclick=function(){ this.select(); };
         }catch(err){ res.textContent="Couldn’t send right now. Please try again in a minute."; b.disabled=false; }
       };
@@ -246,10 +246,10 @@ async function myCaseView(opts){
     const r=await rpc("my_case",{p_token:m[1]});
     if(!r||r.tool!==opts.key){ p.textContent="We couldn’t find that case."; return; }
     const tot=r.y+r.c+r.n, s=opts.show(r.data), cols={y:"var(--green)",c:"var(--amber)",n:"var(--red)"};
-    const st=r.status==="approved"?(tot>=MIN_SHOW?`<p><b>What ${tot} doctors said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${r[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(r[o.v]/tot*100)}%</span></div>`).join(""):`<p>It’s live. ${tot} doctor${tot===1?" has":"s have"} answered so far; the split shows once ${MIN_SHOW} have.</p>`)
+    const st=r.status==="approved"?(tot>=MIN_SHOW?`<p><b>What ${tot} peers said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${r[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(r[o.v]/tot*100)}%</span></div>`).join(""):`<p>It’s live. ${tot} peer${tot===1?" has":"s have"} answered so far; the split shows once ${MIN_SHOW} have.</p>`)
       :r.status==="pending"?"<p>Waiting for review. Check back soon.</p>":"<p>This case wasn’t published, usually because it could identify someone or wasn’t a money question.</p>";
     const notes=(r.notes||[]).filter(Boolean);
-    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What doctors said it depends on:</b></p><ul>${notes.map(n=>`<li>${escH(n)}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
+    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What peers said it depends on:</b></p><ul>${notes.map(n=>`<li>${escH(n)}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
   }catch(e){ p.textContent="Couldn’t load your case right now."; }
 }
 
