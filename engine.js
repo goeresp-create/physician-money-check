@@ -280,19 +280,9 @@ async function myCaseView(opts){
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",add):add();
 })();
 
-// "Share these numbers" under each result, and a note when someone opens a shared link
+// The share button was removed (2026-12-12). Links shared earlier still open, with a note.
 function shareUI(after){
   if(!window.PMC_SHARE) return;
-  const box=document.createElement("div"); box.className="share";
-  box.innerHTML=`<button type="button" class="share-btn"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3v9M6.5 6.5 10 3l3.5 3.5M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Share these numbers</button><span class="share-s" aria-live="polite">The link carries the numbers on this page, so a colleague sees the same case. Nothing is stored by us.</span>`;
-  after.after(box);
-  const st=box.querySelector(".share-s");
-  box.querySelector("button").onclick=async()=>{
-    const url=location.href.split("#")[0]+"#s="+encodeVals(PMC_SHARE.get()), title=document.title.split(" · ")[0];
-    if(navigator.share && matchMedia("(pointer:coarse)").matches){ try{ await navigator.share({title,text:"Try these numbers:",url}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
-    try{ await navigator.clipboard.writeText(url); st.textContent="Link copied. Paste it into a text, email or chat."; }
-    catch(e){ st.innerHTML=""; const i=document.createElement("input"); i.value=url; i.className="share-url"; i.readOnly=true; st.append("Copy this link: ",i); i.select(); }
-  };
   if(SHARED){
     const n=document.createElement("div"); n.className="shared-note"; n.setAttribute("role","status");
     n.innerHTML=`<span>You’re looking at numbers someone shared with you.</span><button type="button" class="sn-keep">Keep these</button><button type="button" class="sn-mine">Use my own numbers</button>`;
