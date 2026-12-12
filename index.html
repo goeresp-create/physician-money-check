@@ -89,8 +89,8 @@
   </div>
  </div>
  <div class="wrap" style="margin-top:28px">
-  <h3>Where you sit among 40 example cases</h3>
-  <p class="small">Dots are invented example cases.</p>
+  <h3>Where you sit among 40 example doctors</h3>
+  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is your affordability score at other prices, with your savings and situation held the same.</p>
   <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score by price to income ratio, with your case marked"></svg></div>
  </div>
 </section>
@@ -251,20 +251,21 @@ const CASES=Array.from({length:40},()=>{
 const svg=g("chart");
 function draw(){
  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
- const m={l:44,r:16,t:16,b:40},x0=1,x1=7;
+ const m={l:58,r:16,t:16,b:44},x0=1,x1=7;
  const X=v=>m.l+(Math.min(Math.max(v,x0),x1)-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(Hh-m.t-m.b);
  const band=(a,b,c,l)=>`<rect x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${Y(0)-m.t}" fill="${c}" opacity=".10"/><text x="${(X(a)+X(b))/2}" y="${m.t+14}" text-anchor="middle">${l}</text>`;
  let line="";for(let v=x0;v<=x1+1e-9;v+=.05){line+=(line?" L":"M")+X(v).toFixed(1)+","+Y(score(v,me.a,me.adj)).toFixed(1)}
  const ticks=(W<520?[1,3,5,7]:[1,2,3,4,5,6,7]).map(t=>`<text x="${X(t)}" y="${Hh-m.b+20}" text-anchor="middle">${t}×</text>`).join("");
- const yt=[0,.5,1].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}</text>`).join("");
+ const yt=[0,.25,.5,.75,1].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}</text>`).join("");
  const mx=X(me.x),my=Y(me.s),right=mx>W*.6;
  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
- svg.innerHTML=band(x0,3,"var(--green)","comfortable")+band(3,4,"var(--amber)","stretch")+band(4,x1,"var(--red)","risky")+yt+ticks+
+ svg.innerHTML=band(x0,3,"var(--green)","up to 3×: usually fine")+band(3,4,"var(--amber)","3–4×")+band(4,x1,"var(--red)","over 4×: risky")+yt+ticks+
  CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="6" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
  <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, score ${Math.round(me.s*100)}</text>
- <text x="${W-m.r}" y="${Hh-4}" text-anchor="end">price ÷ gross household income</text>`;
+ <text x="${(m.l+W-m.r)/2}" y="${Hh-4}" text-anchor="middle" style="font-weight:600">House price ÷ gross household income</text>
+ <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Affordability score (0–100)</text>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 // Swap url for your referral link once each program approves you.
