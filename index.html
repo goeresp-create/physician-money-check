@@ -137,6 +137,7 @@
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
 <script src="engine.js"></script>
+<script src="cases.js"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -245,26 +246,18 @@ function compare(o){
 g("cmpR").addEventListener("input",calc);
 ["cmpA","cmpB"].forEach(id=>{const el=g(id);el.addEventListener("input",()=>{cmpTouched=true;calc();});el.addEventListener("blur",()=>{const v=n(id);el.value=v?v.toLocaleString("en-CA"):"";});});
 
-// Illustrative cases: generated from the overall pattern (median ~3.2x income), not from any real post.
-const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(20261211);
-const gauss=(m,sd)=>m+sd*Math.sqrt(-2*Math.log(rng()||1e-9))*Math.cos(2*Math.PI*rng());
-const pick=a=>a[Math.floor(rng()*a.length)], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const WHO=[["New family doctor","new",280,420],["New staff surgeon","new",450,700],["Two doctors","est",650,1000],["Resident couple","res",150,260],["Mid-career GP","est",300,450],["Hospitalist with a teacher spouse","new",330,430],["Anesthesiologist","est",450,650],["Locum with a partner in tech","new",380,550],["Fellow about to start practice","res",160,240],["Part-time psychiatrist","est",260,360]];
-const WHERE=["Toronto","Vancouver","Calgary","Ottawa","Halifax","Montreal","Victoria","Hamilton","Edmonton","Kelowna","a small Ontario town","Winnipeg"];
-const WHAT=["first house","forever home","semi-detached","bigger house for the kids","cottage","new build","condo","house with a rental suite"];
+// Example cases: invented (first made by a seeded generator), edited in cases.js. Not from any real post.
 const kf=v=>v>=1000?"$"+(v/1000).toFixed(2).replace(/\.?0+$/,"")+"M":"$"+Math.round(v)+"k";
-const CASES=Array.from({length:40},()=>{
- const w=pick(WHO),inc=Math.round((w[2]+rng()*(w[3]-w[2]))/10)*10,x=clamp(gauss(3.19,.86),1.4,6.2),p=Math.round(inc*x/25)*25;
- const a=clamp(gauss(.45,.3),.08,1.4),sav=Math.round(p*a/10)*10,loc=(w[1]==="res"&&rng()<.5)||rng()<.08,mat=rng()<.35;
- const two=w[0]==="Two doctors"||w[1]==="res", share=two?.5:.7+rng()*.2, i1=Math.round(inc*share/5)*5, i2=inc-i1;
- const kids=pick([0,0,1,1,2,2,3]), spend=Math.round((4000+kids*1500+rng()*4000)/500)*500;
- const P=p*1000, down=Math.min(P*.35,sav*1000*.8), assets=sav*1000-down;
+const POLL=PMC_POLLS.afford;
+function houseCase(c){
+ const P=c.p*1000, down=Math.min(P*.35,c.sav*1000*.8), inc=c.i1+c.i2;
  const house=pmt(P-down,4.2,30)+P*.017/12+300+P*.0005/12;
- const netm=((i1*1000-personalTax(i1*1000))+(i2*1000-personalTax(i2*1000)))/12, left=netm-house-spend, hs=house/netm;
- const adj=(w[1]==="res"?-1.6:0)+(loc?-.9:0)+(mat?-.3:0)+(hs>.4?-.6:0)+(left<0?-1:0);
- const notes=[loc&&"down payment partly on a line of credit",mat&&"parental leave planned",w[1]==="res"&&"income starts next year"].filter(Boolean);
- return {t:`${w[0]}: ${kf(p)} ${pick(WHAT)} in ${pick(WHERE)}`,p,i:inc,i1,i2,sav,kids,spend,house,left,hs,x:p/inc,s:score(p/inc,a,adj),notes};
-});
+ const netm=((c.i1*1000-personalTax(c.i1*1000))+(c.i2*1000-personalTax(c.i2*1000)))/12, left=netm-house-c.spend, hs=house/netm;
+ const adj=(c.res?-1.6:0)+(c.loc?-.9:0)+(c.mat?-.3:0)+(hs>.4?-.6:0)+(left<0?-1:0);
+ const notes=[c.loc&&"down payment partly on a line of credit",c.mat&&"parental leave planned",c.res&&"income starts next year"].filter(Boolean);
+ return Object.assign({},c,{i:inc,house,left,hs,x:c.p/inc,s:score(c.p/inc,c.sav/c.p,adj),notes});
+}
+const CASES=POLL.cases.map(houseCase);
 const svg=g("chart");
 function draw(){
  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;

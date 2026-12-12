@@ -121,6 +121,13 @@ function progressHTML(){ const n=Math.min(readAccess().ids.length,ACCESS_NEED);
   return `<span class="prog" role="img" aria-label="${n} of ${ACCESS_NEED} cases answered">`+Array.from({length:ACCESS_NEED},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")+`</span> ${n>=ACCESS_NEED?"Access unlocked":`${n} of ${ACCESS_NEED} completed`}`; }
 // opts: key, cases[], options:[{v,label,cls}], show(case)->{q,facts:[[label,value]],note}, judge(case)->{v,text}
 function practiceGate(opts){
+  (window.PMC_GATES=window.PMC_GATES||{})[opts.key]=opts;
+  const P=window.PMC_POLLS&&PMC_POLLS[opts.key];   // headings, answer labels, notes and headlines edited in cases.js
+  if(P){
+    if(P.options) opts.options=opts.options.map((o,i)=>Object.assign({},o,{label:P.options[i]||o.label}));
+    const h=document.querySelector("#practice h2"); if(h&&P.heading) h.textContent=P.heading;
+    const sh=opts.autoShow=opts.show; opts.show=c=>{ const s=sh(c); if(c&&c.q) s.q=c.q; if(P.note&&opts.cases.includes(c)) s.note=P.note; return s; };
+  }
   const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
   let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };

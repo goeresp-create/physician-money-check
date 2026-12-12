@@ -91,6 +91,7 @@
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
 <script src="engine.js"></script>
+<script src="cases.js"></script>
 <script>
 const f=$("#f");
 const P={fam:{employee:false,bill:380000,ovh:"0.30",spend:150000,age:33,ret:60,r:"0.04",cost:4000,draw:110000},
@@ -194,10 +195,7 @@ let last=null; function draw(s){ last=s||last; if(!last) return;
 new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-inc",update);
 
-{const R=seeded(9101), pk=a=>a[Math.floor(R()*a.length)];
-const WHO=[["New family doctor",260,450,"0.30"],["Surgeon",550,900,"0.20"],["Hospitalist",300,420,"0.10"],["Dermatologist",500,800,"0.30"],["Psychiatrist",280,400,"0.10"],["Emergency physician",350,500,"0.10"],["Pediatrician",280,420,"0.30"]];
-const cases=Array.from({length:30},()=>{const w=pk(WHO),bill=Math.round((w[1]+R()*(w[2]-w[1])))*1000,N=bill*(1-w[3]);
- return {who:w[0],employee:false,bill,ovh:+w[3],spend:Math.round(N*(.25+R()*.33)/5000)*5000,age:30+Math.floor(R()*18),ret:60,r:.04,cost:4000,draw:120000};});
+{const cases=PMC_POLLS.inc.cases.map(c=>Object.assign({employee:false,ret:60,r:.04,cost:4000,draw:120000},c));
 practiceGate({key:"inc",cases,mine:()=>caseFrom(f,{who:"A doctor",draw:Math.max(roundMoney(readForm(f).draw),20000)}),
  options:[{v:"y",label:"Incorporate",cls:"y"},{v:"c",label:"Marginal",cls:"m"},{v:"n",label:"Don’t bother",cls:"n"}],
  show:c=>({q:`${c.who}, age ${c.age}, fee-for-service`,facts:[["Billings",kmoney(c.bill)+"/yr"],["Overhead",pct(c.ovh)],["Net practice income",kmoney(c.bill*(1-c.ovh))+"/yr"],["Household spends",kmoney(c.spend)+"/yr"],["Years to retirement",String(c.ret-c.age)]],note:`Ontario. An accountant and lawyer would add about $4,000 a year, plus $3,000 to set up. If incorporated: salary up to the RRSP maximum, then dividends.`}),
