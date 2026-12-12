@@ -10,12 +10,10 @@
 <link rel="stylesheet" href="tools.css">
 <link rel="stylesheet" href="theme.css">
 <style>
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:20px}
-.tools a{display:block;padding:16px 18px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
-.tools a:hover,.tools a:focus-visible{border-color:var(--green);outline:none}
-.tools b{display:block;font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:500;margin-bottom:4px}
-.tools span{font-size:14px;color:var(--mute)}
-.tools a.here{border-color:var(--green);background:var(--mist)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
+.tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
+.tools b{display:block;font-size:19px;margin-bottom:4px}
+.tools span{font-size:14px}
 .out{position:relative}
 .gate{display:none}
 .locked .out>:not(.gate){filter:blur(7px);pointer-events:none;user-select:none}
@@ -26,19 +24,11 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check</a><a href="index.html" aria-current="page">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html">Other</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Community-backed answers</span></a><a href="index.html" aria-current="page">Can I afford this?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="other.html">Other</a></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
-    <p class="tag">Community-backed answers</p>
     <h1>The money questions doctors ask most, answered in two minutes</h1>
     <p class="lede">Free calculators for Canadian physicians. Nothing you type leaves your browser.</p>
-    <div class="tools">
-      <a class="here" href="#calculator"><b>Can I afford this house?</b><span>Ratios, cash to close, a plain verdict</span></a>
-      <a href="incorporate.html"><b>Should I incorporate?</b><span>What a corporation is worth by retirement</span></a>
-      <a href="leave.html"><b>Parental leave</b><span>Your cash, month by month</span></a>
-      <a href="coastfi.html"><b>Coast FI</b><span>When you can stop saving and go part-time</span></a>
-      <a href="other.html"><b>More</b><span>Salary vs dividends, fees, RESP and more</span></a>
-    </div>
   </div>
 </header>
 <main>
