@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- share -->
-<meta name="description" content="See your real cost of giving in Ontario: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<meta name="description" content="See what you save by giving in any province: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
 <link rel="canonical" href="https://goeresp-create.github.io/physician-money-check/donate.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physician Money Check">
 <meta property="og:title" content="What is my donation really worth? A charitable giving calculator for doctors">
-<meta property="og:description" content="See your real cost of giving in Ontario: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<meta property="og:description" content="See what you save by giving in any province: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
 <meta property="og:url" content="https://goeresp-create.github.io/physician-money-check/donate.html">
 <meta property="og:image" content="https://goeresp-create.github.io/physician-money-check/og/donate.png">
 <meta property="og:image:width" content="1200">
@@ -51,9 +51,12 @@
       <form id="f" autocomplete="off">
         <label><span>Amount you want to give this year</span><input name="gift" type="number" inputmode="decimal" step="1000" value="10000"></label>
         <label><span>Your taxable income this year</span><input name="inc" type="number" inputmode="decimal" step="10000" value="300000"><span class="hint">Personal income, after overhead.</span></label>
+        <label class="full"><span>Province or territory</span><select name="prov">
+          <option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON" selected>Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option>
+        </select><span class="hint">Where you live on December 31.</span></label>
         <label class="full"><span>If you gave shares instead: what those shares originally cost</span><input name="cost" type="number" inputmode="decimal" step="1000" value="4000"><span class="hint">Publicly traded shares or ETFs that have gone up. The rest of their value is a capital gain.</span></label>
       </form>
-      <p class="note">Ontario rates. Assumes money in a corporation would otherwise reach you as dividends, and that your corporation has enough active business income to use the deduction.</p>
+      <p class="note" id="pnote">2026 rates. Assumes money in a corporation would otherwise reach you as dividends, and that your corporation has enough active business income to use the deduction.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -76,7 +79,8 @@
    <li><b>Personal credits:</b> 14% federal and 5.05% Ontario on the first $200 a year, then 29% federal (33% against income in the top federal bracket) and 11.16% Ontario. Because the Ontario credit also cuts the Ontario surtax, it’s worth up to 17.41% at higher incomes. You can claim up to 75% of your net income, and carry unused gifts forward 5 years. Spouses can pool receipts.</li>
    <li><b>Shares, personally:</b> no tax on the capital gain when you donate listed shares directly instead of selling them first.</li>
    <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. Donated listed shares carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If shares were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
-   <li>Not modelled: flow-through shares, private company shares, donor-advised funds, and other provinces.</li>
+   <li><b>Other provinces and territories:</b> 2026 brackets, basic personal amounts, donation credit rates, non-eligible dividend credits and corporate rates, from the CRA, KPMG and EY 2026 tables. Checked by rebuilding each province’s published top marginal rates on salary and on non-eligible dividends. Some provinces’ donation credits differ: Alberta gives 60% on the first $200, then 21%. In BC and Quebec the rate above $200 rises on income in the top bracket. Quebec allows gifts up to 100% of income, and its federal tax is cut by the 16.5% Quebec abatement. Health premiums outside Ontario aren’t counted.</li>
+   <li>Not modelled: flow-through shares, private company shares and donor-advised funds.</li>
   </ul>
  </div>
 </section>
@@ -84,7 +88,38 @@
 <script src="engine.js"></script>
 <script>
 const f=$("#f");
-const INV=.5017, RDTOH=.3067, INCL=.5;     // Ontario CCPC investment income rate, refundable part, capital gains inclusion
+const RDTOH=.3067, INCL=.5;     // refundable part of the CCPC investment income tax, capital gains inclusion
+// 2026 parameters outside Ontario (Ontario uses engine.js, with its 2027 dividend credit). Brackets are [from, rate].
+// Sources: CRA 2026 rates and T4127 (Jan 2027 ed., tables 8.22-8.23), KPMG 2026 personal tables and Tax Facts 2026-27,
+// EY 2026 tax rate tables (June 15, 2026), PEI Income Tax Act. Checked against each province's published top rates.
+// don: credit rate on the first $200 (lo), above $200 (hi), and the higher rate on gifts matching income above topAt.
+// dne: dividend tax credit on grossed-up non-eligible dividends. sbd, gen: provincial small business and general corporate rates.
+const FEDDON={lo:.14,hi:.29,top:.33,topAt:258482};
+const PROV={
+  BC:{b:[[0,.056],[50363,.077],[100728,.105],[115648,.1229],[140430,.147],[190405,.168],[265545,.205]],bpa:13216,cr:.056,don:{lo:.056,hi:.168,top:.205,topAt:265545},dne:.0196,sbd:.02,gen:.12},
+  AB:{b:[[0,.08],[61200,.10],[154259,.12],[185111,.13],[246813,.14],[370220,.15]],bpa:22769,cr:.08,don:{lo:.60,hi:.21},dne:.0218,sbd:.02,gen:.08},
+  SK:{b:[[0,.105],[54532,.125],[155805,.145]],bpa:20381,cr:.105,don:{lo:.105,hi:.145},dne:.0252,sbd:.01,gen:.12},
+  MB:{b:[[0,.108],[47000,.1275],[100000,.174]],bpa:15780,claw:[200000,400000,0],cr:.108,don:{lo:.108,hi:.174},dne:.0078,sbd:0,gen:.12},
+  QC:{b:[[0,.14],[54345,.19],[108680,.24],[132245,.2575]],bpa:18952,cr:.14,don:{lo:.20,hi:.24,top:.2575,topAt:132245},dne:.0342,sbd:.022,gen:.115,qc:1},
+  NB:{b:[[0,.094],[52333,.14],[104666,.16],[193861,.195]],bpa:13664,cr:.094,don:{lo:.094,hi:.1795},dne:.0275,sbd:.025,gen:.14},
+  NS:{b:[[0,.0879],[30995,.1495],[61991,.1667],[97417,.175],[157124,.21]],bpa:11932,cr:.0879,don:{lo:.0879,hi:.21},dne:.015,sbd:.015,gen:.14},
+  PE:{b:[[0,.095],[33928,.1347],[65820,.166],[106890,.1762],[142520,.19],[200000,.20]],bpa:15000,cr:.095,don:{lo:.095,hi:.20},dne:.013043,sbd:.01,gen:.15},
+  NL:{b:[[0,.087],[44678,.145],[89354,.158],[159528,.178],[223340,.198],[285319,.208],[570638,.213],[1141275,.218]],bpa:13094,cr:.087,don:{lo:.087,hi:.218},dne:.032,sbd:.02,gen:.15},
+  YT:{b:[[0,.064],[58523,.09],[117045,.109],[181440,.128],[500000,.15]],bpa:16452,claw:[181440,258482,14829],cr:.064,don:{lo:.064,hi:.128},dne:.0067,sbd:0,gen:.12},
+  NT:{b:[[0,.059],[53003,.086],[106009,.122],[172346,.1405]],bpa:18198,cr:.059,don:{lo:.059,hi:.1405},dne:.06,sbd:.02,gen:.115},
+  NU:{b:[[0,.04],[55801,.07],[111602,.09],[181439,.115]],bpa:19659,cr:.04,don:{lo:.04,hi:.115},dne:.0261,sbd:.03,gen:.12}};
+const NAMES={BC:"British Columbia",AB:"Alberta",SK:"Saskatchewan",MB:"Manitoba",ON:"Ontario",QC:"Quebec",NB:"New Brunswick",NS:"Nova Scotia",PE:"Prince Edward Island",NL:"Newfoundland and Labrador",YT:"Yukon",NT:"Northwest Territories",NU:"Nunavut"};
+const upTo=b=>b.map(([lo,r],i)=>[i+1<b.length?b[i+1][0]:Infinity,r]);   // to engine.js brackets format
+const clawed=(full,c,ti)=>c?full-(full-c[2])*Math.min(1,Math.max(0,(ti-c[0])/(c[1]-c[0]))):full;
+const donCredit=(claim,d,ti)=>{ const lo=Math.min(200,claim), hi=claim-lo; return lo*d.lo+hi*d.hi+(d.top?Math.min(hi,Math.max(0,ti-d.topAt))*(d.top-d.hi):0); };
+// Tax outside Ontario on salary-type income `inc`, non-eligible dividends `div`, and a gift `gift`
+function provTax(P,inc,div=0,gift=0){
+  const g=div*T.grossUp, ti=Math.max(0,inc+g);
+  let fed=Math.max(0,brackets(ti,T.fed)-clawed(16452,[181440,258482,14829],ti)*.14-donCredit(Math.min(gift,.75*ti),FEDDON,ti)-g*T.fedDTC);
+  if(P.qc) fed*=1-.165;   // Quebec abatement
+  const pr=Math.max(0,brackets(ti,upTo(P.b))-clawed(P.bpa,P.claw,ti)*P.cr-donCredit(Math.min(gift,(P.qc?1:.75)*ti),P.don,ti)-g*P.dne);
+  return fed+pr;
+}
 // Personal tax with the donation credit applied before the Ontario surtax (as on the return)
 function taxWithGift(inc,g){
   const claim=Math.max(0,Math.min(g,.75*inc)), lo=Math.min(200,claim), hi=claim-lo, topAt=T.fed[3][0];
@@ -97,15 +132,17 @@ function taxWithGift(inc,g){
 }
 function update(){
   const v=readForm(f), G=Math.max(0,v.gift), inc=Math.max(0,v.inc), gain=Math.max(0,G-Math.max(0,v.cost));
-  const credit=personalTax(inc)-taxWithGift(inc,G);
-  const m=(personalTax(inc+1000)-personalTax(inc))/1000;            // your top rate on ordinary income
-  const td=(personalTax(inc,1000)-personalTax(inc,0))/1000;         // your top rate on non-eligible dividends
+  const on=!PROV[v.prov], P=PROV[v.prov], tax=on?personalTax:(i,d)=>provTax(P,i,d);
+  const credit=on?personalTax(inc)-taxWithGift(inc,G):provTax(P,inc)-provTax(P,inc,0,G);
+  const m=(tax(inc+1000)-tax(inc))/1000;            // your top rate on ordinary income
+  const td=(tax(inc,1000)-tax(inc,0))/1000;         // your top rate on non-eligible dividends
+  const SBD=on?T.sbd:.09+P.sbd, INV=on?.5017:.3867+P.gen;   // combined small business rate; combined rate on a CCPC's investment income
   // 1 cash personally
   const p1=G-credit;
   // 2 shares personally: you'd otherwise sell and pay tax on half the gain
   const capP=gain*INCL*m, p2=(G-capP)-credit;
   // 3 cash from the corporation: deduction at the small business rate; corporate dollars reach you after dividend tax
-  const ded=G*T.sbd, c3=(G-ded)*(1-td);
+  const ded=G*SBD, c3=(G-ded)*(1-td);
   // 4 shares from the corporation: no gain tax, deduction, and the whole gain becomes tax-free capital dividend room
   const sold=(G-gain*INCL-gain*INCL*INV+gain*INCL*RDTOH)*(1-td)+gain*INCL;
   const c4=sold-ded*(1-td)-gain*td;   // the whole gain becomes capital dividend room: that much can be paid to you tax-free
@@ -115,7 +152,8 @@ function update(){
   $("#vd").className="verdict"; $("#vnum").textContent=money(best[1]);
   $("#vt").textContent=`Saved on a ${money(G)} gift`;
   $("#vp").textContent=G?`Giving ${best[0].toLowerCase()} saves you about ${money(best[1])}, so the ${money(G)} the charity receives really costs you ${money(best[2])}. As plain cash from your own pocket, you’d save ${money(G-p1)}.`:"Enter an amount to give.";
-  $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}% (2027 Ontario rates).`;
+  $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}% (${on?"2027 Ontario rates, after the announced cut to Ontario’s dividend credit":"2026 "+NAMES[v.prov]+" rates"}).`;
+  $("#pnote").textContent=`${on?"Ontario 2026 rates, with the 2027 Ontario dividend credit":"2026 "+NAMES[v.prov]+" rates"}. Assumes money in a corporation would otherwise reach you as dividends, and that your corporation has enough active business income to use the deduction${v.prov==="QC"?" (in Quebec the small business rate also needs 5,500 paid hours a year)":""}.`;
 }
 persist(f,"pmc-donate",update);
 </script>
