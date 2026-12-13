@@ -385,3 +385,6 @@ body.ed{
 .ed .sitenav a.nav-more{position:absolute;top:14px;right:max(5vw,16px);white-space:nowrap}
 @media(max-width:600px){.ed .sitenav a.nav-more{font-size:12px;padding:4px 10px;top:12px}}
 .ed .sub-h{margin:10px 0 0;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:12px}
+/* tagline: upright, easier to read, key words a little heavier */
+.ed .brand-tag{font-style:normal;font-family:Inter,sans-serif;font-weight:400;font-size:13.5px}
+.ed .brand-tag b{font-weight:600}
