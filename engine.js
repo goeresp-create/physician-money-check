@@ -35,6 +35,28 @@ function prepInputs(form){
     const st=parseFloat(el.step)||0, v=parseFloat(el.value)||0;
     if(st>=50||Math.abs(v)>=1000){ el.type="text"; el.inputMode="decimal"; el.dataset.money="1"; }
   }
+  form.querySelectorAll('input[type=number],input[data-money]').forEach(addStepper);
+}
+// Up/down arrows on every number box, always visible (browsers only show their own on hover, and not on formatted money boxes).
+// Money boxes step by their step attribute, or by about 2% of the amount (rounded to 1, 2 or 5 times a power of ten).
+const niceStep=x=>{ if(!(x>=1)) return 1; const p=Math.pow(10,Math.floor(Math.log10(x))); return [1,2,5,10].map(k=>k*p).reduce((b,c)=>Math.abs(c-x)<Math.abs(b-x)?c:b); };
+function addStepper(el){
+  if(el.closest(".stp")||el.readOnly===undefined) return;
+  const w=document.createElement("span"); w.className="stp"; el.before(w); w.append(el);
+  w.insertAdjacentHTML("beforeend",`<span class="stp-b"><button type="button" tabindex="-1" aria-label="Increase" data-d="1"></button><button type="button" tabindex="-1" aria-label="Decrease" data-d="-1"></button></span>`);
+  const bump=d=>{ if(el.readOnly||el.disabled) return;
+    if(el.type==="number"){ d>0?el.stepUp():el.stepDown(); }
+    else { const v=parseFloat(String(el.value).replace(/[^0-9.\-]/g,""))||0, a=Math.abs(v);
+      const st=parseFloat(el.step||el.dataset.step)||niceStep(a*.02);
+      let n=+(Math.round((v+d*st)/st)*st).toFixed(6); const mn=parseFloat(el.min); if(!isNaN(mn)) n=Math.max(mn,n); else n=Math.max(0,n);
+      const mx=parseFloat(el.max); if(!isNaN(mx)) n=Math.min(mx,n);
+      el.value=el.dataset.money?n.toLocaleString("en-CA",{maximumFractionDigits:2}):String(n); }
+    el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); };
+  let t=null; const stop=()=>{ clearTimeout(t); clearInterval(t); t=null; };
+  w.querySelectorAll(".stp-b button").forEach(b=>{
+    b.addEventListener("pointerdown",e=>{ e.preventDefault(); const d=+b.dataset.d; bump(d); t=setTimeout(()=>{ t=setInterval(()=>bump(d),80); },400); });
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop)); });
+  if(el.type!=="number") el.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"||e.key==="ArrowDown"){ e.preventDefault(); bump(e.key==="ArrowUp"?1:-1); } });
 }
 function fmtInputs(form){
   for(const el of form.querySelectorAll('[data-money]')){ if(el===document.activeElement) continue;
@@ -188,7 +210,7 @@ function savingsSplit(form,name,o){
   const keys=SPLIT;
   const box=document.createElement("div"); box.className="full acct-split";
   box.innerHTML=`<button type="button" class="split-tog" aria-expanded="false">Break this down by account</button><div class="split-box" hidden><div class="split-grid">`+keys.map(([k,l])=>`<label><span>${l}</span><input name="${name}_${k}" id="${name}_${k}" type="text" inputmode="decimal" data-money="1" placeholder="0"></label>`).join("")+`</div><p class="small split-sum"></p></div>`;
-  lab.after(box);
+  lab.after(box); box.querySelectorAll("input").forEach(addStepper);
   const tog=box.querySelector(".split-tog"), pane=box.querySelector(".split-box"), out=box.querySelector(".split-sum");
   const val=k=>{ const el=box.querySelector(`[name="${name}_${k}"]`); return el?Math.max(0,parseFloat(String(el.value).replace(/[^0-9.]/g,""))||0):0; };
   const pct=t=>Math.round(t*100)+"%";
