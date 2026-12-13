@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- share -->
-<meta name="description" content="See what you save by giving in any province: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<meta name="description" content="See what you save by giving in any province: cash or securities, personally or from your corporation, plus what the research says giving does for your happiness.">
 <link rel="canonical" href="https://goeresp-create.github.io/physician-money-check/donate.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Physician Money Check">
 <meta property="og:title" content="What is my donation really worth? A charitable giving calculator for doctors">
-<meta property="og:description" content="See what you save by giving in any province: cash or shares, personally or from your corporation, plus what the research says giving does for your happiness.">
+<meta property="og:description" content="See what you save by giving in any province: cash or securities, personally or from your corporation, plus what the research says giving does for your happiness.">
 <meta property="og:url" content="https://goeresp-create.github.io/physician-money-check/donate.html">
 <meta property="og:image" content="https://goeresp-create.github.io/physician-money-check/og/donate.png">
 <meta property="og:image:width" content="1200">
@@ -54,7 +54,7 @@
         <label class="full"><span>Province or territory</span><select name="prov">
           <option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON" selected>Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option>
         </select><span class="hint">Where you live on December 31.</span></label>
-        <label class="full"><span>If you gave shares instead: what those shares originally cost</span><input name="cost" type="number" inputmode="decimal" step="1000" value="4000"><span class="hint">Publicly traded shares or ETFs that have gone up. The rest of their value is a capital gain.</span></label>
+        <label class="full"><span>If you gave securities instead: what they originally cost</span><input name="cost" type="number" inputmode="decimal" step="1000" value="4000"><span class="hint">Publicly traded stocks, ETFs or mutual funds that have gone up. The rest of their value is a capital gain.</span></label>
       </form>
       <p class="note" id="pnote">2026 rates. Assumes money in a corporation would otherwise reach you as dividends, and that your corporation has enough active business income to use the deduction.</p>
     </div>
@@ -77,8 +77,8 @@
   <h3>What this leaves out</h3>
   <ul class="note">
    <li><b>Personal credits:</b> 14% federal and 5.05% Ontario on the first $200 a year, then 29% federal (33% against income in the top federal bracket) and 11.16% Ontario. Because the Ontario credit also cuts the Ontario surtax, it’s worth up to 17.41% at higher incomes. You can claim up to 75% of your net income, and carry unused gifts forward 5 years. Spouses can pool receipts.</li>
-   <li><b>Shares, personally:</b> no tax on the capital gain when you donate listed shares directly instead of selling them first.</li>
-   <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. Donated listed shares carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If shares were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
+   <li><b>Securities, personally:</b> no tax on the capital gain when you donate listed securities directly instead of selling them first.</li>
+   <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. Donated listed securities carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If the securities were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
    <li><b>Other provinces and territories:</b> 2026 brackets, basic personal amounts, donation credit rates, non-eligible dividend credits and corporate rates, from the CRA, KPMG and EY 2026 tables. Checked by rebuilding each province’s published top marginal rates on salary and on non-eligible dividends. Some provinces’ donation credits differ: Alberta gives 60% on the first $200, then 21%. In BC and Quebec the rate above $200 rises on income in the top bracket. Quebec allows gifts up to 100% of income, and its federal tax is cut by the 16.5% Quebec abatement. Health premiums outside Ontario aren’t counted.</li>
    <li>Not modelled: flow-through shares, private company shares and donor-advised funds.</li>
   </ul>
@@ -115,7 +115,7 @@ function update(){
   // 4 shares from the corporation: no gain tax, deduction, and the whole gain becomes tax-free capital dividend room
   const sold=(G-gain*INCL-gain*INCL*INV+gain*INCL*RDTOH)*(1-td)+gain*INCL;
   const c4=sold-ded*(1-td)-gain*td;   // the whole gain becomes capital dividend room: that much can be paid to you tax-free
-  const rows=[["Cash, personally",G-p1,p1],["Shares, personally",G-p2,p2],["Cash, from your corporation",G-c3,c3],["Shares, from your corporation",G-c4,c4]];
+  const rows=[["Cash, personally",G-p1,p1],["Securities, personally",G-p2,p2],["Cash, from your corporation",G-c3,c3],["Securities, from your corporation",G-c4,c4]].sort((a,b)=>b[1]-a[1]);   // highest savings first
   const best=rows.reduce((a,r)=>r[1]>a[1]?r:a,rows[0]);
   $("#tb").innerHTML=rows.map(r=>`<tr${r===best?' class="best"':""}><td>${r[0]}</td><td class="num${r===best?" best":""}">${money(r[1])}</td><td class="num">${money(G?r[1]/G*100:0)}</td><td class="num">${money(r[2])}</td></tr>`).join("");
   $("#vd").className="verdict"; $("#vnum").textContent=money(best[1]);
