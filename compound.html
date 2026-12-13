@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- share -->
+<meta name="description" content="See what a starting sum and regular additions grow to, with any compounding frequency, rising contributions and inflation. Free compound interest calculator.">
+<link rel="canonical" href="https://goeresp-create.github.io/physician-money-check/compound.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Physician Money Check">
+<meta property="og:title" content="Compound interest calculator: what will my savings grow to?">
+<meta property="og:description" content="See what a starting sum and regular additions grow to, with any compounding frequency, rising contributions and inflation. Free compound interest calculator.">
+<meta property="og:url" content="https://goeresp-create.github.io/physician-money-check/compound.html">
+<meta property="og:image" content="https://goeresp-create.github.io/physician-money-check/og/resp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7F3EC">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- /share -->
+<title>Compound interest calculator: what will my savings grow to? · Physician Money Check</title>
+<meta name="claude:search" content="A compound interest calculator. Enter a starting amount, regular monthly or yearly additions, an interest rate, the compounding frequency and the number of years to see the final balance, what you put in, the interest earned, the value in today's dollars, a chart and a year-by-year table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css?v=20261214c">
+<link rel="stylesheet" href="theme.css?v=20261214c">
+<style>
+.ed .yt{width:100%;border-collapse:collapse;font-size:15px}
+.ed .yt th,.ed .yt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ed .yt th:first-child,.ed .yt td:first-child{text-align:left}
+.ed .yt thead th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+</style>
+</head>
+<body class="ed">
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>What will my savings grow to?</h1>
+    <p class="lede">A starting sum, what you add along the way, and the rate it earns. <b>Compound interest</b> is growth on your growth.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap tool">
+    <div>
+      <form id="f" autocomplete="off">
+        <label><span>Starting amount</span><input name="start" type="number" inputmode="decimal" step="1000" value="10000"></label>
+        <label><span>Years</span><input name="yrs" type="number" inputmode="numeric" min="1" max="70" value="25"></label>
+        <label><span>Add each period</span><input name="add" type="number" inputmode="decimal" step="100" value="500"></label>
+        <label><span>How often you add</span><select name="freq"><option value="12" selected>Monthly</option><option value="26">Every 2 weeks</option><option value="4">Quarterly</option><option value="1">Yearly</option></select></label>
+        <label><span>Interest rate per year (%)</span><input name="rate" type="number" inputmode="decimal" step="0.25" value="6"><span class="hint">Before inflation.</span></label>
+        <label><span>Compounded</span><select name="comp"><option value="1">Yearly</option><option value="2">Twice a year</option><option value="4">Quarterly</option><option value="12" selected>Monthly</option><option value="365">Daily</option></select></label>
+        <label><span>Raise additions each year (%)</span><input name="grow" type="number" inputmode="decimal" step="0.5" value="0"><span class="hint">E.g. 2 to keep pace with inflation.</span></label>
+        <label><span>Add at the</span><select name="when"><option value="end" selected>End of period</option><option value="start">Start of period</option></select></label>
+        <label><span>Inflation per year (%)</span><input name="infl" type="number" inputmode="decimal" step="0.25" value="2"><span class="hint">To show the result in today’s dollars.</span></label>
+      </form>
+      <p class="note">Before tax and fees. Inside a TFSA or RRSP growth isn’t taxed along the way; in a taxable account it is.</p>
+    </div>
+    <div class="out">
+      <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
+      <div class="duo">
+        <div><div class="l">You put in</div><div class="v" id="pin">–</div><div class="s" id="pinS"></div></div>
+        <div><div class="l">Interest earned</div><div class="v" id="int">–</div><div class="s" id="intS"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <h2>Growth by year</h2>
+    <div class="fig short"><svg id="ch" role="img" aria-label="Balance by year compared with the money put in"></svg></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Balance</span><span><i style="background:var(--terra)"></i>Money you put in</span></div>
+    <div class="panel scroll" style="margin-top:18px"><table class="yt"><thead><tr><th>Year</th><th>Added that year</th><th>Put in so far</th><th>Interest so far</th><th>Balance</th><th>In today’s dollars</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <h3>How it works</h3>
+    <ul class="note">
+      <li>The yearly rate is divided by how often it compounds (6% monthly = 0.5% a month). When you add money on a different schedule, the rate for each period is set so the growth matches the compounding: (1 + rate ÷ compounding periods)<sup>compounding periods ÷ additions per year</sup> − 1.</li>
+      <li>“End of each period” adds money after that period’s interest; “start” adds it before, so it earns one more period.</li>
+      <li>Additions rise once a year by the percentage you choose.</li>
+      <li>Today’s dollars divide the balance by (1 + inflation)<sup>years</sup>.</li>
+      <li>No tax, fees or withdrawals. Real returns vary year to year; this assumes the same rate every year.</li>
+    </ul>
+  </div>
+</main>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js?v=20261214c"></script>
+<script>
+{
+const f=$("#f");
+// Deterministic compound growth. Returns yearly rows; additions on their own schedule, interest at the equivalent per-period rate.
+function grow(v){
+  const p=v.freq, i=Math.pow(1+v.rate/v.comp, v.comp/p)-1;
+  let bal=v.start, put=v.start, add=v.add; const rows=[], pts=[[0,bal]], pin=[[0,put]];
+  for(let y=1;y<=v.yrs;y++){ let addedY=0;
+    for(let k=0;k<p;k++){ if(v.when==="start"){bal+=add;put+=add;addedY+=add;} bal*=1+i; if(v.when!=="start"){bal+=add;put+=add;addedY+=add;} }
+    rows.push({y,addedY,put,bal,real:bal/Math.pow(1+v.infl,y)}); pts.push([y,bal]); pin.push([y,put]); add*=1+v.grow; }
+  return {rows,pts,pin,i};
+}
+let last=null;
+function update(){
+  const v=readForm(f); const n=(x,d)=>Number.isFinite(x)?x:d;
+  v.start=Math.max(0,n(v.start,0)); v.add=Math.max(0,n(v.add,0)); v.yrs=Math.max(1,Math.min(70,Math.round(n(v.yrs,1))));
+  v.rate=Math.max(-50,Math.min(50,n(v.rate,0)))/100; v.grow=Math.max(-50,Math.min(50,n(v.grow,0)))/100; v.infl=Math.max(-10,Math.min(20,n(v.infl,0)))/100;
+  v.freq=+v.freq; v.comp=+v.comp;
+  const r=grow(v), end=r.rows[r.rows.length-1], interest=end.bal-end.put;
+  const fname={12:"month",26:"2 weeks",4:"quarter",1:"year"}[v.freq];
+  $("#vnum").textContent=money(end.bal); $("#vt").textContent=`After ${v.yrs} year${v.yrs>1?"s":""}`;
+  $("#vp").textContent=`About ${money(end.real)} in today’s dollars at ${(v.infl*100).toFixed(2).replace(/\.?0+$/,"")}% inflation.`+
+    (end.put>0&&interest>0?` Interest is ${Math.round(interest/end.bal*100)}% of the final balance.`:"")+
+    ` The effective yearly rate is ${((Math.pow(1+v.rate/v.comp,v.comp)-1)*100).toFixed(2)}%.`;
+  $("#vd").className="verdict"+(interest<0?" no":"");
+  $("#pin").textContent=money(end.put); $("#pinS").textContent=money(v.start)+" to start"+(v.add>0?`, then ${money(v.add)} a ${fname}`+(v.grow?`, rising ${(v.grow*100).toFixed(2).replace(/\.?0+$/,"")}% a year`:""):"");
+  $("#int").textContent=money(interest); $("#intS").textContent=end.put>0?`${(end.bal/end.put).toFixed(2)}× what you put in`:"";
+  const step=v.yrs<=30?1:5;
+  $("#tb").innerHTML=r.rows.filter(x=>x.y%step===0||x.y===v.yrs).map(x=>`<tr><td>${x.y}</td><td>${money(x.addedY)}</td><td>${money(x.put)}</td><td>${money(x.bal-x.put)}</td><td>${money(x.bal)}</td><td>${money(x.real)}</td></tr>`).join("");
+  last=r; draw();
+}
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pin,color:"var(--terra)",dash:true,w:2},{pts:last.pts,color:"var(--green)",w:2.75}],{xfmt:v=>"yr "+v}); }
+new ResizeObserver(draw).observe($("#ch"));
+persist(f,"pmc-compound",update);
+}
+</script>
+<script src="feedback.js?v=20261214c" defer></script>
+<script src="sponsor.js?v=20261214c" defer></script>
+<script src="auth.js?v=20261214c" defer></script>
+<script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
