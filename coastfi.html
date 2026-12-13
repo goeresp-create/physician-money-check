@@ -23,12 +23,12 @@
 <meta name="claude:search" content="A Coast FI calculator for Canadian doctors. Enter investments, savings and retirement spending to see your FI number, the coast number today, the age you can stop saving, and how much part-time work covers your spending, with a chart against the coast line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
-<link rel="stylesheet" href="coast.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
+<link rel="stylesheet" href="coast.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
 <header class="band hero">
   <div class="wrap">
     <h1>When can I coast?</h1>
@@ -45,7 +45,7 @@
           <label><span>Your age</span><input name="age" type="number" inputmode="numeric" value="40"></label>
           <label><span>Fully retire at</span><input name="fi" type="number" inputmode="numeric" value="60"></label>
           <label class="full"><span>Invested now, all accounts</span><input name="assets" type="number" inputmode="decimal" step="25000" value="900000"><span class="hint">Including corporate. Not your home.</span></label>
-          <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"></label>
+          <label><span>Saving per year now</span><input name="save" type="number" inputmode="decimal" step="5000" value="90000"><span class="hint">Including corporate. Counted like RRSP money.</span></label>
           <label><span>Spending per year now</span><input name="now" type="number" inputmode="decimal" step="5000" value="150000"></label>
           <label><span>Full-time take-home now</span><input name="take" type="number" inputmode="decimal" step="10000" value="240000"><span class="hint">After tax and overhead.</span></label>
         </fieldset>
@@ -60,12 +60,12 @@
           <fieldset class="seg full"><legend>Average tax in retirement</legend><div class="pills">
             <label><input type="radio" name="tax" value="0.15"><span>15%</span></label><label><input type="radio" name="tax" value="0.20"><span>20%</span></label><label><input type="radio" name="tax" value="0.25" checked><span>25%</span></label><label><input type="radio" name="tax" value="0.30"><span>30%</span></label>
           </div></fieldset>
-          <fieldset class="seg full"><legend>Safe withdrawal rate</legend><div class="pills">
+          <fieldset class="seg full"><legend>Withdrawal rate</legend><div class="pills">
             <label><input type="radio" name="swr" value="0.035"><span>3.5% <small>retire before 55</small></span></label><label><input type="radio" name="swr" value="0.04" checked><span>4%</span></label>
           </div></fieldset>
         </fieldset>
       </form>
-      <p class="note">Today’s dollars. Treat the coast age as a range of a few years.</p>
+      <p class="note">Today’s dollars. Treat the coast age as a range of a few years. Lower withdrawal and return rates are more cautious; the table shows returns 1 point lower and higher. The FTE figure scales take-home in a straight line: fixed overhead pushes the real figure up, lower tax brackets pull it down. The Part-time FI page works it out in detail.</p>
     </div>
     <div class="col-r">
       <div class="out">
@@ -109,8 +109,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
-<script src="cases.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
+<script src="cases.js?v=20261214b"></script>
 <script>
 const f=$("#f"); returnBox(f);
 const P={early:{age:33,fi:60,assets:150000,save:80000,now:140000,spend:120000,pen:25000,take:230000,tax:"0.25",r:"0.04",swr:"0.04"},
@@ -120,7 +120,9 @@ const presetBtns=document.querySelectorAll("[data-p]");
 presetBtns.forEach(b=>b.onclick=()=>{setForm(f,P[b.dataset.p]);presetBtns.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
 f.addEventListener("input",()=>presetBtns.forEach(x=>x.setAttribute("aria-pressed","false")));
 function calc(v){
-  const gross=v.spend/(1-v.tax), base=Math.max(0,gross-v.pen)/v.swr, bridge=v.fi<65?v.pen*(65-v.fi):0, FI=base+bridge;
+  // bridge: what replaces the pension from retirement to 65, valued at today's return (payments at the start of each year)
+  const ann=n=>n<=0?0:v.r>0?(1-Math.pow(1+v.r,-n))/v.r*(1+v.r):n;
+  const gross=v.spend/(1-v.tax), base=Math.max(0,gross-v.pen)/v.swr, bridge=v.fi<65?v.pen*ann(65-v.fi):0, FI=base+bridge;
   const need=a=>FI/Math.pow(1+v.r,Math.max(0,v.fi-a));
   let A=v.assets, coast=null, pts=[], line=[], fullAge=null;
   for(let a=v.age;a<=Math.max(v.fi,v.age+1);a++){
@@ -128,20 +130,22 @@ function calc(v){
     pts.push([a,A]); line.push([a,need(a)]);
     A=A*(1+v.r)+(coast===null?v.save:0);
   }
-  let B=v.assets; for(let a=v.age;a<=90;a++){ if(B>=base+(a<65?v.pen*(65-a):0)){fullAge=a;break;} B=B*(1+v.r)+v.save; }
+  let B=v.assets; for(let a=v.age;a<=90;a++){ if(B>=base+(a<65?v.pen*ann(65-a):0)){fullAge=a;break;} B=B*(1+v.r)+v.save; }
   return {FI,base,bridge,gross,need,coast,pts,line,fullAge};
 }
 function update(){
   const v=readForm(f); ["tax","r","swr"].forEach(k=>v[k]=+v[k]);
-  const s=calc(v), nowNeed=s.need(v.age), share=v.assets/nowNeed, fte=Math.min(1,v.now/Math.max(1,v.take));
+  // FTE needed to cover today's spending, scaled in a straight line from full-time take-home (rough; see the note)
+  const s=calc(v), nowNeed=s.need(v.age), share=v.assets/nowNeed, fte=v.now/Math.max(1,v.take), short=fte>1;
   $("#fiA").textContent="age "+v.fi; $("#fin").textContent=kmoney(s.FI);
   $("#finS").textContent=`${money(s.gross)}/yr before tax`+(s.bridge?`, incl. ${kmoney(s.bridge)} to bridge to 65`:"");
   $("#cn").textContent=kmoney(nowNeed); $("#cnS").textContent=`You have ${Math.round(share*100)}% of it`;
-  $("#fte").textContent=fte.toFixed(2)+" FTE"; $("#fteS").textContent=`Enough to cover ${money(v.now)} of spending`;
+  $("#fte").textContent=short?"Full-time isn’t enough":"About "+fte.toFixed(2)+" FTE";
+  $("#fteS").textContent=short?`Full-time take-home of ${money(v.take)} is less than ${money(v.now)} of spending`:`Roughly enough to cover ${money(v.now)} of spending`;
   $("#full").textContent=s.fullAge?("age "+s.fullAge):"after 90";
   let cls,num,word,msg;
-  if(s.coast===v.age){cls="";num="Now";word="You’re coasting";msg=`What you have will grow to ${kmoney(s.FI)} by ${v.fi} without another dollar saved. You could drop to about ${fte.toFixed(1)} FTE and still cover today’s spending.`;}
-  else if(s.coast!==null){cls=s.coast-v.age<=5?"":"mid";num=String(s.coast);word=`Coast at ${s.coast}`;msg=`${s.coast-v.age} more year${s.coast-v.age>1?"s":""} of saving ${money(v.save)}/yr, then you only need to earn what you spend.`;}
+  if(s.coast===v.age){cls="";num="Now";word="You’re coasting";msg=`At ${(v.r*100).toFixed(2).replace(/\.?0+$/,"")}% a year above inflation, what you have would grow to ${kmoney(s.FI)} by ${v.fi} without another dollar saved. `+(short?`But your full-time take-home doesn’t cover today’s spending, so you can’t cut back yet.`:`You could drop to roughly ${fte.toFixed(1)} FTE and still cover today’s spending.`);}
+  else if(s.coast!==null){cls=s.coast-v.age<=5?"":"mid";num=String(s.coast);word=`Coast at ${s.coast}`;msg=`${s.coast-v.age} more year${s.coast-v.age>1?"s":""} of saving ${money(v.save)}/yr, then you only need to earn what you spend.`+(short?` Your full-time take-home doesn’t cover today’s spending, though.`:"");}
   else {cls="no";num="—";word=`Not before ${v.fi}`;msg=`At this savings rate you won’t reach the coast line before ${v.fi}. Save more, retire later, or plan to spend less in retirement.`;}
   $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
   draw(s); scen(v);
@@ -177,12 +181,13 @@ persist(f,"pmc-coast",update);
 {const cases=PMC_POLLS.coast.cases.map(c=>Object.assign({fi:60,pen:25000,tax:.25,r:.04,swr:.04},c));
 practiceGate({key:"coast",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in years of retirement spending",x:c=>c.assets/c.spend,fmt:v=>v.toFixed(0)+" yrs"},
  options:[{v:"y",label:"Coasting now",cls:"y"},{v:"c",label:"Within 5 years",cls:"m"},{v:"n",label:"Not yet",cls:"n"}],
- show:c=>({q:`Age ${c.age}, wants to retire at ${c.fi||60}`,facts:[["Invested",kmoney(c.assets)],["Saving per year",kmoney(c.save)],["Spending now",kmoney(c.now)+"/yr"],["Retirement spending",kmoney(c.spend)+"/yr"],["Full-time take-home",kmoney(c.take)+"/yr"]],note:"4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65."}),
+ show:c=>{const corp=Math.round((c.save-Math.max(0,c.take-c.now))/1000)*1000;   // savings beyond take-home minus spending must be kept in the corporation
+  return {q:`Age ${c.age}, wants to retire at ${c.fi||60}`,facts:[["Invested",kmoney(c.assets)],["Saving per year",kmoney(c.save)+(corp>=5000?`, including about ${kmoney(corp)} a year saved in the corporation`:"")],["Spending now",kmoney(c.now)+"/yr"],["Retirement spending",kmoney(c.spend)+"/yr"],["Full-time take-home",kmoney(c.take)+"/yr"]],note:"4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65."};},
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
-  return {v,text:s.coast===null?`They won’t cross the coast line before 60 at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
+  return {v,text:s.coast===null?`They won’t cross the coast line before ${c.fi} at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

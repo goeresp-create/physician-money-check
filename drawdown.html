@@ -23,11 +23,11 @@
 <meta name="claude:search" content="A retirement drawdown calculator for Canadian physicians. Enter your portfolio at retirement, spending, return and CPP, OAS or pension to see how long the money lasts, the most you can safely spend to age 95, and a chart of the balance by age.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Will my money last in retirement?</h1>
@@ -61,10 +61,17 @@
     <h2>Balance by age</h2>
     <div class="fig short"><svg id="ch" role="img" aria-label="Portfolio balance by age in retirement"></svg></div>
     <div class="legend"><span><i style="background:var(--green)"></i>Your spending</span><span><i style="background:var(--ink)"></i>Spending the most you can to 95</span></div>
+    <h3>How it works</h3>
+    <ul class="note">
+      <li>Each year the portfolio grows by the return, then that year’s withdrawal comes out at the end of the year. Taking it at the start of the year instead would run out a little sooner.</li>
+      <li>The withdrawal is your spending grossed up for the average tax you chose, minus your CPP, OAS and pension once they start. All in today’s dollars, with the same return every year: real markets vary, and a bad first few years can shorten this a lot.</li>
+      <li>If your pension is more than you need in a year, the extra isn’t added back to the portfolio (a conservative simplification).</li>
+      <li>“Runs out at” is the first birthday when the money is gone. The most you can spend is the highest steady spending that still leaves money at 95.</li>
+    </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 {
 const f=$("#f"); returnBox(f);
@@ -83,17 +90,22 @@ function path(v,spend){
 let last=null;
 function update(){
   const v=readForm(f); v.tax=+v.tax; v.r=+v.r;
+  v.ret=Math.round(v.ret); v.penAge=Math.round(v.penAge); v.bal=Math.max(0,v.bal); v.spend=Math.max(0,v.spend); v.pen=Math.max(0,v.pen);
+  const vd=$("#vd");
+  if(!(v.ret>=18&&v.ret<95)){ vd.className="verdict mid"; $("#vnum").textContent="–"; $("#vt").textContent="Check the retirement age";
+    $("#vp").textContent="Enter a retirement age between 18 and 94: this plan runs to age 95."; $("#max").textContent="–"; $("#wr").textContent="–"; last=null; $("#ch").innerHTML=""; return; }
   const me=path(v,v.spend);
-  let lo=0,hi=2e6; for(let i=0;i<60;i++){const m=(lo+hi)/2,p=path(v,m);const at95=p.out!==null&&p.out<=95?-1:p.pts.find(q=>q[0]===95)[1];if(at95>0)lo=m;else hi=m;}
+  // most you can spend and still have money left at 95 (bisection; the upper bound is everything you could ever have)
+  const n=95-v.ret, ok=p=>p.out===null||p.out>95;
+  let lo=0,hi=v.bal*(1+Math.max(0,v.r))**n+v.pen*n+1; for(let i=0;i<80;i++){const m=(lo+hi)/2;if(ok(path(v,m)))lo=m;else hi=m;}
   const mx=lo;
   $("#max").textContent=money(mx);
-  const wr=(v.spend/(1-v.tax)-(v.ret>=v.penAge?v.pen:0))/Math.max(1,v.bal);
-  $("#wr").textContent=pct(Math.max(0,wr));
-  const vd=$("#vd");
+  const wr=(v.spend/(1-v.tax)-(v.ret>=v.penAge?v.pen:0))/v.bal;
+  $("#wr").textContent=v.bal>0?pct(Math.max(0,wr)):"–";
   const risky=wr>.045, warn=risky?` But you’d withdraw ${pct(wr)} in the first year; above about 4%, a market crash early in retirement could cut this short.`:"";
-  if(me.out===null){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent="100+";$("#vt").textContent="Your money outlasts you";$("#vp").textContent=`At ${money(v.spend)} a year, the portfolio still has money at 100. You could spend up to ${money(mx)} and reach 95.`+warn;}
-  else if(me.out>=95){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent=String(me.out);$("#vt").textContent="Lasts past 95";$("#vp").textContent=`The money runs out around ${me.out}.`+warn;}
-  else{vd.className="verdict "+(me.out>=85?"mid":"no");$("#vnum").textContent=String(me.out);$("#vt").textContent=`Runs out at ${me.out}`;$("#vp").textContent=`To reach 95, spend about ${money(mx)} a year, retire later, or save more first.`;}
+  if(me.out===null){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent="100+";$("#vt").textContent="Lasts past 100, under these assumptions";$("#vp").textContent=`At ${money(v.spend)} a year and a steady ${pct(v.r)} above inflation, the portfolio still has money at 100. Under the same assumptions you could spend up to ${money(mx)} and reach 95.`+warn;}
+  else if(me.out>95){vd.className="verdict"+(risky?" mid":"");$("#vnum").textContent=String(me.out);$("#vt").textContent="Lasts past 95, under these assumptions";$("#vp").textContent=`With a steady ${pct(v.r)} above inflation, the money runs out around ${me.out}.`+warn;}
+  else{vd.className="verdict "+(me.out>=85?"mid":"no");$("#vnum").textContent=String(me.out);$("#vt").textContent=`Runs out at ${me.out}`;$("#vp").textContent=mx<1?"There’s nothing invested and no pension yet to draw on. Enter what you’ll have at retirement.":`Under these assumptions, to reach 95 spend about ${money(mx)} a year, retire later, or save more first.`;}
   last={a:me.pts,b:path(v,mx).pts,ret:v.ret}; draw();
 }
 function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.b,color:"var(--ink)",dash:true,w:2},{pts:last.a,color:"var(--green)",area:true}],{xfmt:v=>"age "+v,marks:[{x:95,label:"95"}]}); }
@@ -102,8 +114,8 @@ savingsSplit(f,"bal",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-draw",update);
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

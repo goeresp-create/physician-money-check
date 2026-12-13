@@ -22,8 +22,8 @@
 <title>What is my donation really worth? A charitable giving calculator for doctors · Physician Money Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 <style>
 .ed .routes td.best{font-weight:600;color:var(--green)}
 .ed .routes tr.best{background:#EAF2EC}
@@ -38,7 +38,7 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>What is my donation really worth?</h1>
@@ -78,14 +78,15 @@
   <ul class="note">
    <li><b>Personal credits:</b> 14% federal and 5.05% Ontario on the first $200 a year, then 29% federal (33% against income in the top federal bracket) and 11.16% Ontario. Because the Ontario credit also cuts the Ontario surtax, it’s worth up to 17.41% at higher incomes. You can claim up to 75% of your net income, and carry unused gifts forward 5 years. Spouses can pool receipts.</li>
    <li><b>Securities, personally:</b> no tax on the capital gain when you donate listed securities directly instead of selling them first.</li>
-   <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. Donated listed securities carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If the securities were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
+   <li><b>Corporation:</b> the gift is a deduction, valued here at the small business rate. If your corporation’s income is above the small business limit, the deduction saves tax at the higher general rate instead (and that money would come out as eligible dividends), so the corporate routes would save a little more than shown. Donated listed securities carry no capital gains tax, and the whole gain is added to the capital dividend account, which can be paid to you tax-free. If the securities were sold instead, the tax on half the gain is at the 50.17% investment rate, 30.67% of which is refunded when dividends are paid.</li>
    <li><b>Other provinces and territories:</b> 2026 brackets, basic personal amounts, donation credit rates, non-eligible dividend credits and corporate rates, from the CRA, KPMG and EY 2026 tables. Checked by rebuilding each province’s published top marginal rates on salary and on non-eligible dividends. Some provinces’ donation credits differ: Alberta gives 60% on the first $200, then 21%. In BC and Quebec the rate above $200 rises on income in the top bracket. Quebec allows gifts up to 100% of income, and its federal tax is cut by the 16.5% Quebec abatement. Health premiums outside Ontario aren’t counted.</li>
    <li>Not modelled: flow-through shares, private company shares and donor-advised funds.</li>
+   <li>The corporate routes in particular depend on your corporation’s accounts (capital dividend account, refundable tax balances, the small business limit). Have your accountant confirm them before a large gift.</li>
   </ul>
  </div>
 </section>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 const f=$("#f");
 const RDTOH=.3067, INCL=.5;     // refundable part of the CCPC investment income tax, capital gains inclusion
@@ -93,7 +94,8 @@ const RDTOH=.3067, INCL=.5;     // refundable part of the CCPC investment income
 function taxWithGift(inc,g){
   const claim=Math.max(0,Math.min(g,.75*inc)), lo=Math.min(200,claim), hi=claim-lo, topAt=T.fed[3][0];
   const fedC=lo*T.fed[0][1]+hi*.29+Math.min(hi,Math.max(0,inc-topAt))*.04, onC=lo*T.on[0][1]+hi*.1116;
-  let fed=Math.max(0,brackets(inc,T.fed)-T.fedBPA*T.fed[0][1]-fedC);
+  const bpa=T.fedBPA-1623*Math.min(1,Math.max(0,(inc-181440)/(258482-181440)));   // same federal BPA phase-out as personalTax
+  let fed=Math.max(0,brackets(inc,T.fed)-bpa*T.fed[0][1]-fedC);
   let onb=Math.max(0,brackets(inc,T.on)-T.onBPA*T.on[0][1]-onC);
   const sur=Math.max(0,onb-T.sur1[0])*T.sur1[1]+Math.max(0,onb-T.sur2[0])*T.sur2[1];
   let on=Math.max(0,onb+sur); on=Math.max(0,on-Math.max(0,2*300-on));
@@ -102,7 +104,7 @@ function taxWithGift(inc,g){
 function update(){
   const v=readForm(f), G=Math.max(0,v.gift), inc=Math.max(0,v.inc), gain=Math.max(0,G-Math.max(0,v.cost));
   const on=v.prov==="ON", P=PROV[v.prov], tax=on?personalTax:(i,d)=>provTax(P,i,d);
-  const credit=on?personalTax(inc)-taxWithGift(inc,G):provTax(P,inc)-provTax(P,inc,0,G);
+  const credit=on?taxWithGift(inc,0)-taxWithGift(inc,G):provTax(P,inc)-provTax(P,inc,0,G);
   const m=(tax(inc+1000)-tax(inc))/1000;            // your top rate on ordinary income
   const td=(tax(inc,1000)-tax(inc,0))/1000;         // your top rate on non-eligible dividends
   const SBD=on?T.sbd:.09+P.sbd, INV=on?.5017:.3867+P.gen;   // combined small business rate; combined rate on a CCPC's investment income
@@ -126,8 +128,8 @@ function update(){
 }
 persist(f,"pmc-donate",update);
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

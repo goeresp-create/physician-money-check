@@ -1,12 +1,15 @@
 // Optional sign-in (Google, Apple, Microsoft or an emailed link). Signed-out visitors keep the "answer 3 cases" access in this browser.
 // Signed-in visitors get their access, case answers and calculator inputs saved to their account
 // (public.user_state, readable and writable only by its owner). Access lasts 6 months, plus 6 per colleague invited.
-// Switch on only after the providers are enabled in Supabase Auth: set AUTH_ON to true,
-// and list in PROVIDERS only the ones that are set up (see auth-setup.md).
+// Switches itself on once a provider is enabled in Supabase Auth and the user_state table exists (see auth-setup.md).
 (function(){
-  const AUTH_ON=false;
-  const PROVIDERS=["google","apple","azure","email"];   // azure = Microsoft
-  const INVITE_ON=false;   // "invite a colleague" (engine.js inviteUI): switch on once invites.sql has been run
+  // On by itself once a provider is enabled in Supabase and user_state exists (engine.js PMC_FEAT); FORCE_ON for testing.
+  let FEAT={}; try{ FEAT=JSON.parse(localStorage.getItem("pmcx-ready")||"{}"); }catch(e){}
+  const FORCE_ON=false;
+  const EMAIL_LINK=false;   // set true once custom SMTP (e.g. Resend) is set up; Supabase's own email only reaches the project team
+  const AUTH_ON=FORCE_ON||!!FEAT.auth;
+  const PROVIDERS=(FEAT.providers&&FEAT.providers.length?FEAT.providers:["google"]).concat(EMAIL_LINK?["email"]:[]);   // azure = Microsoft
+  const INVITE_ON=!!FEAT.invite;   // "invite a colleague" (engine.js inviteUI): on once invites.sql has been run
   if(!AUTH_ON) return;
   // A colleague's invite link (?invite=code): remember it until this visitor signs in, then claim it once.
   const INV_KEY="pmcx-invite";   // not "pmc-", so it never syncs to an account

@@ -23,11 +23,11 @@
 <meta name="claude:search" content="A calculator for Canadian physicians on what an extra shift or clinic day really pays after overhead and tax at the margin, and how many hours of extra work a purchase costs. Enter billings per shift, hours, overhead and your other income.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free" aria-current="page">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free" aria-current="page">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>What is an extra shift really worth?</h1>
@@ -41,11 +41,12 @@
         <label><span>Billings for the extra shift</span><input name="bill" type="number" inputmode="decimal" step="100" value="1800"></label>
         <label><span>Hours, including charting</span><input name="hrs" type="number" inputmode="decimal" step="0.5" value="10"></label>
         <label><span>Extra overhead on this shift</span><select name="ovh"><option value="0">0% (hospital shift)</option><option value="0.1" selected>10%</option><option value="0.3">30% (clinic split)</option></select></label>
-        <label><span>Your other net income this year</span><input name="base" type="number" inputmode="decimal" step="10000" value="320000"><span class="hint">After overhead, before tax.</span></label>
         <label><span>Where the money goes</span><select name="mode"><option value="personal" selected>Paid to me personally</option><option value="corp">Left in my corporation</option></select></label>
+        <label><span id="basel">Your other net income this year</span><input name="base" type="number" inputmode="decimal" step="10000" value="320000"><span class="hint" id="baseh">After overhead, before tax.</span></label>
+        <label data-mode="corp"><span>What you pay yourself this year</span><input name="pay" type="number" inputmode="decimal" step="10000" value="200000"><span class="hint">Salary and dividends, before tax. Sets the tax when you take the shift’s money out.</span></label>
         <label><span>Something you’re thinking of buying</span><input name="buy" type="number" inputmode="decimal" step="500" value="15000"></label>
       </form>
-      <p class="note">Ontario rates. Corporate money is taxed again when you take it out.</p>
+      <p class="note">Ontario rates. Corporate money is taxed again when you take it out, so the purchase and the 20-year figure use what reaches you personally.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -53,33 +54,57 @@
         <div><div class="l">Take-home per shift</div><div class="v" id="ps">–</div><div class="s" id="pss"></div></div>
         <div><div class="l">Tax rate on this shift</div><div class="v" id="mr">–</div><div class="s" id="mrs"></div></div>
         <div><div class="l">That purchase costs you</div><div class="v" id="cost">–</div><div class="s" id="costs"></div></div>
-        <div><div class="l">Twelve extra shifts a year, invested 20 years</div><div class="v" id="fv">–</div><div class="s">At 4% above inflation</div></div>
+        <div><div class="l">Twelve extra shifts a year, invested 20 years</div><div class="v" id="fv">–</div><div class="s" id="fvs">At 4% above inflation</div></div>
       </div>
     </div>
   </div>
+  <div class="wrap" style="margin-top:28px">
+    <h3>How it works</h3>
+    <ul class="note">
+      <li><b>Paid to you personally:</b> the extra tax your 2026 Ontario income tax rises by when the shift is added on top of your other income. Extra CPP isn’t counted: once your earnings pass $85,000, another shift adds none.</li>
+      <li><b>Left in your corporation:</b> Ontario’s small business rate up to the $500,000 limit (shared with any associated corporation), the general rate above it. Money in the corporation isn’t spending money yet, so the purchase and the 20-year figure use what reaches you if it’s paid out as a non-eligible dividend on top of what you already pay yourself. Simplified: your pay is treated as salary, and income taxed at the general rate could be paid out as eligible dividends, taxed a little less.</li>
+    </ul>
+  </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 {
 const f=$("#f");
+// Ontario CCPC: small business rate up to the $500,000 limit, general rate above (T in engine.js)
+const corpTax=x=>T.sbd*Math.min(Math.max(0,x),T.sbLimit)+T.gen*Math.max(0,x-T.sbLimit);
 function update(){
-  const v=readForm(f); v.ovh=+v.ovh;
-  const net=v.bill*(1-v.ovh);
-  const tax=v.mode==="corp"? net*T.sbd : personalTax(v.base+net)-personalTax(v.base);
-  const keep=net-tax, hr=keep/Math.max(.5,v.hrs), rate=net?tax/net:0;
-  $("#vnum").textContent=money(hr); $("#vt").textContent="per hour, after tax"; $("#vd").className="verdict";
-  $("#vp").textContent=`You bill ${money(v.bill/Math.max(.5,v.hrs))} an hour, but keep ${money(hr)} once overhead and tax come off.`;
-  $("#ps").textContent=money(keep); $("#pss").textContent=`from ${money(v.bill)} billed`;
-  $("#mr").textContent=(rate*100).toFixed(1)+"%"; $("#mrs").textContent=v.mode==="corp"?"Small business rate, more when you withdraw it":"Your marginal rate at this income";
-  $("#cost").textContent=(v.buy/Math.max(1,hr)).toFixed(0)+" hours"; $("#costs").textContent=`${(v.buy/Math.max(1,keep)).toFixed(1)} extra shifts`;
-  const yr=keep*12; $("#fv").textContent=kmoney(yr*((1.04**20-1)/.04));
+  const v=readForm(f); v.ovh=+v.ovh; for(const k of ["bill","hrs","base","pay","buy"]) v[k]=Math.max(0,v[k]);
+  const corp=v.mode==="corp";
+  f.querySelectorAll("[data-mode]").forEach(el=>el.hidden=!corp);
+  $("#basel").textContent=corp?"Your corporation’s other income this year":"Your other net income this year";
+  $("#baseh").textContent=corp?"After overhead and your pay, before corporate tax. Above $500,000 the general rate applies.":"After overhead, before tax.";
+  const net=v.bill*(1-v.ovh), hrs=v.hrs;
+  // personal: tax at your marginal rate. corp: corporate tax now, then non-eligible dividend tax when paid out to you
+  const ctax=corp?corpTax(v.base+net)-corpTax(v.base):0, inCorp=net-ctax;
+  const dtax=corp?personalTax(v.pay,inCorp)-personalTax(v.pay,0):0;
+  const tax=corp?ctax:personalTax(v.base+net)-personalTax(v.base);
+  const keep=net-tax, cash=corp?inCorp-dtax:keep;
+  const vd=$("#vd");
+  if(!(net>0)||!(hrs>0)){
+    vd.className="verdict mid"; $("#vnum").textContent="–"; $("#vt").textContent=!(hrs>0)?"Enter the hours":"No income from this shift";
+    $("#vp").textContent=!(hrs>0)?"Add the hours the shift takes, charting included.":"With these billings and overhead, the shift brings in nothing, so there’s nothing to keep after tax.";
+    for(const id of ["#ps","#mr","#cost","#fv"]) $(id).textContent="–"; for(const id of ["#pss","#mrs","#costs"]) $(id).textContent="";
+    return;
+  }
+  const hr=keep/hrs, chr=cash/hrs, rate=tax/net;
+  $("#vnum").textContent=money(hr); $("#vt").textContent=corp?"per hour, kept in your corporation":"per hour, after tax"; vd.className="verdict";
+  $("#vp").textContent=`You bill ${money(v.bill/hrs)} an hour, but keep ${money(hr)} once overhead and ${corp?"corporate ":""}tax come off.`+(corp?` Paid out to you as a dividend, that’s ${money(chr)} an hour.`:"");
+  $("#ps").textContent=money(keep); $("#pss").textContent=`from ${money(v.bill)} billed`+(corp?`; ${money(cash)} if paid out as a dividend`:"");
+  $("#mr").textContent=(rate*100).toFixed(1)+"%"; $("#mrs").textContent=corp?`Corporate rate now; ${(100*(net-cash)/net).toFixed(1)}% in all once paid out as a dividend`:"Your marginal rate at this income";
+  $("#cost").textContent=(v.buy/chr).toFixed(0)+" hours"; $("#costs").textContent=`${(v.buy/cash).toFixed(1)} extra shifts`+(corp?", paid out as dividends":"");
+  const yr=cash*12; $("#fv").textContent=kmoney(yr*((1.04**20-1)/.04)); $("#fvs").textContent=corp?"Paid out as dividends, then 4% above inflation, growth untaxed":"At 4% above inflation, growth untaxed";
 }
 persist(f,"pmc-shift",update);
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

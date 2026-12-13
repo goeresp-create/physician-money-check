@@ -23,11 +23,11 @@
 <meta name="claude:search" content="A salary versus dividend calculator for incorporated Canadian physicians. Enter corporate profit and the after-tax cash you need to compare all dividends, salary up to the RRSP maximum and all salary, with tax, CPP, RRSP room and money left in the corporation side by side.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Salary or dividends from my corporation?</h1>
@@ -53,13 +53,14 @@
     <ul class="note">
       <li><b>Taxes now</b> = corporate + personal. <b>CPP</b> is separate because it buys a pension.</li>
       <li><b>RRSP room</b> only helps if you use it.</li>
-      <li><b>Left in the corporation</b> is taxed again when you take it out.</li>
+      <li><b>Left in the corporation</b> is taxed again when you take it out. Taxes now, CPP, RRSP room and money left in the corporation are kept separate: the option with the lowest tax now isn’t automatically the best.</li>
+      <li><b>Each option is checked on its own:</b> if salary, the corporation’s half of CPP, corporate tax and dividends add up to more than the profit, that column says how much is missing.</li>
       <li>Not modelled: IPPs, family on payroll, employer health tax.</li>
     </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 {
 const f=$("#f");
@@ -68,31 +69,36 @@ function plan(profit,need,S){
   const net=D=>S-ee+D-personalTax(S-c.ded,D,c.credit);
   const D=net(0)>=need?0:solve(net,need);
   const taxable=Math.max(0,profit-S-er), ctax=Math.min(taxable,T.sbLimit)*T.sbd+Math.max(0,taxable-T.sbLimit)*T.gen;
-  const ptax=personalTax(S-c.ded,D,c.credit), left=taxable-ctax-D;
+  const ptax=personalTax(S-c.ded,D,c.credit), left=profit-S-er-ctax-D;   // below zero: the corporation can't fund this option
   return {S,D,ctax,ptax,cpp:ee+er,room:Math.min(.18*S,T.rrspMax),left,taxNow:ctax+ptax};
 }
 function update(){
   const v=readForm(f);
   const allSal=solve(S=>{const c=cppParts(S);return S-c.total-personalTax(S-c.ded,0,c.credit);},v.need);
   const P=[plan(v.profit,v.need,0),plan(v.profit,v.need,Math.min(T.rrspMax/.18,allSal)),plan(v.profit,v.need,allSal)];
-  const names=["All dividends","Salary to RRSP max","All salary"];
-  const rows=[["Salary",p=>money(p.S)],["Dividends",p=>money(p.D)],["Corporate tax",p=>money(p.ctax)],["Personal tax",p=>money(p.ptax)],["Taxes now",p=>money(p.taxNow)],["CPP (you + corporation)",p=>money(p.cpp)],["RRSP room created",p=>money(p.room)],["Left in the corporation",p=>money(p.left)]];
+  const names=["All dividends","Salary to RRSP max","All salary"], lc=n=>n[0].toLowerCase()+n.slice(1);
+  const rows=[["Salary",p=>money(p.S)],["Dividends",p=>money(p.D)],["Corporate tax",p=>money(p.ctax)],["Personal tax",p=>money(p.ptax)],["Taxes now",p=>money(p.taxNow)],["CPP (you + corporation)",p=>money(p.cpp)],["RRSP room created",p=>money(p.room)],["Left in the corporation",p=>p.left>=-1?money(Math.max(0,p.left)):"Not possible"],["Can the corporation pay this?",p=>p.left>=-1?"Yes":"No: "+money(-p.left)+" short"]];
   $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td>${P.map(p=>`<td class="num">${r[1](p)}</td>`).join("")}</tr>`).join("");
   const vd=$("#vd");
-  if(P[0].left<0){vd.className="verdict no";$("#vnum").textContent="!";$("#vt").textContent="Not enough profit";$("#vp").textContent="The corporation can’t pay you this much after tax. Lower the cash you need or check the profit.";return;}
-  const cheap=P.reduce((a,b,i)=>b.taxNow<P[a].taxNow?i:a,0), gap=P[1].taxNow-P[0].taxNow;
+  // each option is checked on its own: salary + the corporation's CPP + corporate tax + dividends must fit within the profit
+  const ok=P.map(p=>p.left>=-1), bad=P.map((p,i)=>ok[i]?"":`${lc(names[i])} would need ${money(-p.left)} more than the profit`).filter(Boolean);
+  if(v.need<=0){vd.className="verdict mid";$("#vnum").textContent="–";$("#vt").textContent="Enter the cash you need";$("#vp").textContent="Add the after-tax cash you need personally per year to compare the options.";return;}
+  if(!ok.some(Boolean)){vd.className="verdict no";$("#vnum").textContent="!";$("#vt").textContent="Not enough profit";$("#vp").textContent=`The corporation can’t pay you this much after tax in any of these ways (${bad.join("; ")}). Lower the cash you need or check the profit.`;return;}
+  const note=bad.length?` Not possible here: ${bad.join("; ")}.`:"";
+  if(!(ok[0]&&ok[1])){vd.className="verdict mid";$("#vnum").textContent="!";$("#vt").textContent="Only some options fit";$("#vp").textContent=`Only ${names.filter((n,i)=>ok[i]).map(lc).join(" and ")} can be paid from this profit.${note}`;return;}
+  const cheap=P.reduce((a,b,i)=>ok[i]&&b.taxNow<P[a].taxNow?i:a,0), gap=P[1].taxNow-P[0].taxNow;
   vd.className="verdict"+(Math.abs(gap)<3000?" mid":"");
   $("#vnum").textContent=gap>0?"+"+kmoney(gap):"$0";
   $("#vt").textContent=gap>0?"Extra tax now for RRSP room":"Salary costs no extra tax";
   $("#vp").textContent=gap>0
-    ?`Paying salary up to the RRSP maximum costs ${money(gap)} more tax this year than all dividends, plus ${money(P[1].cpp)} of CPP. In return you get ${money(P[1].room)} of RRSP room and a bigger CPP pension. Lowest tax now: ${names[cheap].toLowerCase()}.`
-    :`Salary up to the RRSP maximum costs no more tax than dividends here, and adds ${money(P[1].room)} of RRSP room.`;
+    ?`Paying salary up to the RRSP maximum costs ${money(gap)} more tax this year than all dividends, plus ${money(P[1].cpp)} of CPP. In return you get ${money(P[1].room)} of RRSP room and a bigger CPP pension. Lowest tax this year (not counting CPP or RRSP room): ${lc(names[cheap])}. Left in the corporation: ${money(P[0].left)} with all dividends vs ${money(P[1].left)} with salary.${note}`
+    :`Salary up to the RRSP maximum costs no more tax than dividends here, and adds ${money(P[1].room)} of RRSP room.${note}`;
 }
 persist(f,"pmc-saldiv",update);
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

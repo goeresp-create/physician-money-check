@@ -23,15 +23,15 @@
 <meta name="claude:search" content="An investment fee calculator for Canadian physicians. Enter your portfolio, yearly contributions and the fees you pay to see how much an advisor or mutual fund fee costs by retirement compared with low-cost index ETFs, with a chart of both paths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>What do my investment fees really cost?</h1>
-    <p class="lede">A 1.5% fee sounds small. Over a physician’s career it can cost <b>a house or more</b>. Compare it with paying a fee-for-service planner instead.</p>
+    <p class="lede">A 1.5% fee sounds small. Compare it with paying a fee-for-service planner instead.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -73,12 +73,13 @@
       <li>A good planner can earn their fee. Many fee-only planners charge flat or hourly, and don’t sell products.</li>
       <li>“Free” planning that comes with a percentage-fee account isn’t free: it’s paid through that fee, every year, on everything you’ve invested. That’s why the cost grows as your savings grow, while a flat fee doesn’t.</li>
       <li>Paying a percentage? Ask what you get beyond picking funds, and what the all-in cost is in dollars.</li>
+      <li><b>Fees paid vs growth lost:</b> “Percentage fees paid” is the dollars that leave your account each year. The gap at retirement is bigger, because each dollar paid in fees also stops growing. The note under the table splits the two.</li>
       <li>Not counted: differences in advice quality, behaviour (staying invested in a crash), tax planning, and how much of your money is in each kind of account.</li>
     </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 {
 const f=$("#f");
@@ -91,7 +92,7 @@ let last=null;
 function update(){
   outs();
   const v=readForm(f); v.r=+v.r; for(const k of ["perk","plan","spot","every"]) v[k]=+v[k]||0;
-  const fee=v.fee/100, diy=v.diy/100, yrs=Math.max(1,Math.round(v.yrs)), N=Math.max(1,Math.round(v.every)), INF=.02;
+  const fee=Math.max(0,v.fee)/100, diy=Math.max(0,v.diy)/100, yrs=Math.max(1,Math.round(v.yrs)), N=Math.max(1,Math.round(v.every)), INF=.02;
   let A=v.now,B=v.now,pa=[[0,A]],pb=[[0,B]], feeA=0, feeB=0, perks=0, adv=0;
   for(let y=1;y<=yrs;y++){
     const g=(1+INF)**(y-1), pk=v.perk*g, pl=v.plan*g+((y-1)%N===0?v.spot*g:0);
@@ -99,19 +100,25 @@ function update(){
     A=A*(1+v.r-fee)+v.add+pk; B=B*(1+v.r-diy)+v.add-pl; pa.push([y,A]); pb.push([y,B]);
   }
   const gap1=v.now*(fee-diy), adv1=v.plan+v.spot/N;
-  $("#tb").innerHTML=[["Percentage fees paid",money(feeA),money(feeB)],["Planner and check-ups","—",money(adv)],["Perks received",money(perks),"—"],["At retirement",money(A),money(B)]]
-    .map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
   const d=B-A, contrib=v.now+v.add*yrs, growthB=B-contrib;
+  // the gap = extra money paid out (fees and advice, less perks) + the growth that money would have earned
+  const paidA=feeA-perks, paidB=feeB+adv, lostG=d-(paidA-paidB);
+  $("#tb").innerHTML=[["Percentage fees paid",money(feeA),money(feeB)],["Planner and check-ups","—",money(adv)],["Perks received",money(perks),"—"],["Net paid out","<b>"+money(paidA)+"</b>","<b>"+money(paidB)+"</b>"],["At retirement",money(A),money(B)]]
+    .map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("")+
+    (Math.abs(d)>=1?`<tr><td colspan="3" class="small">Of the ${money(Math.abs(d))} difference at retirement, ${money(Math.abs(paidA-paidB))} is the difference in money paid out and ${money(Math.abs(lostG))} is the growth that money would have earned if it had stayed invested.</td></tr>`:"");
   $("#a").textContent=kmoney(A);$("#b").textContent=kmoney(B);
   $("#y1").textContent=money(v.now*fee);$("#y1s").textContent=`vs ${money(v.now*diy)} at the low-cost rate`;
   $("#share").textContent=growthB>0?pct(Math.max(0,d)/growthB):"–";
   // Colour follows what it means for you: green = your current set-up comes out ahead, amber = the higher fee costs you, red = it costs a lot
+  const same=Math.abs(d)<1;
   const vd=$("#vd");vd.className="verdict"+(d<=0?"":d>250000?" no":" mid");
-  $("#vnum").textContent=(d>0?"−":"+")+kmoney(Math.abs(d));
-  $("#vt").textContent=d>0?"What the higher fee costs you":"Your current fee comes out ahead";
+  $("#vnum").textContent=same?"$0":(d>0?"−":"+")+kmoney(Math.abs(d));
+  $("#vt").textContent=same?"Same result both ways":d>0?"What the higher fee costs you":"Your current fee comes out ahead";
   const extra=(v.plan||v.spot?`, even after paying for the advice you chose`:"")+(v.perk?` and counting the perks`:"");
   const yr1=gap1>0&&adv1>0?` This year alone the higher fee costs ${money(gap1)} more, which would pay ${gap1>=adv1?`for ${(gap1/adv1).toFixed(1)} years`:`${Math.round(gap1/adv1*100)}%`} of the advice you chose.`:"";
-  $("#vp").textContent=(d>=0?`Over ${yrs} years, a ${v.fee}% fee instead of ${v.diy}% leaves you with ${money(d)} less${extra}, if both earn the same before fees.`:`Paying ${v.fee}% comes out ${money(-d)} ahead of the low-cost route here, because the advice you entered for the low-cost side costs more than the lower fee saves.`)+yr1;
+  const adv0=v.plan||v.spot, why=[fee<diy?"your current fee is lower than the alternative":"",v.perk?"you count the perks":"",
+    adv0?(fee>diy?"the advice you entered for the low-cost side costs more than the lower fee saves":"you pay for advice on the low-cost side"):""].filter(Boolean).join(", and ");
+  $("#vp").textContent=same?`With these numbers both routes end at ${money(A)}.`:(d>0?`Over ${yrs} years, a ${v.fee}% fee instead of ${v.diy}% leaves you with ${money(d)} less${extra}, if both earn the same before fees.`:`Paying ${v.fee}% comes out ${money(-d)} ahead of the low-cost route here, because ${why}.`)+yr1;
   last={pa,pb};draw();
 }
 function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pa,color:"var(--ink)",w:2},{pts:last.pb,color:"var(--green)",area:true}],{xfmt:v=>"yr "+v}); }
@@ -119,8 +126,8 @@ const ro=new ResizeObserver(draw);ro.observe($("#ch"));
 persist(f,"pmc-fees",update);
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

@@ -23,11 +23,11 @@
 <meta name="claude:search" content="An RESP planner for Canadian parents. Enter a child's age, what has been contributed and the grant already received to see how much to put in each year to collect the full Canada Education Savings Grant, and what the RESP could be worth at 18, with a chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>How much should I put in the RESP?</h1>
@@ -42,6 +42,7 @@
         <label><span>Grant already received</span><input name="got" type="number" inputmode="decimal" step="100" value="1000"><span class="hint">From your RESP statement.</span></label>
         <label><span>Contributed so far</span><input name="put" type="number" inputmode="decimal" step="500" value="5000"></label>
         <label><span>You plan to contribute per year</span><input name="plan" type="number" inputmode="decimal" step="500" value="2500"></label>
+        <label class="full" data-teen><span>By the end of the year your child turned 15, had you put in at least $2,000, or at least $100 in each of 4 different years?</span><select name="by15"><option value="yes" selected>Yes</option><option value="no">No, or not sure</option></select><span class="hint">Needed for any grant at 16 and 17. Count only money not taken back out.</span></label>
         <label class="rng"><span>Return above inflation <output data-for="r">4%</output></span><input type="range" name="r" min="0.0" max="0.07" step="0.0025" value="0.04"></label>
       </form>
       <p class="note">Federal grant only; BC and Québec add their own.</p>
@@ -61,40 +62,54 @@
     <h3>Rules used</h3>
     <ul class="note">
       <li>Room builds $500 a year from birth; at most $1,000 of grant a year with catch-up.</li>
-      <li>Grants end at 17 (with conditions at 16–17, assumed met).</li>
+      <li>Grants end the year your child turns 17. At 16 and 17 they’re paid only if at least $2,000 went in by the end of the year your child turned 15, or at least $100 in each of 4 years before then. For a younger child this is checked on the years from now on, using what you’ve already put in.</li>
+      <li>Each year’s contribution and grant are added at the end of the year. The grant is 20% of the first $2,500 a year ($500), up to $1,000 a year using unused room.</li>
+      <li>Source: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-education-savings-plans-resps/canada-education-savings-programs-cesp/canada-education-savings-grant-cesg.html" rel="noopener">Canada Education Savings Grant, canada.ca</a>. The extra grant for lower family incomes isn’t included.</li>
       <li>Lifetime caps: $7,200 grant, $50,000 contributions.</li>
     </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 {
 const f=$("#f");
-function run(age,got,put,perYear,r,best){
-  let room=Math.max(0,500*(age+1)-got), life=Math.max(0,7200-got), bal=put+got, contrib=put, total=0, pts=[[age,bal]];
+// by15: for a child already 16 or 17, whether the age-15 test was met (the parent's answer).
+// For a younger child the test is checked on the simulated years: $2,000 in total by the end of the year they turn 15,
+// or $100+ in 4 of the simulated years (earlier years aren't known, so this can understate eligibility).
+function run(age,got,put,perYear,r,best,by15){
+  let room=Math.max(0,500*(age+1)-got), life=Math.max(0,7200-got), bal=put+got, contrib=put, total=0, pts=[[age,bal]], n100=0, ok=by15;
   for(let a=age;a<=17;a++){
     room=Math.min(room, life);
+    if(a===16&&age<16) ok=contrib>=2000||n100>=4;
     let c=best? Math.min(5000, Math.ceil(Math.min(room,1000)/.2)) : perYear;
     c=Math.max(0,Math.min(c,50000-contrib));
-    const g=Math.min(.2*Math.min(c,5000),1000,room,life);
+    if(a<=15&&c>=100) n100++;
+    const g=a>=16&&!ok?0:Math.min(.2*Math.min(c,5000),1000,room,life);
     bal=bal*(1+r)+c+g; contrib+=c; total+=g; room-=g; life-=g; room+=a<17?500:0;
     pts.push([a+1,bal]);
   }
-  return {total,bal,pts,contrib};
+  return {total,bal,pts,contrib,ok};
 }
 let last=null;
 function update(){
   const v=readForm(f); v.r=+v.r; v.age=Math.max(0,Math.min(17,Math.round(v.age)));
-  const mine=run(v.age,v.got,v.put,v.plan,v.r,false), best=run(v.age,v.got,v.put,0,v.r,true);
-  const miss=best.total-mine.total, maxLeft=Math.max(0,7200-v.got);
-  $("#g").textContent=money(mine.total); $("#gs").textContent=`of ${money(maxLeft)} still available`;
+  v.got=Math.max(0,Math.min(7200,v.got)); v.put=Math.max(0,v.put); v.plan=Math.max(0,v.plan);
+  f.querySelectorAll("[data-teen]").forEach(el=>el.hidden=v.age<16);
+  const by15=v.by15!=="no";
+  const mine=run(v.age,v.got,v.put,v.plan,v.r,false,by15), best=run(v.age,v.got,v.put,0,v.r,true,by15);
+  const miss=best.total-mine.total, maxLeft=Math.max(0,7200-v.got), gone=Math.max(0,maxLeft-best.total);
+  $("#g").textContent=money(mine.total); $("#gs").textContent=`of ${money(maxLeft)} left of the $7,200 lifetime grant`+(v.put+v.plan*(18-v.age)>50000?"; contributions stop at the $50,000 lifetime limit":"");
   $("#end").textContent=money(mine.bal);
   const vd=$("#vd");
-  if(miss<1){vd.className="verdict";$("#vnum").textContent="✓";$("#vt").textContent="You’ll get the full grant";$("#vp").textContent=v.got+mine.total>=7199?"Your plan collects every grant dollar available.":`Your plan collects all the grant still reachable from age ${v.age}.`;}
+  if(maxLeft<1){vd.className="verdict";$("#vnum").textContent="✓";$("#vt").textContent="Full grant already collected";$("#vp").textContent="You’ve had the $7,200 lifetime maximum. Further contributions still grow tax-sheltered, but earn no more grant.";}
+  else if(v.age>=16&&!by15){vd.className="verdict no";$("#vnum").textContent=money(0);$("#vt").textContent="No grant at 16 or 17";$("#vp").textContent="At 16 and 17 the grant is paid only if at least $2,000 went in by the end of the year your child turned 15, or at least $100 in each of 4 years before then. If that was met, change your answer above.";}
+  else if(miss<1&&v.got+mine.total>=7199){vd.className="verdict";$("#vnum").textContent="✓";$("#vt").textContent="You’ll get the full grant";$("#vp").textContent="Your plan collects every grant dollar available, up to the $7,200 lifetime maximum.";}
+  else if(miss<1){vd.className="verdict mid";$("#vnum").textContent=money(v.got+mine.total);$("#vt").textContent="All the grant still reachable";$("#vp").textContent=`Your plan collects every grant dollar still possible from age ${v.age}, but ${money(gone)} of the $7,200 lifetime grant is out of reach: catch-up is limited to one extra year’s grant ($500) per year, and grants end the year your child turns 17.`+(!mine.ok&&v.age<16?" Your plan also misses the age-15 test, so nothing is paid at 16 and 17.":"");}
   else{vd.className="verdict "+(miss>1000?"no":"mid");$("#vnum").textContent=money(miss);$("#vt").textContent="Grant left on the table";
     const yrs=18-v.age, need=Math.min(5000,Math.ceil(Math.min(maxLeft/Math.max(1,yrs),1000)/.2/100)*100);
-    $("#vp").textContent=`Put in about ${money(Math.max(2500,need))} a year to collect it. Catch-up is capped at one extra year per year, so starting now matters.`;}
+    $("#vp").textContent=(mine.contrib>=50000?"Your plan reaches the $50,000 lifetime contribution limit early, so later years earn no grant. ":"")+(!mine.ok&&best.ok&&v.age<16?"Your plan misses the age-15 test, so nothing is paid at 16 and 17. ":"")+
+      `Put in about ${money(Math.max(2500,need))} a year to collect it. Catch-up is capped at one extra year per year, so starting now matters.`+(gone>=1?` Even then, ${money(gone)} of the $7,200 lifetime grant is out of reach.`:"");}
   last={a:mine.pts,b:best.pts}; draw();
 }
 function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.a,color:"var(--ink)",w:2},{pts:last.b,color:"var(--green)",dash:true}],{xfmt:v=>"age "+v}); }
@@ -102,8 +117,8 @@ const ro=new ResizeObserver(draw);ro.observe($("#ch"));
 persist(f,"pmc-resp",update);
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

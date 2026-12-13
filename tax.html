@@ -23,11 +23,11 @@
 <meta name="claude:search" content="A 2026 tax calculator for incorporated Canadian physicians in every province and territory. Enter salary, dividends, RRSP contribution and income kept in the professional corporation to see federal and provincial personal tax, CPP, corporate tax and the small business deduction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free" aria-current="page">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free" aria-current="page">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>How much tax will I owe?</h1>
@@ -64,16 +64,18 @@
   <div class="wrap" style="margin-top:28px">
     <h3>How it works</h3>
     <ul class="note">
-      <li><b>Personal tax:</b> 2026 federal and provincial brackets, basic personal amounts and, in Ontario, the surtax, tax reduction and health premium. Dividends are grossed up 15% and get the federal and provincial dividend tax credits. Your RRSP contribution and the enhanced part of your CPP are deducted; the base CPP earns a credit. Quebec’s federal tax is cut 16.5% by the Quebec abatement.</li>
+      <li><b>Personal tax:</b> 2026 federal and provincial brackets, basic personal amounts and, in Ontario, the surtax, tax reduction and health premium. Dividends are grossed up 15% and get the federal and provincial dividend tax credits. Your RRSP contribution and the enhanced part of your CPP are deducted from your total income, grossed-up dividends included, so they still count when you take no salary; the base CPP earns a credit. Quebec’s federal tax is cut 16.5% by the Quebec abatement.</li>
       <li><b>CPP:</b> 5.95% of salary between $3,500 and $74,600, plus 4% up to $85,000, paid by you and again by your corporation. It buys a pension, so it’s shown apart from tax. As a shareholder with over 40% of the shares, you don’t pay EI.</li>
       <li><b>Corporate tax:</b> federal 9% on the first $500,000 of active business income (the small business deduction), 15% above. Provincial small business and general rates on top. The “small business deduction saves” line is the difference from the general rates.</li>
-      <li>Simplified: other credits (Canada employment amount, medical, tuition, children) aren’t counted. The small business limit is assumed to be all yours (it’s shared with associated corporations). Last year’s investment income over $50,000 shrinks the federal limit by $5 per $1, to nothing at $150,000; the provinces follow, except Ontario and New Brunswick, and provinces with a higher limit are reduced in the same proportion here. Investment income in the corporation is taxed differently and isn’t included. Quebec uses CPP rates in place of QPP, and the Quebec small business rate needs 5,500 paid hours a year.</li>
+      <li>Simplified: other credits (Canada employment amount, medical, tuition, children) aren’t counted. The small business limit is assumed to be all yours (it’s shared with associated corporations). Last year’s investment income over $50,000 shrinks the federal limit by $5 per $1, to nothing at $150,000; the provinces follow, except Ontario and New Brunswick, and provinces with a higher limit are reduced in the same proportion here. Investment income in the corporation is taxed differently and isn’t included. Eligible dividends aren’t covered.</li>
+      <li>The small business deduction also assumes your corporation qualifies: a Canadian-controlled private corporation earning active business income (a medical practice usually does), not a personal services business, and with under $10 million of taxable capital with associated corporations. Check with your accountant if any of that is in doubt.</li>
+      <li>Quebec is approximate: QPP is treated as CPP (QPP rates are a little higher), and QPIP premiums, the employer Health Services Fund contribution and Quebec’s own credits aren’t counted. The Quebec small business rate needs 5,500 paid hours a year. Use a Quebec calculator before you rely on it.</li>
       <li>Sources: CRA 2026 rates and payroll formulas, and the KPMG and EY 2026 tax tables. Checked against each province’s published 2026 top marginal rates.</li>
     </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
 <script>
 const f=$("#f");
 const FED_LIM=500000, FED_SB=.09, FED_GEN=.15;
@@ -81,7 +83,8 @@ const FED_LIM=500000, FED_SB=.09, FED_GEN=.15;
 function cppEe(s){ const base=.0595*Math.max(0,Math.min(s,T.ympe)-T.cppExempt), c2=.04*Math.max(0,Math.min(s,T.yampe)-T.ympe);
   return {total:base+c2, credit:base*4.95/5.95, ded:base/5.95+c2}; }
 function personal(P,v){
-  const c=cppEe(v.sal), inc=Math.max(0,v.sal+v.oth-v.rrsp-c.ded);
+  // Deductions come off total income including grossed-up dividends: provDetail floors at zero only after adding them.
+  const c=cppEe(v.sal), inc=v.sal+v.oth-v.rrsp-c.ded;
   const d=provDetail(P,inc,v.div,0,c.credit);
   return Object.assign(d,{cpp:c.total,inc,tax:d.fed+d.prov+d.health});
 }
@@ -116,6 +119,7 @@ function update(){
     (v.ret?` Money left in the corporation is taxed at ${pct(c.tax/v.ret)} now, and again as dividends when you take it out.`:"");
   const room=Math.min(T.rrspMax,.18*v.sal);
   $("#rrh").innerHTML=v.rrsp>T.rrspMax?`<span class="warn">More than the 2026 limit of ${money(T.rrspMax)}: only fits if you have unused room from earlier years.</span>`:
+    v.rrsp>v.sal+v.oth+v.div*T.grossUp?`<span class="warn">More than your income: the extra deduction would be wasted this year (you can carry it forward instead).</span>`:
     v.rrsp>room?`<span class="warn">Your room comes from last year’s salary: 18% of it, up to ${money(T.rrspMax)}, plus unused room from earlier years.</span>`:"Up to your RRSP room.";
   const g=v.pas>50000?(v.pas>=150000?`With ${money(v.pas)} of investment income last year, the federal small business limit is gone`:`With ${money(v.pas)} of investment income last year, the federal small business limit shrinks to ${money(c.fl)}`)+(NO_GRIND[ck]?`; ${cname} doesn’t apply this cut, so its own ${money(c.pl)} limit stays.`:c.pl<1?`, and so is ${cname}’s.`:`, and ${cname}’s to ${money(c.pl)}.`):"";
   const fedTxt=c.fl<1?" The federal general rate applies to all of it":` Above ${money(c.fl)} the federal general rate applies`;
@@ -125,8 +129,8 @@ function update(){
 }
 persist(f,"pmc-tax",update);
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

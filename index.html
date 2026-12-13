@@ -23,8 +23,8 @@
 <meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214a">
-<link rel="stylesheet" href="theme.css?v=20261214a">
+<link rel="stylesheet" href="tools.css?v=20261214b">
+<link rel="stylesheet" href="theme.css?v=20261214b">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
 .tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
@@ -36,11 +36,14 @@
 .locked .gate{display:grid;place-content:center;text-align:center;gap:10px;position:absolute;inset:0;z-index:2;padding:20px}
 .gate p{margin:0 auto;max-width:26ch;font-family:"Space Grotesk",sans-serif;font-size:22px;line-height:1.2}
 .gate a{justify-self:center;background:var(--green);color:#fff;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:500}
+.more{grid-column:1/-1}
+.more summary{cursor:pointer;color:var(--green);font-weight:500}
+.more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px 14px;margin-top:12px}
 .tag{font-family:"Space Grotesk",sans-serif;font-size:clamp(18px,2vw,22px);color:var(--green);margin:0 0 8px}
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>crowd-sourced answers</b><br> for Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html" aria-current="page">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html" aria-current="page">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Can I afford this house?</h1>
@@ -71,11 +74,19 @@
     <label><span>Land transfer tax</span><select id="prov"><option value="on">Ontario</option><option value="to">Toronto (ON + city)</option><option value="bc" selected>British Columbia</option><option value="qc">Quebec (Montreal)</option><option value="none">Alberta / Sask. / none</option></select></label>
     <label class="chk full"><input type="checkbox" id="loc"> Part of the down payment comes from a line of credit</label>
     <label class="chk full"><input type="checkbox" id="mat" checked> Parental leave likely in the next 2 years</label>
+    <details class="more" id="more">
+      <summary>More options</summary>
+      <div class="more-grid">
+        <label><span>Province you pay income tax in</span><select id="tprov"><option value="auto" selected>Same as the house</option><option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON">Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option></select></label>
+        <label><span>Borrowed on the line of credit ($)</span><input id="locAmt" inputmode="numeric" value="0"><span class="hint">Part of the down payment above. Used only if the line-of-credit box is ticked.</span></label>
+        <label><span>Line of credit rate (%)</span><input id="locRate" inputmode="decimal" value="5.5"><span class="hint">Usually prime plus a margin. Interest only.</span></label>
+      </div>
+    </details>
   </form>
   <div class="out">
     <div class="verdict" id="vd" aria-live="polite">
-      <div class="sc"><div class="fig-num" id="vpct">–</div><div class="sc-l">out of 100 peers<br>would say yes</div></div>
-      <div><div class="vt" id="vt">–</div><p id="vs"></p><p class="sc-n">An estimate based on how your peers have answered similar questions, not a live poll.</p></div>
+      <div class="sc"><div class="fig-num" id="vpct">–</div><div class="sc-l">affordability<br>score, of 100</div></div>
+      <div><div class="vt" id="vt">–</div><p id="vs"></p><p class="sc-n">A model’s estimate, not a vote. Real community answers are in the cases below.</p></div>
     </div>
     <div class="panel">
       <table>
@@ -97,14 +108,14 @@
           <tr><th scope="row">Net worth at 65</th><td class="num" id="nA"></td><td class="num me" id="nP"></td><td class="num" id="nB"></td></tr>
         </tbody>
       </table>
-      <p class="small">An illustration, not a forecast. You keep working full-time and invest whatever is left each month; investments earn <span id="cmpNote">6% (4% above 2% inflation)</span>; income and spending rise with inflation; the mortgage payment stays fixed. Independent means investments cover today’s spending plus the house’s running costs at a 4% withdrawal and 25% tax, with the mortgage paid off. Net worth is in today’s dollars and counts the home at today’s price.</p>
+      <p class="small">An illustration, not a forecast. You keep working full-time and invest whatever is left each month; investments earn <span id="cmpNote">6.08% (4% above 2% inflation)</span>; income and spending rise with inflation; the mortgage payment stays fixed. Independent means investments cover today’s spending plus the house’s running costs at a 4% withdrawal and 25% tax, with the mortgage paid off. Net worth is in today’s dollars and counts the home at today’s price.</p>
     </div>
   </div>
  </div>
  <div class="wrap" style="margin-top:28px">
   <h3>Where you sit among 40 example doctors</h3>
-  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is the estimated number of doctors (out of 100) who’d say yes to you at other prices, with your savings and situation held the same. Low dots on the left are cases with other problems, such as a resident, a borrowed down payment or a monthly shortfall.</p>
-  <div class="fig short"><svg id="chart" role="img" aria-label="Estimated doctors out of 100 saying yes, by price to income ratio, with your case marked"></svg></div>
+  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is your affordability score (a model’s estimate, not a vote) at other prices, with your savings and situation held the same. Low dots on the left are cases with other problems, such as a resident, a borrowed down payment or a monthly shortfall.</p>
+  <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score out of 100, by price to income ratio, with your case marked"></svg></div>
  </div>
 </section>
 <section class="band mist" id="practice">
@@ -128,13 +139,15 @@
 <footer class="band mist" id="method">
  <div class="wrap">
   <h3 style="margin-top:0">How this works</h3>
-  <p class="small">The big number estimates how many doctors out of 100 would say yes to this purchase, with “yes, but” counted as half. It’s a model’s guess, not a poll. It weighs price ÷ income and savings ÷ price, then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. Most peers agreeing doesn’t make it right for you. A second opinion, not a rule. Approximate Ontario tax; property tax 0.7% and upkeep 1% of price a year.</p>
+  <p class="small">The affordability score (0 to 100) is a model’s estimate, not a vote: a formula fitted to how peers judged invented cases, with “yes, but” counted as half. It weighs price ÷ income and your own savings ÷ price (money borrowed on a line of credit doesn’t count as savings), then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. It can never show better than risky if there’s no income, if you’d spend more than you take home each month, or if the down payment is below the legal minimum. The community answers to the cases below are real votes and are shown separately. Most peers agreeing doesn’t make it right for you. A second opinion, not a rule.</p>
+  <p class="small">Mortgage payments use semi-annual compounding, as Canadian fixed-rate mortgages do. Minimum down payment: 5% of the first $500,000 and 10% of the rest up to $1.5 million; 20% at $1.5 million or more, where mortgage insurance isn’t available (<a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/down-payment.html">FCAC</a>, <a href="https://www.canada.ca/en/department-finance/news/2024/09/government-announces-boldest-mortgage-reforms-in-decades-to-unlock-homeownership-for-more-canadians.html">Finance Canada, from Dec 15, 2024</a>). With less than 20% down, the CMHC premium is added to the mortgage: 2.80% of the loan up to 85% loan-to-value, 3.10% up to 90%, 4.00% up to 95% (4.50% with a borrowed down payment), plus 0.20% for a 30-year amortization (<a href="https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/cmhc-mortgage-loan-insurance-cost">CMHC</a>). Insured 30-year amortizations are only for first-time buyers and new builds; others are limited to 25. Provincial sales tax on the premium is paid in cash at closing: Ontario 8%, Quebec 9.975% from 2027 (<a href="https://www.revenuquebec.ca/en/press-room/tax-news/details/2026-04-09/harmonization-of-the-insurance-premiums-tax-rate-with-the-qst-rate/">Revenu Québec</a>), Saskatchewan 6% (when Saskatchewan is your tax province). Sagen and Canada Guaranty premiums can differ slightly, and physician mortgage programs at some banks may allow less down or other terms; this page doesn’t model them.</p>
+  <p class="small">Take-home pay uses 2026 federal and provincial income tax for the province you pay tax in (Alberta when the house is in “none”, unless you pick one under More options), each income taxed separately as ordinary income. Simplified: no CPP/QPP or other payroll deductions, no credits beyond the basic personal amount, no incorporation. A line of credit costs its interest each month, with nothing repaid. The renewal line shows the payment after 5 years if rates are 1, 2 or 3 points higher, on the balance then left over the remaining years. Land transfer tax by province (first-time buyer rebates not included), closing costs about 1.2%, property tax 0.7% and upkeep 1% of price a year. Years of work: nominal return = (1 + real return) × (1 + 2% inflation) − 1; a line of credit stays owing and counts against independence.</p>
   <p class="small">Education only. Your inputs stay in this browser; see <a href="about.html">About</a> for what we store.</p>
  </div>
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214a"></script>
-<script src="cases.js?v=20261214a"></script>
+<script src="engine.js?v=20261214b"></script>
+<script src="cases.js?v=20261214b"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -150,26 +163,41 @@ function ltt(p,prov){
  if(prov==="qc")return run([[61500,.005],[307800,.01],[552300,.015],[1104700,.02],[2136500,.025],[3113000,.035],[Infinity,.04]]);
  return 0}
 function pmt(P,ratePct,yrs){if(P<=0)return 0;const j=Math.pow(1+ratePct/200,1/6)-1;const N=yrs*12;return j?P*j/(1-Math.pow(1+j,-N)):P/N}
+// Balance left after m monthly payments (semi-annual compounding, as pmt)
+function balAfter(P,ratePct,yrs,m){const j=Math.pow(1+ratePct/200,1/6)-1,p=pmt(P,ratePct,yrs);return j?P*Math.pow(1+j,m)-p*(Math.pow(1+j,m)-1)/j:P-p*m}
+// Mortgage default insurance. Minimum down: FCAC / Finance Canada (from Dec 15, 2024). Premiums: CMHC homeowner table, +0.20% over 25 years.
+const MAXINS=1500000;
+const minDown=P=>P<MAXINS?.05*Math.min(P,500000)+.10*Math.max(0,P-500000):.2*P;
+function finance(P,down,am,pst,borrowed){
+ const base=Math.max(0,P-down),ltv=P?base/P:0,min=minDown(P),short=P>0&&down<min-.5,insured=!short&&ltv>.8+1e-9;
+ let r=0;if(insured){r=ltv<=.85+1e-9?.028:ltv<=.9+1e-9?.031:borrowed?.045:.04;if(am>25)r+=.002;}
+ const prem=base*r;return {base,ltv,min,short,insured,r,prem,pst:prem*pst,mort:base+prem};
+}
+const TAXOF={on:"ON",to:"ON",bc:"BC",qc:"QC",none:"AB"};
+const taxKey=()=>{const v=g("tprov").value;return PROV[v]?v:TAXOF[g("prov").value]||"ON"};
+const pstOf=(prov,tk)=>prov==="on"||prov==="to"?.08:prov==="qc"?.09975:prov==="none"&&tk==="SK"?.06:0;   // PST on the premium: ON 8%, QC 9.975% from 2027, SK 6%
 const PRE={
- newstaff:{price:1500000,down:300000,inc1:420000,inc2:110000,assets:120000,spend:8000,rate:4.2,amort:30,cur:3200,age:34,stage:"new",prov:"on",loc:false,mat:true},
- dual:{price:3500000,down:900000,inc1:500000,inc2:450000,assets:1600000,spend:14000,rate:4.2,amort:30,cur:6000,age:36,stage:"est",prov:"bc",loc:false,mat:true},
- resident:{price:1000000,down:150000,inc1:170000,inc2:130000,assets:40000,spend:6000,rate:4.4,amort:30,cur:2800,age:31,stage:"res",prov:"on",loc:true,mat:true}};
-const DEF={price:1750000,down:350000,inc1:450000,inc2:120000,assets:250000,spend:9000,rate:4.2,amort:30,cur:3500,age:35,stage:"new",prov:"bc",loc:false,mat:true};
+ newstaff:{price:1500000,down:300000,inc1:420000,inc2:110000,assets:120000,spend:8000,rate:4.2,amort:30,cur:3200,age:34,stage:"new",prov:"on",loc:false,mat:true,tprov:"auto",locAmt:0,locRate:5.5},
+ dual:{price:3500000,down:900000,inc1:500000,inc2:450000,assets:1600000,spend:14000,rate:4.2,amort:30,cur:6000,age:36,stage:"est",prov:"bc",loc:false,mat:true,tprov:"auto",locAmt:0,locRate:5.5},
+ resident:{price:1000000,down:150000,inc1:170000,inc2:130000,assets:40000,spend:6000,rate:4.4,amort:30,cur:2800,age:31,stage:"res",prov:"on",loc:true,mat:true,tprov:"auto",locAmt:50000,locRate:5.5}};
+const DEF={price:1750000,down:350000,inc1:450000,inc2:120000,assets:250000,spend:9000,rate:4.2,amort:30,cur:3500,age:35,stage:"new",prov:"bc",loc:false,mat:true,tprov:"auto",locAmt:0,locRate:5.5};
 function fill(o){for(const[k,v]of Object.entries(o)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=v;else el.value=typeof v==="number"&&v>=1000?v.toLocaleString("en-CA"):v;}calc()}
 const score=(ratio,a,adj)=>1/(1+Math.exp(-(3.39-.962*ratio+1.134*a+adj)));
 let me={x:3.5,s:.5,a:.3,adj:0}, myCase=null;
 function calc(){
  const price=n("price"),down=Math.min(n("down"),price),i1=n("inc1"),i2=n("inc2"),inc=i1+i2,assets=n("assets"),spend=n("spend"),rate=n("rate"),am=+g("amort").value,cur=n("cur"),age=n("age"),stage=g("stage").value,prov=g("prov").value,loc=g("loc").checked,mat=g("mat").checked;
- const mort=Math.max(0,price-down),pay=pmt(mort,rate,am);
+ const tk=taxKey(),tax=x=>x>0?provTax(PROV[tk],x):0;
+ const locAmt=loc?Math.min(Math.max(0,n("locAmt")),down):0,locRate=Math.max(0,n("locRate")),locInt=locAmt*locRate/100/12;
+ const FN=finance(price,down,am,pstOf(prov,tk),loc),mort=FN.mort,pay=pmt(mort,rate,am);
  const house=pay+price*.007/12+price*.01/12+300+price*.0005/12;
- const net=(i1-personalTax(i1))+(i2-personalTax(i2)),netm=net/12;
- const left=netm-house-spend;
- const upfront=down+ltt(price,prov)+price*.012;
+ const net=(i1-tax(i1))+(i2-tax(i2)),netm=net/12;
+ const left=netm-house-spend-locInt;
+ const upfront=down+ltt(price,prov)+price*.012+FN.pst;
  const cushion=Math.max(0,assets-(upfront-down));
- const months=cushion/Math.max(1,house+spend-(i2-personalTax(i2))/12);
- const ratio=inc?price/inc:0,mratio=inc?mort/inc:0,hshare=netm?house/netm:0,save=inc?left*12/inc:0;
+ const months=cushion/Math.max(1,house+spend+locInt-(i2-tax(i2))/12);
+ const ratio=inc>0?price/inc:Infinity,mratio=inc>0?mort/inc:Infinity,hshare=netm>0?house/netm:Infinity,save=inc>0?left*12/inc:0;
  const extra=Math.max(0,house-cur)*12,yrs=Math.max(0,65-age),fv=extra*((Math.pow(1.05,yrs)-1)/.05);
- const a=price?Math.min((down+assets)/price,2):0;
+ const a=price?Math.min(Math.max(0,down-locAmt+assets)/price,2):0;   // borrowed money isn't savings
  let adj=0; const why=[];
  if(stage==="res"){adj-=1.6;why.push("the income hasn’t started yet");}
  if(loc){adj-=.9;why.push("part of the down payment is borrowed");}
@@ -177,52 +205,62 @@ function calc(){
  if(hshare>.4){adj-=.6;why.push("housing takes over 40% of take-home");}
  if(left<0){adj-=1;why.push("you’d spend more than you earn");}
  if(ratio>4)why.unshift("the price is over 4× income");
- const s=score(ratio,a,adj); me={x:ratio,s,a,adj};
- { const rk=v=>Math.round(v/10000)*10; myCase={t:`Can we afford a ${kf(Math.round(price/25000)*25)} home?`,p:Math.round(price/25000)*25,i:rk(inc),i1:rk(i1),i2:rk(i2),sav:rk(down+assets),kids:null,spend:Math.round(spend/500)*500,house:Math.round(house/100)*100,left:Math.round(left/100)*100,hs:Math.round(hshare*100)/100,x:Math.round(ratio*10)/10,s:Math.round(s*100)/100,rate,am,notes:why.slice(0,4)}; for(const k of ["rrsp","tfsa","corp","nonreg"]){ const v=n("assets_"+k); if(v>0) myCase["assets_"+k]=Math.round(v/10000)*10000; } }
+ // Deal-breakers: these cap the score below "a stretch", whatever the ratios say.
+ const stop=[];
+ if(netm<=0)stop.push("there’s no income to pay for it");
+ if(left<0)stop.push(`you’d be short ${money(-left)} a month (${money(-left*12)} a year) after housing and spending`);
+ if(FN.short)stop.push(`the down payment is below the legal minimum of ${money(FN.min)}`+(price>=MAXINS?" (20% at $1.5 million or more)":""));
+ let s=score(ratio,a,adj); if(stop.length)s=Math.min(s,.44); me={x:ratio,s,a,adj};
+ { const rk=v=>Math.round(v/10000)*10; myCase={t:`Can we afford a ${kf(Math.round(price/25000)*25)} home?`,p:Math.round(price/25000)*25,i:rk(inc),i1:rk(i1),i2:rk(i2),sav:rk(down+assets),kids:null,spend:Math.round(spend/500)*500,house:Math.round(house/100)*100,left:Math.round(left/100)*100,hs:isFinite(hshare)?Math.round(hshare*100)/100:null,x:isFinite(ratio)?Math.round(ratio*10)/10:null,s:Math.round(s*100)/100,rate,am,notes:why.slice(0,4)}; for(const k of ["rrsp","tfsa","corp","nonreg"]){ const v=n("assets_"+k); if(v>0) myCase["assets_"+k]=Math.round(v/10000)*10000; } }
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
- g("vt").textContent=s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
- g("vs").textContent=s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most peers would say go ahead."):
+ g("vt").textContent=stop.length?"Doesn’t work as entered":s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
+ g("vs").textContent=stop.length?"Main problem"+(stop.length>1?"s":"")+": "+stop.join("; ")+".":s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most peers would say go ahead."):
    (why.length?"Main concerns: "+why.join("; ")+".":"Workable if you keep a cash buffer and keep saving.");
  const F=(v,ok,h)=>v<=ok?["ok","✓"]:v<=h?["h","H"]:["hh","HH"];
  const L=[
-  ["Price ÷ gross income",ratio.toFixed(1)+"×",F(ratio,3,4),"≤ 3.0×; risky past 4×"],
-  ["Mortgage ÷ gross income",mratio.toFixed(1)+"×",F(mratio,3,4),"≤ 3.0×"],
-  ["Housing ÷ take-home",Math.round(hshare*100)+"%",F(hshare,.3,.4),"≤ 30%"],
+  ["Price ÷ gross income",isFinite(ratio)?ratio.toFixed(1)+"×":"no income",F(ratio,3,4),"≤ 3.0×; risky past 4×"],
+  ["Mortgage ÷ gross income",isFinite(mratio)?mratio.toFixed(1)+"×":"no income",F(mratio,3,4),"≤ 3.0×"],
+  ["Housing ÷ take-home",isFinite(hshare)?Math.round(hshare*100)+"%":"no income",F(hshare,.3,.4),"≤ 30%"],
+  ...(FN.short?[["Down payment",money(down),["hh","!"],"below the legal minimum of "+money(FN.min)+(price>=MAXINS?"; no insurance at $1.5M+, so 20%":"")]]:
+     FN.insured?[["Mortgage insurance (CMHC)",money(FN.prem),["h","+"],(FN.r*100).toFixed(2)+"% of the loan at "+Math.round(FN.ltv*100)+"% loan-to-value, added to the mortgage"+(FN.pst?"; "+money(FN.pst)+" sales tax paid at closing":"")+(am>25?"; 30 yrs only for first-time buyers or new builds":"")]]:[]),
   ["Mortgage payment",money(pay)+"/mo",["ok",""],rate+"% over "+am+" yrs"],
   ["All-in housing cost",money(house)+"/mo",["ok",""],"incl. tax, upkeep, insurance"],
-  ["Left after housing + spending",money(left)+"/mo",left>=0?(save>=.15?["ok","✓"]:["h","L"]):["hh","LL"],"> 0; ideally 15%+ of gross saved"],
-  ["Cash to close",money(upfront),upfront-down>assets?["hh","!"]:["ok","✓"],"down + land transfer + ~1.2% closing"],
+  ...(loc?[["Line of credit interest",money(locInt)+"/mo",locAmt?["h","+"]:["h","?"],locAmt?money(locAmt)+" at "+locRate+"%, interest only":"enter the amount under More options"]]:[]),
+  ["Left after housing + spending",money(left)+"/mo"+(left<0?" ("+money(left*12)+"/yr)":""),left>=0?(save>=.15?["ok","✓"]:["h","L"]):["hh","LL"],"> 0; ideally 15%+ of gross saved"],
+  ["Renewal in 5 yrs at +1 / +2 / +3%",[1,2,3].map(d=>money(pmt(balAfter(mort,rate,am,60),rate+d,am-5))).join(" / ")+"/mo",mort>0&&left-(pmt(balAfter(mort,rate,am,60),rate+2,am-5)-pay)<0?["h","!"]:["ok",""],mort>0?"now "+money(pay)+"/mo; ! means a monthly shortfall at +2%":"no mortgage"],
+  ["Cash to close",money(upfront),upfront-down>assets?["hh","!"]:["ok","✓"],"down + land transfer + ~1.2% closing"+(FN.pst?" + insurance sales tax":"")],
   ["Parental-leave runway",months>=99?"99+ mo":months.toFixed(1)+" mo",F(-months,-6,-3),"≥ 6 months of costs, physician off"],
   ["Extra housing, invested to 65",money(fv),["ok",""],"what the upgrade costs your future self at 5%"]];
  g("lab").innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="num">${esc(r[1])}</td><td><span class="flag ${r[2][0]}">${r[2][1]}</span></td><td class="ref">${esc(r[3])}</td></tr>`).join("");
  if(!SHARED) try{localStorage.setItem("pmc-afford",JSON.stringify(houseVals()))}catch(e){}
- draw(); compare({price,rate,am,prov,age,spend,netm,assets,down:n("down")});
+ draw(); compare({price,rate,am,prov,age,spend,netm,assets,down:n("down"),locAmt,locRate,tk,loc});
 }
 // Years of work: project investments month by month for a given price until they can fund retirement.
 const INFL=.02, SWR=.04, RTAX=.25;
 function project(P,o){
- const down=Math.min(o.down,P), mort=Math.max(0,P-down), pay=pmt(mort,o.rate,o.am);
+ const down=Math.min(o.down,P), Lp=finance(P,down,o.am,pstOf(o.prov,o.tk),o.loc), mort=Lp.mort, pay=pmt(mort,o.rate,o.am);
+ const own=o.down-o.locAmt, usedOwn=Math.min(own,down), owe=down-usedOwn, oweInt=owe*o.locRate/100/12;   // borrowed part of the down payment: interest only, stays owing
  const run0=P*.007/12+P*.01/12+300+P*.0005/12;               // property tax, upkeep, insurance, utilities (as above)
- const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow(1+INFL+o.real,1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
- let inv=o.assets+(o.down-down)-ltt(P,o.prov)-P*.012, bal=mort, fi=null, at65=null; const inv0=inv;
+ const j=Math.pow(1+o.rate/200,1/6)-1, ri=Math.pow((1+INFL)*(1+o.real),1/12)-1, gi=Math.pow(1+INFL,1/12)-1;
+ let inv=o.assets+(own-usedOwn)-ltt(P,o.prov)-P*.012-Lp.pst, bal=mort, fi=null, at65=null; const inv0=inv;
  const months=Math.max(0,(90-o.age)*12);
  for(let m=0;m<=months;m++){
-  const gf=Math.pow(1+gi,m), run=run0*gf, need=(o.spend+run0)*12*gf/(1-RTAX)/SWR+bal;
+  const gf=Math.pow(1+gi,m), run=run0*gf, need=(o.spend+run0)*12*gf/(1-RTAX)/SWR+bal+owe;
   if(fi===null && inv>=need){ fi=o.age+m/12; }
-  if(at65===null && o.age+m/12>=65){ at65=(inv-bal)/gf+P; }
+  if(at65===null && o.age+m/12>=65){ at65=(inv-bal-owe)/gf+P; }
   if(fi!==null && at65!==null) break;
   const mpay=bal>0?Math.min(pay,bal*(1+j)):0;
-  inv=inv*(1+ri)+(o.netm-o.spend)*gf-run-mpay;
+  inv=inv*(1+ri)+(o.netm-o.spend)*gf-run-mpay-oweInt;
   if(bal>0) bal=Math.max(0,bal*(1+j)-mpay);
  }
- return {house:pay+run0,left:o.netm-o.spend-pay-run0,fi,at65,inv0,need0:(o.spend+run0)*12/(1-RTAX)/SWR};
+ return {house:pay+run0,left:o.netm-o.spend-pay-run0-oweInt,fi,at65,inv0,need0:(o.spend+run0)*12/(1-RTAX)/SWR+owe};
 }
 let cmpTouched=false;
 const round50=v=>Math.max(50000,Math.round(v/50000)*50000);
 function compare(o){
  const A=g("cmpA"),B=g("cmpB"), real=+g("cmpR").value||.04, pc=v=>(v*100).toFixed(2).replace(/\.?0+$/,"")+"%";
- o.real=real; g("cmpROut").textContent=pc(real); g("cmpNote").textContent=`${pc(real+INFL)} (${pc(real)} above ${pc(INFL)} inflation)`;
+ o.real=real; g("cmpROut").textContent=pc(real); g("cmpNote").textContent=`${pc((1+real)*(1+INFL)-1)} (${pc(real)} above ${pc(INFL)} inflation)`;
  if(!cmpTouched||!n("cmpA")||!n("cmpB")){A.value=round50(o.price*.75).toLocaleString("en-CA");B.value=round50(o.price*1.25).toLocaleString("en-CA");}
  const pa=n("cmpA"),pb=n("cmpB"), ra=project(pa,o), rp=project(o.price,o), rb=project(pb,o);
  const age=v=>v===null?"not by 90":"age "+Math.floor(v);
@@ -270,9 +308,9 @@ function draw(){
  CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="6" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
- <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${me.x.toFixed(1)}×, ${Math.round(me.s*100)} in 100 say yes</text>
+ <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${isFinite(me.x)?me.x.toFixed(1)+"×":"no income"}, score ${Math.round(me.s*100)}</text>
  <text x="${(m.l+W-m.r)/2}" y="${Hh-4}" text-anchor="middle" style="font-weight:600">House price ÷ gross household income</text>
- <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Doctors saying yes, of 100</text>`;
+ <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Affordability score</text>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 // Swap url for your referral link once each program approves you.
@@ -286,11 +324,11 @@ document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>
 g("reset").addEventListener("click",()=>fill(DEF));
 savingsSplit(g("f"),"assets",{mode:"after",tax:()=>RTAX});
 g("f").addEventListener("input",calc);
-g("f").querySelectorAll("input[inputmode]").forEach(el=>{ if(el.id==="rate") el.dataset.step=".1"; else if(el.id!=="age") el.dataset.money="1"; addStepper(el); });
+g("f").querySelectorAll("input[inputmode]").forEach(el=>{ if(el.id==="rate"||el.id==="locRate") el.dataset.step=".1"; else if(el.id!=="age") el.dataset.money="1"; addStepper(el); });
 g("f").addEventListener("change",calc);
 g("f").addEventListener("submit",e=>e.preventDefault());
-["price","down","inc1","inc2","assets","spend","cur"].forEach(id=>g(id).addEventListener("blur",()=>{const v=n(id);g(id).value=v?v.toLocaleString("en-CA"):"0"}));
-function houseVals(){ return Object.fromEntries(["price","down","inc1","inc2","assets","assets_rrsp","assets_tfsa","assets_corp","assets_nonreg","spend","rate","amort","cur","age","stage","prov","cmpR","cmpA","cmpB"].map(k=>[k,g(k).value]).concat([["loc",g("loc").checked],["mat",g("mat").checked]])); }
+["price","down","inc1","inc2","assets","spend","cur","locAmt"].forEach(id=>g(id).addEventListener("blur",()=>{const v=n(id);g(id).value=v?v.toLocaleString("en-CA"):"0"}));
+function houseVals(){ return Object.fromEntries(["price","down","inc1","inc2","assets","assets_rrsp","assets_tfsa","assets_corp","assets_nonreg","spend","rate","amort","cur","age","stage","prov","tprov","locAmt","locRate","cmpR","cmpA","cmpB"].map(k=>[k,g(k).value]).concat([["loc",g("loc").checked],["mat",g("mat").checked]])); }
 window.PMC_SHARE={get:houseVals,keep:()=>calc()};
 let saved=SHARED;if(!saved)try{saved=JSON.parse(localStorage.getItem("pmc-afford")||"null")}catch(e){}
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
@@ -299,11 +337,11 @@ calc();
 practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ household income",x:d=>d.x,fmt:v=>v.toFixed(1)+"×"},
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
  show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",d.kids==null?"not given":String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at ${d.rate||4.2}% over ${d.am||30} years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
- judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 peers would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
+ judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Affordability score ${Math.round(d.s*100)}/100 (a model’s estimate, not a vote): ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
-<script src="feedback.js?v=20261214a" defer></script>
-<script src="sponsor.js?v=20261214a" defer></script>
-<script src="auth.js?v=20261214a" defer></script>
+<script src="feedback.js?v=20261214b" defer></script>
+<script src="sponsor.js?v=20261214b" defer></script>
+<script src="auth.js?v=20261214b" defer></script>
 </body>
 </html>

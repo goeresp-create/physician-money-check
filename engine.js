@@ -167,6 +167,19 @@ const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 // Until then, votes stay in each visitor's browser and no community numbers are shown.
 const PMC_DB={url:"https://hwsnjijmyajvjesegfqs.supabase.co",key:"sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a"};
 const dbHeaders=()=>Object.assign({apikey:PMC_DB.key},PMC_DB.key.startsWith("eyJ")?{Authorization:"Bearer "+PMC_DB.key}:{});
+// Optional features switch themselves on once their Supabase setup exists: sign-in (a Google/Apple/Microsoft provider
+// enabled and the user_state table created), case submissions (case_submissions.sql) and invites (invites.sql).
+// Checked in the background on every page; the result applies from the next page view. Kept in "pmcx-ready" (not synced).
+const PMC_FEAT=(()=>{ try{ return JSON.parse(localStorage.getItem("pmcx-ready")||"{}"); }catch(e){ return {}; } })();
+(async()=>{ try{
+  const U=PMC_DB.url, H=dbHeaders(), st=(p,o)=>fetch(U+p,Object.assign({headers:H},o||{})).then(r=>r.status).catch(()=>0);
+  const [s,us,ac,ic]=await Promise.all([fetch(U+"/auth/v1/settings",{headers:H}).then(r=>r.ok?r.json():null).catch(()=>null),
+    st("/rest/v1/user_state?select=user_id&limit=0"), st("/rest/v1/approved_cases?select=num&limit=0"),
+    st("/rest/v1/rpc/invite_count",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},H),body:JSON.stringify({p_code:"aaaaaaaaaa"})})]);
+  if(!s||!us||!ac) return;   // offline or blocked: keep what we knew
+  const ext=s.external||{}, providers=["google","apple","azure"].filter(p=>ext[p]);
+  localStorage.setItem("pmcx-ready",JSON.stringify({auth:providers.length>0&&us!==404,providers,ask:ac===200,invite:!!ic&&ic!==404,at:Date.now()}));
+}catch(e){} })();
 // Site settings from the admin page (site_config, admin.sql): ads on/off etc. Falls back to the default if not set up.
 let PMC_CFG=null;
 function pmcSetting(key,dflt){
@@ -297,7 +310,7 @@ function savingsSplit(form,name,o){
 // Breakdown lines for a case card, if the case has them
 function splitFacts(c){ const f=[]; for(const [k,l] of SPLIT) for(const key in c) if(key.endsWith("_"+k) && +c[key]>0) f.push([l,kmoney(+c[key])]); return f; }
 // "Ask peers about my case": anonymous, rounded, reviewed before it appears. The instant answer comes from the calculator.
-const ASK_ON=false;   // switch on once case_submissions.sql has been run in Supabase
+const ASK_ON=!!PMC_FEAT.ask;   // on once case_submissions.sql has been run in Supabase (see PMC_FEAT)
 const roundMoney=v=>{ const a=Math.abs(v); return a>=100000?Math.round(v/10000)*10000:a>=10000?Math.round(v/1000)*1000:a>=1000?Math.round(v/100)*100:v; };
 function caseFrom(form,extra){ const o=readForm(form); for(const k in o){ let v=o[k]; if(typeof v==="string"&&/^-?\d*\.?\d+$/.test(v)) v=+v; if(typeof v==="number") v=roundMoney(v); o[k]=v; } return Object.assign(o,extra||{}); }
 const myCases=()=>{ try{ return JSON.parse(localStorage.getItem("pmc-mycases")||"[]"); }catch(e){ return []; } };
