@@ -8,7 +8,7 @@
   const line=page==="leave"?"Taking parental leave? Book the trip you’ll actually have time for.":"Working less? Find a place to stay for the time you free up.";
   const el=document.createElement("section"); el.className="band travel-band"; el.setAttribute("aria-label","Travel");
   const a=(url,label)=>`<a class="tr-btn" href="${url}" target="_blank" rel="noopener sponsored">${label}</a>`;
-  el.innerHTML=`<div class="wrap tr-card"><div class="tr-body"><p class="tr-h">Planning time off?</p><p class="small">${line}</p></div><div class="tr-links">${a("https://www.booking.com/","Booking.com")}${a("https://www.expedia.ca/","Expedia")}</div><a class="sp-tag tr-tag" href="about.html#partners">Partner</a></div>`;
+  el.innerHTML=`<div class="wrap tr-card"><div class="tr-body"><p class="tr-h">Planning time off? <a class="sp-tag tr-tag" href="about.html#partners">Partner</a></p><p class="small">${line}</p></div><div class="tr-links">${a("https://www.booking.com/","Booking.com")}${a("https://www.expedia.ca/","Expedia")}</div></div>`;
   const sp=document.querySelector(".sponsor-band"); (sp||foot).before(el);
   // Stay22 (loaded on this page only)
   window.Stay22=window.Stay22||{}; window.Stay22.params={lmaID:STAY22_ID};

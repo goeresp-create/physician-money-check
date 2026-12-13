@@ -343,4 +343,4 @@ body.ed{
 .ed .tr-links{display:flex;gap:8px;flex-wrap:wrap}
 .ed .tr-btn{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--btn,#2f5a3f);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem}
 .ed .tr-btn:hover{filter:brightness(1.1)}
-.ed .tr-tag{position:absolute;top:8px;right:10px;text-decoration:none}
+.ed .tr-tag{text-decoration:none;vertical-align:3px;margin-left:6px;font-family:Inter,sans-serif}
