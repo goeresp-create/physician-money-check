@@ -56,10 +56,14 @@
         </fieldset>
         <fieldset class="grp">
           <legend>Assumptions</legend>
+          <div class="full ret-box">
+            <label class="rng"><span>Investment return above inflation <output data-for="r">4%</output></span><input type="range" name="r" min="0.01" max="0.08" step="0.001" value="0.04"></label>
+            <div class="ret-picks" role="group" aria-label="Return presets"><button type="button" data-r="0.028">2.8% <small>low end, 30 years</small></button><button type="button" data-r="0.046">4.6% <small>planners’ forecast</small></button><button type="button" data-r="0.052">5.2% <small>since 1900</small></button></div>
+            <p class="hint">For an all-stock global ETF like XEQT (it only launched in 2019, so this is global stock history). Global stocks returned <b>5.2% a year above inflation since 1900</b>, and 6.2% from 1970 to 2023. Over 30-year stretches, the likely range is about <b>2.8% to 6.2%</b>; in rare cases under 1% or over 8%. FP Canada and PWL Capital forecast 4.6%, before fees (XEQT’s are about 0.2%). Hold bonds and expect less. <a href="https://pwlcapital.com/what-should-we-expect-from-expected-returns/" rel="noopener">Source: PWL Capital, 2024, using Dimson, Marsh and Staunton data</a></p>
+          </div>
           <fieldset class="seg full"><legend>Average tax in retirement</legend><div class="pills">
             <label><input type="radio" name="tax" value="0.15"><span>15%</span></label><label><input type="radio" name="tax" value="0.20"><span>20%</span></label><label><input type="radio" name="tax" value="0.25" checked><span>25%</span></label><label><input type="radio" name="tax" value="0.30"><span>30%</span></label>
           </div></fieldset>
-          <label class="rng full"><span>Return above inflation <output data-for="r">4%</output></span><input type="range" name="r" min="0.01" max="0.07" step="0.0025" value="0.04"></label>
           <fieldset class="seg full"><legend>Safe withdrawal rate</legend><div class="pills">
             <label><input type="radio" name="swr" value="0.035"><span>3.5% <small>retire before 55</small></span></label><label><input type="radio" name="swr" value="0.04" checked><span>4%</span></label>
           </div></fieldset>
@@ -146,6 +150,7 @@ function update(){
   $("#vd").className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
   draw(s); scen(v);
 }
+document.querySelectorAll(".ret-picks button").forEach(b=>b.onclick=()=>{ const r=f.elements.r; r.value=b.dataset.r; r.dispatchEvent(new Event("input",{bubbles:true})); });
 function scen(v){
   const rows=[["Conservative",v.r-.01],["Yours",v.r],["Optimistic",v.r+.01]].map(([n,r])=>{const c=calc({...v,r});
     const coast=c.coast===v.age?"Now":c.coast!==null?"age "+c.coast:`not before ${v.fi}`;

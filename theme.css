@@ -328,3 +328,9 @@ body.ed{
 .ed .stp-b button[data-d="1"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 5l4-4 4 4' fill='none' stroke='%235C4B40' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 .ed .stp-b button[data-d="-1"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235C4B40' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 .ed .stp>input[readonly]~.stp-b{display:none}
+.ed .ret-box{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#FBF9F4;margin-bottom:12px}
+.ed .ret-box .hint{font-size:.8rem;line-height:1.45;margin:8px 0 0}
+.ed .ret-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ed .ret-picks button{font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.ed .ret-picks button small{opacity:.7}
+.ed .ret-picks button:hover{border-color:var(--green)}

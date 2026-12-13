@@ -417,6 +417,6 @@ const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coast
   const anchor=document.querySelector("h1~.lede")||document.querySelector("h1"); if(!anchor) return;
   const r=REVIEW[page], p=document.createElement("p"); p.className="review "+(r?"done":"todo");
   p.innerHTML=r?`<b>✓ Reviewed by a fee-for-service financial advisor</b>${r.who?` (${escH(r.who)})`:""} on ${escH(fmtDate(r.on+"T12:00"))}.`
-    :`<b>Not yet reviewed by a financial advisor.</b> The maths is checked against published 2026 tax rates and figures, but no fee-for-service advisor has reviewed this calculator yet.`;
+    :`<b>Not yet reviewed by a financial advisor.</b> The math is checked against published 2026 tax rates and figures, but no fee-for-service advisor has reviewed this calculator yet.`;
   anchor.after(p);
 })();
