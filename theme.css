@@ -377,3 +377,10 @@ body.ed{
 .ed .btn-line{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .ed .btn-line:hover{border-color:var(--ink)}
 .ed .acct-menu .acct-link{display:block;margin:0 0 10px;font-weight:600}
+/* "More calculators" pinned to the top right of the menu; the site name and tagline get their own row */
+.ed .sitenav{position:relative}
+.ed .sitenav .brand{flex-basis:100%;margin-right:0}
+.ed .brand-tag{max-width:none;line-height:1.35}
+.ed .sitenav{padding-bottom:20px}
+.ed .sitenav a.nav-more{position:absolute;top:14px;right:max(5vw,16px);white-space:nowrap}
+@media(max-width:600px){.ed .sitenav a.nav-more{font-size:12px;padding:4px 10px;top:12px}}
