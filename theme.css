@@ -347,3 +347,7 @@ body.ed{
 
 .ed .free-tag{display:inline-block;font-family:Inter,sans-serif;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#2f5a3f;background:#E8F0EA;border:1px solid #c9dccd;border-radius:999px;padding:3px 10px;margin-bottom:8px;vertical-align:2px}
 .ed b .free-tag{margin:0 0 0 6px;font-size:10px;padding:1px 7px}
+
+/* small orange "free" under free tools in the menu */
+.ed .sitenav a.is-free{position:relative}
+.ed .sitenav a.is-free::after{content:"free";position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 2px);font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--terra,#C2571A);line-height:1}
