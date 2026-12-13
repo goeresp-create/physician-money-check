@@ -298,7 +298,7 @@ let saved=SHARED;if(!saved)try{saved=JSON.parse(localStorage.getItem("pmc-afford
 if(saved){for(const[k,v]of Object.entries(saved)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}}
 if(SHARED&&SHARED.cmpA)cmpTouched=true;
 calc();
-practiceGate({key:"afford",cases:CASES,mine:()=>myCase,
+practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ household income",x:d=>d.x,fmt:v=>v.toFixed(1)+"×"},
  options:[{v:"y",label:"Yes",cls:"y"},{v:"c",label:"Yes, but…",cls:"m"},{v:"n",label:"No",cls:"n"}],
  show:d=>({q:d.t,facts:[["Physician income",kf(d.i1)+"/yr"],["Partner income",d.i2?kf(d.i2)+"/yr":"none"],["Savings incl. down",kf(d.sav)],["Kids",d.kids==null?"not given":String(d.kids)],["Other spending",money(d.spend)+"/mo"],["Price ÷ income",d.x.toFixed(1)+"×"]],note:`Housing would cost about ${money(d.house)}/mo all-in at ${d.rate||4.2}% over ${d.am||30} years, ${Math.round(d.hs*100)}% of take-home.`+(d.notes.length?" Also: "+d.notes.join("; ")+".":"")}),
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`About ${Math.round(d.s*100)} in 100 peers would say yes: ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});

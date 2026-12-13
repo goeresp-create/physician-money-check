@@ -165,7 +165,7 @@ new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-leave",update);
 
 {const cases=PMC_POLLS.leave.cases.map(c=>Object.assign({role:"ffs",varp:.1,lag:1,prov:"ON",benw:17,top:0,rampm:2,rampp:.6,ben:Math.round(Math.min(2000,.75*c.inc/52))},c));
-practiceGate({key:"leave",cases,mine:()=>caseFrom(f,{who:"A doctor"}),
+practiceGate({key:"leave",cases,mine:()=>caseFrom(f,{who:"A doctor"}),axis:{label:"Cash saved, in months of household spending",x:c=>c.cash/c.spend,fmt:v=>v.toFixed(0)+" mo"},
  options:[{v:"y",label:"Covered",cls:"y"},{v:"c",label:"Tight",cls:"m"},{v:"n",label:"Short",cls:"n"}],
  show:c=>({q:`${c.who} taking ${c.weeks} weeks of parental leave`,facts:[["Billings",kmoney(c.inc)+"/yr"],["Fixed overhead",money(c.fixed)+"/mo"],["Leave benefit",money(c.ben)+"/wk for "+c.benw+" wks"],["Partner take-home",c.partner?money(c.partner)+"/mo":"none"],["Household spending",money(c.spend)+"/mo"],["Cash saved",kmoney(c.cash)]],note:"Fee-for-service in Ontario. Billings arrive a month late, and they ease back at 60% for 2 months."}),
  judge:c=>{const s=simulate(c);const v=s.low>=3*c.spend?"y":s.low>=0?"c":"n";

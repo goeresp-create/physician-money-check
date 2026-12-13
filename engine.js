@@ -103,15 +103,19 @@ async function getTally(tool,id){
   try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:dbHeaders()});
     const j=await r.json(); const t=j[0]||{y:0,c:0,n:0}; return {y:+t.y,c:+t.c,n:+t.n}; }catch(e){ return null; }
 }
-// Give-to-get: answer 3 example cases (on any tool) to unlock every result and the community answers for a year.
-const ACCESS_KEY="pmc-access", ACCESS_NEED=3, ACCESS_DAYS=365;
+// Give-to-get: answer 3 example cases (on any tool) to unlock every result and the community answers for 6 months.
+// Each colleague who signs up through your invite link and verifies their account adds 6 more months (up to INVITE_MAX).
+// a = {ids, at (unlock time), ref (invite code), inv (colleagues verified so far), used (verified before the current unlock)}
+const ACCESS_KEY="pmc-access", ACCESS_NEED=3, ACCESS_DAYS=182, INVITE_MAX=4;
+const bonusOf=a=>Math.max(0,Math.min(INVITE_MAX,(a.inv||0)-(a.used||0)));
+const accessEnd=a=>a.at?a.at+ACCESS_DAYS*(1+bonusOf(a))*864e5:0;
 function readAccess(){
   let a={ids:[],at:0}; try{ a=Object.assign(a,JSON.parse(localStorage.getItem(ACCESS_KEY)||"{}")); }catch(e){}
   if(!a.migrated){ // credit answers given under the old one-case-per-tool gate
     for(const k of ["afford","inc","leave","coast"]){ try{ const o=JSON.parse(localStorage.getItem("pmc-g-"+k)||"{}"); for(let i=0;i<Math.min(o.v||0,ACCESS_NEED);i++) a.ids.push(k+":prev"+i); }catch(e){} }
     a.migrated=1; if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a);
   }
-  if(a.at && !localStorage.getItem("pmc-signedin") && Date.now()-a.at>ACCESS_DAYS*864e5){ a.ids=[]; a.at=0; saveAccess(a); }   // yearly renewal
+  if(a.at && Date.now()>accessEnd(a)){ a.ids=[]; a.at=0; a.used=a.inv||0; saveAccess(a); }   // renew by answering 3 more
   return a;
 }
 function saveAccess(a){ try{ localStorage.setItem(ACCESS_KEY,JSON.stringify(a)); }catch(e){} }
@@ -133,12 +137,13 @@ function practiceGate(opts){
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
   let real=[], cur=null; const seen=new Set(st.done||[]);
   const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for a year.</span><p class="gor" hidden>or <button type="button" class="glink">sign in and submit your own case for peer review</button></p></div></div>`);
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for 6 months.</span><p class="gor" hidden>or <button type="button" class="glink">sign in and submit your own case for peer review</button></p></div></div>`);
   gateAsk(opts);
-  const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); };
+  const chart=opts.axis?peerChart(opts,()=>real):null;
+  const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
-    let h=(isReal?`<p class="small real-tag">Real case, submitted anonymously</p>`:`<p class="small">Example ${cur.idx+1} of ${opts.cases.length} (invented)</p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
+    let h=(isReal?`<p class="ctag real-tag"><b>Real case from a colleague</b><span>Submitted anonymously and reviewed before it went up. They’ll see how their peers answered.</span></p>`:`<p class="ctag cal-tag"><b>Calibration case</b><span>Invented, to help build our data. ${cur.idx+1} of ${opts.cases.length}.</span></p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
       h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell your peers what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what your peers said.`:PMC_DB.url?"Loading what your peers said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
@@ -156,7 +161,7 @@ function practiceGate(opts){
     community(id,b.dataset.v); });
   async function community(id,mine){
     if(!PMC_DB.url) return;
-    await sendVote(opts.key,id,mine); if(!hasAccess()) return; const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
+    await sendVote(opts.key,id,mine); if(chart) chart(); if(!hasAccess()) return; const t=await getTally(opts.key,id), el=$("#gcomm"); if(!el) return;
     if(!t){ el.textContent="Couldn’t load community answers right now."; return; }
     const tot=t.y+t.c+t.n;
     if(tot<MIN_SHOW){ el.textContent=`${tot} peer${tot===1?" has":"s have"} answered this case so far. The split shows once ${MIN_SHOW} have.`; return; }
@@ -167,7 +172,7 @@ function practiceGate(opts){
   // Real, approved cases go first, newest first, until this browser has answered or skipped them
   if(ASK_ON&&PMC_DB.url) fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note&order=num.desc&limit=30`,{headers:dbHeaders()})
     .then(r=>r.ok?r.json():[]).then(rows=>{ real=(Array.isArray(rows)?rows:[]).map(r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note})).filter(x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } });
-      if(real.some(x=>!seen.has(x.id)) && !card.querySelector(".reveal")) render(false); }).catch(()=>{});
+      if(real.some(x=>!seen.has(x.id)) && !card.querySelector(".reveal")) render(false); if(chart) chart(); }).catch(()=>{});
   if(opts.mine) askUI(opts);
 }
 
@@ -214,6 +219,71 @@ async function rpc(fn,body){ const r=await fetch(`${PMC_DB.url}/rest/v1/rpc/${fn
 // Second way in: signed-in people who submit their own case for peer review get access too.
 // Shown only when both sign-in (auth.js) and case submissions (ASK_ON) are on.
 function grantAccess(tag){ const a=readAccess(); for(let i=0;a.ids.length<ACCESS_NEED;i++) a.ids.push(tag+":"+i); if(!a.at) a.at=Date.now(); saveAccess(a); }
+// "How peers judged these cases": one dot per case with 5+ answers. Across: the number that drives the decision (opts.axis).
+// Up: how far peers leaned to the first answer (all first answer = 100%, all last = 0%, the middle answer counts half).
+// Colour: the calculator's verdict. Ringed: a real case from a colleague. Shown in full only once this browser has access.
+function peerChart(opts,getReal){
+  const host=document.getElementById("practice"); if(!host||!PMC_DB.url) return null;
+  const sec=document.createElement("section"); sec.className="band peer-band"; sec.id="peers";
+  const L=opts.options.map(o=>o.label);
+  sec.innerHTML=`<div class="wrap"><h2>How peers have judged these cases</h2><p class="small">Each dot is a case with at least ${MIN_SHOW} answers. Higher means more peers said “${escH(L[0])}”. The colour is what the calculator says. The most common answer isn’t necessarily the right one: it shows where people draw the line.</p><div class="peer-body"></div></div>`;
+  host.after(sec);
+  const body=sec.querySelector(".peer-body"), col={y:"#3E6B4F",c:"#D9A23B",n:"#A23B2A"};
+  let busy=false, again=false;
+  async function draw(){
+    if(busy){ again=true; return; } busy=true;
+    try{
+      if(!hasAccess()){ body.innerHTML=`<p class="peer-lock">Answer 3 cases above to see how peers have judged every case.</p>`; return; }
+      const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(opts.key)}&select=case_id,y,c,n`,{headers:dbHeaders()});
+      const rows=r.ok?await r.json():[], T=new Map(rows.map(x=>[+x.case_id,{y:+x.y,c:+x.c,n:+x.n}]));
+      const all=opts.cases.map((c,i)=>({id:i,c,real:false})).concat(getReal().map(x=>({id:x.id,c:x.c,real:true})));
+      const pts=[]; let waiting=0, votes=0;
+      for(const k of all){ const t=T.get(k.id); if(!t) continue; const n=t.y+t.c+t.n; votes+=n;
+        if(n<MIN_SHOW){ waiting++; continue; }
+        let x, v; try{ x=+opts.axis.x(k.c); v=opts.judge(k.c).v; }catch(e){ continue; } if(!isFinite(x)) continue;
+        const top=["y","c","n"].sort((a,b)=>t[b]-t[a])[0];
+        pts.push({x,lean:(t.y+t.c/2)/n,n,v,real:k.real,top,t,q:(k.real&&k.c.question)||opts.show(k.c).q}); }
+      const match=pts.filter(p=>p.top===p.v).length;
+      if(!pts.length){ body.innerHTML=`<p class="peer-lock">No case has ${MIN_SHOW} answers yet${votes?` (${votes} answer${votes>1?"s":""} so far, across ${waiting} case${waiting>1?"s":""})`:""}. The chart fills in as more peers weigh in.</p>`; return; }
+      body.innerHTML=`<div class="fig"><svg role="img" aria-label="Scatter plot of ${pts.length} cases: ${escH(opts.axis.label)} across, share of peers leaning to ${escH(L[0])} up, coloured by the calculator's verdict"></svg></div>
+        <p class="legend small">${opts.options.map(o=>`<span><i style="background:${col[o.v]}"></i>Calculator: ${escH(o.label)}</span>`).join("")}<span><i class="ring"></i>Real case from a colleague</span></p>
+        <p class="small">${pts.length} case${pts.length>1?"s":""} shown. On ${match} of them, peers’ most common answer was the same as the calculator’s.${waiting?` ${waiting} more ${waiting>1?"are":"is"} waiting for ${MIN_SHOW} answers.`:""}</p>`;
+      const svg=body.querySelector("svg"), W=svg.clientWidth||640, H=320, m={l:54,r:18,t:16,b:44};
+      let x0=Math.min(...pts.map(p=>p.x)), x1=Math.max(...pts.map(p=>p.x)); const pad=(x1-x0)*.08||Math.abs(x0)*.1||1; x0-=pad; x1+=pad;
+      const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>H-m.b-v*(H-m.t-m.b);
+      let h="";
+      for(const v of [0,.25,.5,.75,1]) h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`;
+      const nT=Math.max(3,Math.floor(W/110)); for(let i=0;i<=nT;i++){ const v=x0+(x1-x0)*i/nT; h+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle">${escH(opts.axis.fmt(v))}</text>`; }
+      h+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" class="axl">${escH(opts.axis.label)}</text>`;
+      h+=`<text x="${m.l+4}" y="${m.t+10}" class="axl">↑ more “${escH(L[0])}”</text><text x="${m.l+4}" y="${H-m.b-6}" class="axl">↓ more “${escH(L[2])}”</text>`;
+      for(const p of pts.sort((a,b)=>b.n-a.n)){ const rr=4+Math.min(8,Math.sqrt(p.n));
+        h+=`<circle cx="${X(p.x)}" cy="${Y(p.lean)}" r="${rr}" fill="${col[p.v]}" fill-opacity=".8" stroke="${p.real?"var(--ink)":"#fff"}" stroke-width="${p.real?2.5:1}"><title>${escH(p.q)}: ${p.n} answers. ${opts.options.map(o=>`${o.label} ${Math.round(p.t[o.v]/p.n*100)}%`).join(", ")}. Calculator: ${escH(opts.options.find(o=>o.v===p.v).label)}.${p.real?" Real case.":""}</title></circle>`; }
+      svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=h;
+    }catch(e){ body.innerHTML=`<p class="peer-lock">Couldn’t load peer answers right now.</p>`; }
+    finally{ busy=false; if(again){ again=false; draw(); } }
+  }
+  return draw;
+}
+// Invite a colleague (after unlocking). Their sign-in is the verification: auth.js claims the invite for a new, verified
+// account (claim_invite in invites.sql), and this browser counts the claims with invite_count. Shown only when sign-in
+// and invites are both on (INVITE_ON in auth.js).
+const fmtDate=t=>new Date(t).toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric"});
+function inviteUI(after){
+  const A=window.PMC_AUTH; if(!A||!A.invite||!PMC_DB.url||!after) { if(!inviteUI.wait){ inviteUI.wait=1; addEventListener("pmc-auth",()=>hasAccess()&&inviteUI(after)); } return; }
+  let box=after.parentNode.querySelector(".invite");
+  if(!box){ box=document.createElement("div"); box.className="invite"; after.after(box); }
+  const a=readAccess();
+  if(!a.ref){ const b=new Uint8Array(10); crypto.getRandomValues(b); a.ref=Array.from(b,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join(""); saveAccess(a); }
+  const url=location.origin+location.pathname.replace(/[^/]*$/,"")+"?invite="+a.ref, b=bonusOf(a), left=INVITE_MAX-b;
+  box.innerHTML=`<p><b>Your access runs until ${fmtDate(accessEnd(a))}.</b> ${left>0?`Invite a colleague: when they sign up through your link and verify their account, you get 6 more months${b?"":` (for up to ${INVITE_MAX} colleagues)`}.`:"You’ve had the most invite time there is. Thanks for spreading the word."}</p>`+
+    (left>0?`<div class="inv-row"><input class="share-url" readonly value="${escH(url)}" aria-label="Your invite link"><button type="button" class="inv-copy">Copy link</button>${navigator.share?`<button type="button" class="inv-share">Share</button>`:""}</div>`:"")+
+    `<p class="small">${b?`${b} colleague${b>1?"s have":" has"} joined through your link so far. `:""}Your link carries a random code, not your name. Nothing links it to your votes.</p>`;
+  const msg=`I've been using these free calculators for Canadian doctors (house, incorporation, coast FI and more). Have a look: ${url}`;
+  const cp=box.querySelector(".inv-copy"); if(cp) cp.onclick=()=>{ const i=box.querySelector("input"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand("copy")); cp.textContent="Copied"; setTimeout(()=>cp.textContent="Copy link",2000); };
+  const sh=box.querySelector(".inv-share"); if(sh) sh.onclick=()=>navigator.share({title:"Physician Money Check",text:msg,url}).catch(()=>{});
+  if(!inviteUI.asked){ inviteUI.asked=1;   // once per page: has anyone verified through this link?
+    rpc("invite_count",{p_code:a.ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); inviteUI(after); } }).catch(()=>{}); }
+}
 function gateAsk(opts){
   if(!ASK_ON||!opts.mine) return;
   const tool=$("#tool"), line=tool.querySelector(".gor");

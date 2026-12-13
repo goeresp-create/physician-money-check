@@ -196,7 +196,7 @@ new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-inc",update);
 
 {const cases=PMC_POLLS.inc.cases.map(c=>Object.assign({employee:false,ret:60,r:.04,cost:4000,draw:120000},c));
-practiceGate({key:"inc",cases,mine:()=>caseFrom(f,{who:"A doctor",draw:Math.max(roundMoney(readForm(f).draw),20000)}),
+practiceGate({key:"inc",cases,mine:()=>caseFrom(f,{who:"A doctor",draw:Math.max(roundMoney(readForm(f).draw),20000)}),axis:{label:"Net practice income left after household spending, per year",x:c=>c.bill*(1-c.ovh)-c.spend,fmt:kmoney},
  options:[{v:"y",label:"Incorporate",cls:"y"},{v:"c",label:"Marginal",cls:"m"},{v:"n",label:"Don’t bother",cls:"n"}],
  show:c=>({q:`${c.who}, age ${c.age}, fee-for-service`,facts:[["Billings",kmoney(c.bill)+"/yr"],["Overhead",pct(c.ovh)],["Net practice income",kmoney(c.bill*(1-c.ovh))+"/yr"],["Household spends",kmoney(c.spend)+"/yr"],["Years to retirement",String(c.ret-c.age)]],note:`Ontario. An accountant and lawyer would add about $4,000 a year, plus $3,000 to set up. If incorporated: salary up to the RRSP maximum, then dividends.`}),
  judge:c=>{const s=simulate(c),k=s.first.keep,d=s.end.c-s.end.u;const v=k<=0||d<0?"n":d>=75000?"y":"c";

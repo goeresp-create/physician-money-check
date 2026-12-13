@@ -230,7 +230,20 @@ body.ed{
 .ed .ask-res{font-size:13px;margin-top:6px}
 .ed .ask-done p{margin:0 0 8px}
 .ed .ask-mine{margin:10px 0 0}
-.ed .real-tag{display:inline-block;background:#FBF2EB;color:#B04B10;font-weight:600;border-radius:999px;padding:3px 10px}
+.ed .ctag{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:9px 12px;border-radius:10px;border-left:4px solid;font-size:.85rem;line-height:1.35}
+.ed .ctag b{font-size:.95rem;letter-spacing:.01em}
+.ed .ctag span{opacity:.85}
+.ed .real-tag{background:#FBF2EB;color:#8E3A0B;border-color:#C2571A}
+.ed .real-tag b::before{content:"● ";color:#C2571A}
+.ed .cal-tag{background:#F1EEE6;color:#5d5a52;border-color:#bdb6a6}
+.ed .invite{margin-top:14px;padding:12px 14px;border:1px solid var(--line,#e2dccf);border-radius:10px;background:#FBF9F4}
+.ed .invite p{margin:0 0 8px}
+.ed .inv-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ed .inv-row input{flex:1 1 220px;min-width:0}
+.ed .inv-row button{white-space:nowrap}
+.ed .inv-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#E8F0EA;border-bottom:1px solid #c9dccd;font-size:.9rem}
+.ed .inv-banner p{margin:0;flex:1 1 260px}
+.ed .inv-banner .inv-x{background:none;border:0;font-size:1.3rem;line-height:1;cursor:pointer;color:inherit}
 .ed .mycase{background:#fff;border:2px solid var(--btn);border-radius:16px;padding:16px 18px;margin-bottom:18px}
 .ed .mycase h3{margin:0 0 6px}
 .ed .mycase .vrow{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
@@ -291,3 +304,13 @@ body.ed{
 .ed .locked.asking .out>.ask{filter:none;pointer-events:auto;user-select:auto;position:relative;z-index:3}
 .ed .warn{color:var(--red,#a23b2a)}
 .ed form label[hidden]{display:none!important}
+
+/* How peers judged the cases */
+.ed .peer-band h2{margin-bottom:6px}
+.ed .peer-band .fig{margin-top:14px}
+.ed .peer-band svg{width:100%;height:320px;display:block;font-size:12px;fill:var(--mute,#6b675e)}
+.ed .peer-band svg .axl{font-size:12px;fill:var(--ink,#2b2a26)}
+.ed .peer-band .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 4px}
+.ed .peer-band .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.ed .peer-band .legend i.ring{background:transparent;border:2.5px solid var(--ink,#2b2a26);box-sizing:border-box}
+.ed .peer-lock{padding:18px;border:1px dashed var(--line,#e2dccf);border-radius:10px;text-align:center;color:var(--mute,#6b675e);margin-top:12px}

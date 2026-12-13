@@ -164,7 +164,7 @@ savingsSplit(f,"assets",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-part",update);
 
 {const cases=PMC_POLLS.part.cases.map(c=>Object.assign({stop:65,pen:25000,tax:.25,r:.04},c));
-practiceGate({key:"part",cases,mine:()=>caseFrom(f),
+practiceGate({key:"part",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in years of spending",x:c=>c.assets/c.spend,fmt:v=>v.toFixed(0)+" yrs"},
  options:[{v:"y",label:"Yes, now",cls:"y"},{v:"c",label:"Within 5 years",cls:"m"},{v:"n",label:"Not yet",cls:"n"}],
  show:c=>({q:`Age ${c.age}, wants to drop to ${fteTxt(c.fte)} FTE`,facts:[["Invested",kmoney(c.assets)],["Spending",kmoney(c.spend)+"/yr"],["Full-time billings",kmoney(c.bill)+"/yr"],["Fixed overhead",kmoney(c.fixed)+"/yr"],["Overhead that scales",Math.round(c.varoh*100)+"%"],["Retires fully at",String(c.stop)]],note:"4% return above inflation, 25% tax on investment withdrawals, $25k/yr of CPP, OAS and pension from 65. Money has to last to 95."}),
  judge:c=>{const a=analyse(c), v=a.sw===c.age?"y":a.sw!==null&&a.sw-c.age<=5?"c":"n", x=fteTxt(c.fte);

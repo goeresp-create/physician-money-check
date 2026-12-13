@@ -1,12 +1,17 @@
 // Optional sign-in (Google, Apple, Microsoft or an emailed link). Signed-out visitors keep the "answer 3 cases" access in this browser.
 // Signed-in visitors get their access, case answers and calculator inputs saved to their account
-// (public.user_state, readable and writable only by its owner), with no yearly expiry.
+// (public.user_state, readable and writable only by its owner). Access lasts 6 months, plus 6 per colleague invited.
 // Switch on only after the providers are enabled in Supabase Auth: set AUTH_ON to true,
 // and list in PROVIDERS only the ones that are set up (see auth-setup.md).
 (function(){
   const AUTH_ON=false;
   const PROVIDERS=["google","apple","azure","email"];   // azure = Microsoft
+  const INVITE_ON=false;   // "invite a colleague" (engine.js inviteUI): switch on once invites.sql has been run
   if(!AUTH_ON) return;
+  // A colleague's invite link (?invite=code): remember it until this visitor signs in, then claim it once.
+  const INV_KEY="pmcx-invite";   // not "pmc-", so it never syncs to an account
+  const qi=new URLSearchParams(location.search).get("invite");
+  if(INVITE_ON&&qi&&/^[a-z0-9]{10}$/.test(qi)){ localStorage.setItem(INV_KEY,qi); history.replaceState(null,"",location.pathname+location.hash); }
   const URL="https://hwsnjijmyajvjesegfqs.supabase.co", KEY="sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a";
   const SYNC=k=>k.startsWith("pmc-")&&k!=="pmc-signedin";
   let sb=null, user=null, timer=null, pushing=false;
@@ -30,7 +35,21 @@
     announce(()=>{});
   }
   // lets the page offer "sign in and submit your case" (engine.js gateAsk)
-  function announce(open){ window.PMC_AUTH={user,open}; dispatchEvent(new Event("pmc-auth")); }
+  function announce(open){ window.PMC_AUTH={user,open,invite:INVITE_ON}; dispatchEvent(new Event("pmc-auth")); if(!user) inviteBanner(open); }
+  function inviteBanner(open){
+    const code=localStorage.getItem(INV_KEY); if(!INVITE_ON||!code||document.querySelector(".inv-banner")) return;
+    const d=document.createElement("div"); d.className="inv-banner"; d.setAttribute("role","note");
+    d.innerHTML=`<p><b>A colleague invited you.</b> Every tool here is free. If you sign in with a new account (optional), they get 6 more months of access. Your votes stay anonymous either way.</p><button type="button" class="inv-in">Sign in</button><button type="button" class="inv-x" aria-label="Dismiss">×</button>`;
+    d.querySelector(".inv-in").onclick=()=>{ d.remove(); open(); };
+    d.querySelector(".inv-x").onclick=()=>d.remove();
+    nav.after(d);
+  }
+  async function claimInvite(){
+    const code=localStorage.getItem(INV_KEY); if(!INVITE_ON||!code) return;
+    let own=""; try{ own=JSON.parse(localStorage.getItem("pmc-access")||"{}").ref||""; }catch(e){}
+    if(code!==own){ const {error}=await sb.rpc("claim_invite",{p_code:code}); if(error) return; }   // keep it to retry later on a network error
+    localStorage.removeItem(INV_KEY);
+  }
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
   const LOGO={
@@ -60,7 +79,9 @@
   const local=()=>Object.fromEntries(Object.keys(localStorage).filter(SYNC).map(k=>[k,localStorage.getItem(k)]));
   function mergeAccess(a,b){ try{ const x=JSON.parse(a||"{}"), y=JSON.parse(b||"{}");
     const ids=[...new Set([...(x.ids||[]),...(y.ids||[])])], at=Math.min(x.at||Infinity,y.at||Infinity);
-    return JSON.stringify({ids,at:isFinite(at)?at:0,migrated:1}); }catch(e){ return a||b; } }
+    const out={ids,at:isFinite(at)?at:0,migrated:1}, ref=y.ref||x.ref;   // the account's invite code wins, so it's the same on every device
+    if(ref){ out.ref=ref; const other=y.ref&&x.ref!==y.ref; out.inv=other?(y.inv||0):Math.max(x.inv||0,y.inv||0); out.used=other?(y.used||0):Math.max(x.used||0,y.used||0); }
+    return JSON.stringify(out); }catch(e){ return a||b; } }
   async function pull(){
     const {data,error}=await sb.from("user_state").select("data").eq("user_id",user.id).maybeSingle();
     if(error) return false;
@@ -88,7 +109,7 @@
     const {data:{session}}=await sb.auth.getSession(); user=session?session.user:null; paint();
     if(user){
       localStorage.setItem("pmc-signedin","1");
-      const changed=await pull(); await push();
+      const changed=await pull(); await push(); await claimInvite();
       if(changed&&!sessionStorage.getItem("pmc-synced")){ sessionStorage.setItem("pmc-synced","1"); location.reload(); }
     }
     sb.auth.onAuthStateChange((ev,ses)=>{ if(ev==="SIGNED_IN"&&!user){ user=ses.user; location.reload(); } });

@@ -175,7 +175,7 @@ savingsSplit(f,"assets",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-coast",update);
 
 {const cases=PMC_POLLS.coast.cases.map(c=>Object.assign({fi:60,pen:25000,tax:.25,r:.04,swr:.04},c));
-practiceGate({key:"coast",cases,mine:()=>caseFrom(f),
+practiceGate({key:"coast",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in years of retirement spending",x:c=>c.assets/c.spend,fmt:v=>v.toFixed(0)+" yrs"},
  options:[{v:"y",label:"Coasting now",cls:"y"},{v:"c",label:"Within 5 years",cls:"m"},{v:"n",label:"Not yet",cls:"n"}],
  show:c=>({q:`Age ${c.age}, wants to retire at ${c.fi||60}`,facts:[["Invested",kmoney(c.assets)],["Saving per year",kmoney(c.save)],["Spending now",kmoney(c.now)+"/yr"],["Retirement spending",kmoney(c.spend)+"/yr"],["Full-time take-home",kmoney(c.take)+"/yr"]],note:"4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65."}),
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
