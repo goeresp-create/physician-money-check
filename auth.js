@@ -28,7 +28,7 @@
       return; }
     const name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||user.email||"Account";
     box.innerHTML=`<button type="button" class="acct-me" aria-haspopup="true" aria-expanded="false"><span class="acct-av">${esc(name.trim()[0]||"?").toUpperCase()}</span><span class="acct-nm">${esc(name.split(" ")[0])}</span></button>
-      <div class="acct-menu" hidden><p>Signed in as <b>${esc(user.email||name)}</b>. Your access, answers and calculator inputs are saved to your account.</p><button type="button" class="acct-out">Sign out</button></div>`;
+      <div class="acct-menu" hidden><p>Signed in as <b>${esc(user.email||name)}</b>. Your access, answers and calculator inputs are saved to your account.</p><a class="acct-link" href="account.html">My account</a><button type="button" class="acct-out">Sign out</button></div>`;
     const me=box.querySelector(".acct-me"), menu=box.querySelector(".acct-menu");
     me.onclick=()=>{ menu.hidden=!menu.hidden; me.setAttribute("aria-expanded",String(!menu.hidden)); };
     box.querySelector(".acct-out").onclick=signOut;
@@ -60,7 +60,7 @@
   function panel(){
     const oauth=PROVIDERS.filter(p=>NAME[p]).map(p=>`<button type="button" class="acct-p" data-p="${p}">${LOGO[p]}<span>Continue with ${NAME[p]}</span></button>`).join("");
     const mail=PROVIDERS.includes("email")?`${oauth?`<p class="acct-or"><span>or</span></p>`:""}<form class="acct-mail"><label><span>Email</span><input type="email" required autocomplete="email" placeholder="you@example.com"></label><button type="submit">Email me a sign-in link</button><p class="acct-msg small" aria-live="polite"></p></form>`:"";
-    return `<div class="acct-menu acct-login" hidden><p class="acct-h"><b>Sign in</b> to keep your access, answers and inputs on every device. Optional, and your votes stay anonymous.</p>${oauth}${mail}</div>`;
+    return `<div class="acct-menu acct-login" hidden><p class="acct-h"><b>Sign in</b> to keep your access, answers and inputs on every device. Optional, and your votes stay anonymous.</p>${oauth}${mail}<p class="small"><a href="account.html">What’s saved on this browser</a></p></div>`;
   }
   const back=()=>location.href.split("#")[0];
   function signIn(p){ sb.auth.signInWithOAuth({provider:p,options:Object.assign({redirectTo:back()},p==="azure"?{scopes:"email"}:{})}); }

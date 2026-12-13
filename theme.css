@@ -362,3 +362,18 @@ body.ed{
 .ed .submit-case{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:16px 0 4px;padding:14px 22px;border:0;border-radius:12px;background:#A4481A;color:#fff;font:600 18px/1.2 Inter,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(164,72,26,.25)}
 .ed .submit-case span{font-weight:400;font-size:13px;opacity:.9}
 .ed .submit-case:hover{background:#8A3D14}
+
+/* My account page */
+.ed .acct-page{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:16px;margin-bottom:18px}
+.ed .acct-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.ed .acct-card h2{font-size:22px;margin:0 0 10px}
+.ed .acct-card p{margin:0 0 10px}
+.ed .acct-card .big{font-size:18px}
+.ed .a-list{list-style:none;padding:0;margin:0 0 12px}
+.ed .a-list li{padding:8px 0;border-top:1px solid var(--line)}
+.ed .a-list li span{display:block;font-size:13px;color:var(--mute)}
+.ed .btn-solid,.ed .btn-line{font:600 15px Inter,sans-serif;border-radius:9px;padding:10px 16px;cursor:pointer}
+.ed .btn-solid{background:var(--green);color:#fff;border:0}
+.ed .btn-line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.ed .btn-line:hover{border-color:var(--ink)}
+.ed .acct-menu .acct-link{display:block;margin:0 0 10px;font-weight:600}

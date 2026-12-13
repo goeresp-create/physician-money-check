@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>My account · Physician Money Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="tools.css?v=20261213o">
+<link rel="stylesheet" href="theme.css?v=20261213o">
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
+.tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.tools a:hover,.tools a:focus-visible{border-color:var(--green);outline:none}
+.tools b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:500;margin-bottom:6px}
+.tools span{font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body class="ed">
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">The money questions doctors ask most. Free calculators and crowd-sourced answers for Canadian doctors and other high-income professionals.</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More</a></nav>
+<header class="band" style="padding-bottom:6px">
+  <div class="wrap">
+    <h1>My account</h1>
+    <p class="lede">Your access, the cases you’ve sent for peer review, and what this site remembers about you.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap acct-page">
+    <section class="acct-card" id="a-sign"></section>
+    <section class="acct-card" id="a-access"></section>
+    <section class="acct-card" id="a-cases"></section>
+    <section class="acct-card" id="a-inputs"></section>
+  </div>
+  <div class="wrap"><p class="small">Everything here comes from this browser or your own account. See <a href="about.html">About</a> for what we collect and what we don’t.</p></div>
+</main>
+<footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
+<script src="engine.js?v=20261213o"></script>
+<script>
+{
+// "My account": everything here is read from this browser (and, when signed in, from the account it syncs with).
+const TOOLS={afford:["index.html","Can I afford this house?"],inc:["incorporate.html","Should I incorporate?"],leave:["leave.html","Parental leave"],coast:["coastfi.html","Coast FI"],part:["parttime.html","Part-time FI"]};
+const INPUTS={"pmc-afford":"index.html","pmc-inc":"incorporate.html","pmc-leave":"leave.html","pmc-coast":"coastfi.html","pmc-part":"parttime.html","pmc-tax":"tax.html","pmc-shift":"shift.html","pmc-donate":"donate.html","pmc-saldiv":"salary-dividend.html","pmc-fees":"fees.html","pmc-loc":"loc.html","pmc-resp":"resp.html","pmc-draw":"drawdown.html"};
+const NAME={"index.html":"Can I afford this house?","incorporate.html":"Should I incorporate?","leave.html":"Parental leave","coastfi.html":"Coast FI","parttime.html":"Part-time FI","tax.html":"Tax owed","shift.html":"Extra shift","donate.html":"Donation","salary-dividend.html":"Salary or dividends","fees.html":"Fees","loc.html":"Line of credit","resp.html":"RESP","drawdown.html":"Drawdown"};
+
+function signPart(){
+  const el=$("#a-sign"), A=window.PMC_AUTH;
+  if(!A){ el.innerHTML=`<h2>Sign-in</h2><p>Sign-in isn’t open yet. Until it is, everything on this page is kept on this browser only, and you don’t need an account for anything.</p>`; return; }
+  if(A.user){ const u=A.user, nm=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||"";
+    el.innerHTML=`<h2>Signed in</h2><p>${nm?`<b>${escH(nm)}</b><br>`:""}${escH(u.email||"")}</p><p class="small">Your access, case answers and calculator inputs are saved to your account, so they follow you to any device. Your votes are never linked to it.</p><button type="button" class="btn-line" id="a-out">Sign out</button>`;
+    $("#a-out").onclick=()=>{ const b=document.querySelector(".acct-out"); if(b) b.click(); };
+  } else {
+    el.innerHTML=`<h2>Not signed in</h2><p>Sign in (optional) to keep your access, answers and inputs on every device. Your votes stay anonymous either way.</p><button type="button" class="btn-solid" id="a-in">Sign in</button>`;
+    $("#a-in").onclick=()=>{ A.open(); scrollTo({top:0,behavior:"smooth"}); };
+  }
+}
+function accessPart(){
+  const a=readAccess(), n=Math.min(a.ids.length,ACCESS_NEED), el=$("#a-access");
+  if(n>=ACCESS_NEED){
+    el.innerHTML=`<h2>Access</h2><p class="big">Unlocked until <b>${fmtDate(accessEnd(a))}</b></p><p class="small">Every result and the community answers on all tools. When it runs out, answer 3 more cases to renew.</p><div id="a-inv"></div>`;
+    inviteUI($("#a-inv"));
+  } else {
+    el.innerHTML=`<h2>Access</h2><p>${progressHTML()}</p><p>Answer ${ACCESS_NEED-n} more example case${ACCESS_NEED-n>1?"s":""} on any of these to unlock every result for 6 months:</p><ul class="a-list">`+Object.values(TOOLS).map(t=>`<li><a href="${t[0]}#practice">${t[1]}</a></li>`).join("")+`</ul>`;
+  }
+}
+function casesPart(){
+  const L=myCases(), el=$("#a-cases");
+  el.innerHTML=`<h2>Your cases</h2>`+(L.length
+    ?`<p class="small">Cases you sent for peer review from this browser${window.PMC_AUTH&&PMC_AUTH.user?" or account":""}. Only you have these links.</p><ul class="a-list">`+L.slice().reverse().map(m=>{ const t=TOOLS[m.tool]||["index.html",m.tool];
+      return `<li><a href="${t[0]}#mycase=${encodeURIComponent(m.token)}">${escH(t[1])}</a><span>${m.at?"sent "+fmtDate(m.at):""} · status, peer votes and notes</span></li>`; }).join("")+`</ul>`
+    :`<p>You haven’t sent a case for peer review yet.${ASK_ON?` Use <b>Submit my case for peer review</b> at the top of any of the five locked tools.`:` Sending your own case is coming soon.`}</p>`);
+}
+function inputsPart(){
+  const el=$("#a-inputs"), keys=Object.keys(INPUTS).filter(k=>localStorage.getItem(k)!==null);
+  el.innerHTML=`<h2>Saved calculator inputs</h2>`+(keys.length
+    ?`<p class="small">Each calculator remembers what you last typed, here in your browser. We never see these numbers${window.PMC_AUTH&&PMC_AUTH.user?" (except as part of your private account copy)":""}.</p><ul class="a-list">`+keys.map(k=>`<li><a href="${INPUTS[k]}">${NAME[INPUTS[k]]}</a></li>`).join("")+`</ul><button type="button" class="btn-line" id="a-clear">Clear saved inputs on this browser</button>`
+    :`<p>None yet. Each calculator remembers what you last typed, here in your browser.</p>`);
+  const c=$("#a-clear"); if(c) c.onclick=()=>{ if(!confirm("Clear the inputs every calculator remembers on this browser? Your access and cases stay.")) return; keys.forEach(k=>localStorage.removeItem(k)); inputsPart(); };
+}
+function all(){ signPart(); accessPart(); casesPart(); inputsPart(); }
+all(); addEventListener("pmc-auth",all);
+}
+</script>
+<script src="feedback.js?v=20261213o" defer></script>
+<script src="sponsor.js?v=20261213o" defer></script>
+<script src="auth.js?v=20261213o" defer></script>
+</body>
+</html>
