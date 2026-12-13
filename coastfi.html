@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
 <link rel="stylesheet" href="tools.css?v=20261214b">
 <link rel="stylesheet" href="theme.css?v=20261214b">
-<link rel="stylesheet" href="coast.css?v=20261214b">
+<link rel="stylesheet" href="coast.css?v=20261214c">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
@@ -140,8 +140,8 @@ function update(){
   $("#fiA").textContent="age "+v.fi; $("#fin").textContent=kmoney(s.FI);
   $("#finS").textContent=`${money(s.gross)}/yr before tax`+(s.bridge?`, incl. ${kmoney(s.bridge)} to bridge to 65`:"");
   $("#cn").textContent=kmoney(nowNeed); $("#cnS").textContent=`You have ${Math.round(share*100)}% of it`;
-  $("#fte").textContent=short?"Full-time isn’t enough":"About "+fte.toFixed(2)+" FTE";
-  $("#fteS").textContent=short?`Full-time take-home of ${money(v.take)} is less than ${money(v.now)} of spending`:`Roughly enough to cover ${money(v.now)} of spending`;
+  $("#fte").textContent=short?"Not enough":fte.toFixed(2)+" FTE";
+  $("#fteS").textContent=short?`Even full-time, take-home of ${money(v.take)} is less than ${money(v.now)} of spending`:`About enough to cover ${money(v.now)} of spending`;
   $("#full").textContent=s.fullAge?("age "+s.fullAge):"after 90";
   let cls,num,word,msg;
   if(s.coast===v.age){cls="";num="Now";word="You’re coasting";msg=`At ${(v.r*100).toFixed(2).replace(/\.?0+$/,"")}% a year above inflation, what you have would grow to ${kmoney(s.FI)} by ${v.fi} without another dollar saved. `+(short?`But your full-time take-home doesn’t cover today’s spending, so you can’t cut back yet.`:`You could drop to roughly ${fte.toFixed(1)} FTE and still cover today’s spending.`);}
