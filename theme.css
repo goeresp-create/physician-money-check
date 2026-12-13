@@ -355,3 +355,5 @@ body.ed{
 .ed .sitenav a.nav-more{color:#A4481A;font-weight:600;border:1px solid #E3B79C;background:#FBEFE6;border-radius:999px;padding:4px 12px}
 .ed .sitenav a.nav-more:hover{background:#F6E0D0;color:#7E3510}
 .ed .sitenav a.nav-more[aria-current=page]{background:#A4481A;color:#fff;border-color:#A4481A}
+/* the tagline sits on its own line under the site name */
+.ed .sitenav .brand{flex-direction:column;align-items:flex-start;gap:2px}
