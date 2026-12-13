@@ -379,7 +379,7 @@ function inviteUI(after){
     `<p class="small">${b?`${b} colleague${b>1?"s have":" has"} joined through your link so far. `:""}Your link carries a random code, not your name. Nothing links it to your votes.</p>`;
   const msg=`I've been using these free calculators for Canadian doctors (house, incorporation, coast FI and more). Have a look: ${url}`;
   const cp=box.querySelector(".inv-copy"); if(cp) cp.onclick=()=>{ const i=box.querySelector("input"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand("copy")); cp.textContent="Copied"; setTimeout(()=>cp.textContent="Copy link",2000); };
-  const sh=box.querySelector(".inv-share"); if(sh) sh.onclick=()=>navigator.share({title:"Physician Money Check",text:msg,url}).catch(()=>{});
+  const sh=box.querySelector(".inv-share"); if(sh) sh.onclick=()=>navigator.share({title:"mathMD",text:msg,url}).catch(()=>{});
   if(!inviteUI.asked){ inviteUI.asked=1;   // once per page: has anyone verified through this link?
     rpc("invite_count",{p_code:a.ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); inviteUI(after); } }).catch(()=>{}); }
 }
