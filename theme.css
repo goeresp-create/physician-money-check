@@ -350,4 +350,4 @@ body.ed{
 
 /* small orange "free" under free tools in the menu */
 .ed .sitenav a.is-free{position:relative}
-.ed .sitenav a.is-free::after{content:"free";position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 2px);font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--terra,#C2571A);line-height:1}
+.ed .sitenav a.is-free::after{content:"FREE";position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--terra,#C2571A);line-height:1}
