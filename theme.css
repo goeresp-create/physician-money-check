@@ -334,3 +334,13 @@ body.ed{
 .ed .ret-picks button{font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .ed .ret-picks button small{opacity:.7}
 .ed .ret-picks button:hover{border-color:var(--green)}
+/* Travel partner card */
+.ed .travel-band{padding-top:18px;padding-bottom:18px}
+.ed .tr-card{display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#FBF9F4;position:relative}
+.ed .tr-body{flex:1 1 260px}
+.ed .tr-h{font-family:"Playfair Display",serif;font-weight:600;font-size:1.1rem;margin:0 0 2px}
+.ed .tr-body .small{margin:0}
+.ed .tr-links{display:flex;gap:8px;flex-wrap:wrap}
+.ed .tr-btn{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--btn,#2f5a3f);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem}
+.ed .tr-btn:hover{filter:brightness(1.1)}
+.ed .tr-tag{position:absolute;top:8px;right:10px;text-decoration:none}

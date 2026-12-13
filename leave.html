@@ -93,7 +93,7 @@
 <script src="cases.js"></script>
 <script>
 const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
-const PROV={ON:{h:"Ontario: 75% of weekly billings, max $2,000/wk."},BC:{h:"BC: up to $1,300/wk for 17 weeks."},X:{h:"Enter your program’s weekly amount."}};
+const LEAVE_PROV={ON:{h:"Ontario: 75% of weekly billings, max $2,000/wk."},BC:{h:"BC: up to $1,300/wk for 17 weeks."},X:{h:"Enter your program’s weekly amount."}};
 function autoBenefit(){
   const v=readForm(f);
   if(v.role==="ffs"){
@@ -137,7 +137,7 @@ function update(){
   document.querySelectorAll(".ffs").forEach(e=>e.hidden=!ffs); document.querySelectorAll(".emp").forEach(e=>e.hidden=ffs);
   $("#incL").textContent=ffs?"Gross billings per year":"Salary per year";
   $("#benL").textContent=ffs?"Leave benefit per week":"EI per week";
-  $("#benH").textContent=ffs?PROV[v.prov].h:`EI: 55%, max about $${EI_MAX}/wk (2026).`;
+  $("#benH").textContent=ffs?LEAVE_PROV[v.prov].h:`EI: 55%, max about $${EI_MAX}/wk (2026).`;
   const s=simulate(v), monthsCover=s.low/Math.max(1,v.spend);
   let cls,word,msg;
   if(s.low>=3*v.spend){cls="";word="Covered";msg=`Your cash never drops below ${money(s.low)}, about ${monthsCover.toFixed(1)} months of spending.`;}
@@ -173,6 +173,7 @@ practiceGate({key:"leave",cases,mine:()=>caseFrom(f,{who:"A doctor"}),axis:{labe
 </script>
 <script src="feedback.js" defer></script>
 <script src="sponsor.js" defer></script>
+<script src="travel.js" defer></script>
 <script src="auth.js" defer></script>
 </body>
 </html>
