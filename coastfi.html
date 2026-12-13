@@ -23,12 +23,12 @@
 <meta name="claude:search" content="A Coast FI calculator for Canadian doctors. Enter investments, savings and retirement spending to see your FI number, the coast number today, the age you can stop saving, and how much part-time work covers your spending, with a chart against the coast line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261213j">
-<link rel="stylesheet" href="theme.css?v=20261213j">
-<link rel="stylesheet" href="coast.css?v=20261213j">
+<link rel="stylesheet" href="tools.css?v=20261213k">
+<link rel="stylesheet" href="theme.css?v=20261213k">
+<link rel="stylesheet" href="coast.css?v=20261213k">
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html">Other</a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More</a></nav>
 <header class="band hero">
   <div class="wrap">
     <h1>When can I coast?</h1>
@@ -109,8 +109,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261213j"></script>
-<script src="cases.js?v=20261213j"></script>
+<script src="engine.js?v=20261213k"></script>
+<script src="cases.js?v=20261213k"></script>
 <script>
 const f=$("#f"); returnBox(f);
 const P={early:{age:33,fi:60,assets:150000,save:80000,now:140000,spend:120000,pen:25000,take:230000,tax:"0.25",r:"0.04",swr:"0.04"},
@@ -181,8 +181,8 @@ practiceGate({key:"coast",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in y
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
   return {v,text:s.coast===null?`They won’t cross the coast line before 60 at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
 </script>
-<script src="feedback.js?v=20261213j" defer></script>
-<script src="sponsor.js?v=20261213j" defer></script>
-<script src="auth.js?v=20261213j" defer></script>
+<script src="feedback.js?v=20261213k" defer></script>
+<script src="sponsor.js?v=20261213k" defer></script>
+<script src="auth.js?v=20261213k" defer></script>
 </body>
 </html>

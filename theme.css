@@ -351,3 +351,7 @@ body.ed{
 /* small orange "free" under free tools in the menu */
 .ed .sitenav a.is-free{position:relative}
 .ed .sitenav a.is-free::after{content:"FREE";position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--terra,#C2571A);line-height:1}
+/* "More" in the menu: a small terracotta pill so it stands out */
+.ed .sitenav a.nav-more{color:#A4481A;font-weight:600;border:1px solid #E3B79C;background:#FBEFE6;border-radius:999px;padding:4px 12px}
+.ed .sitenav a.nav-more:hover{background:#F6E0D0;color:#7E3510}
+.ed .sitenav a.nav-more[aria-current=page]{background:#A4481A;color:#fff;border-color:#A4481A}
