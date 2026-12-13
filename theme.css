@@ -314,3 +314,6 @@ body.ed{
 .ed .peer-band .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .ed .peer-band .legend i.ring{background:transparent;border:2.5px solid var(--ink,#2b2a26);box-sizing:border-box}
 .ed .peer-lock{padding:18px;border:1px dashed var(--line,#e2dccf);border-radius:10px;text-align:center;color:var(--mute,#6b675e);margin-top:12px}
+.ed .review{font-size:.82rem;line-height:1.4;margin:6px 0 12px;padding:6px 10px;border-radius:8px;display:inline-block;max-width:60ch}
+.ed .review.todo{background:#F1EEE6;color:#5d5a52}
+.ed .review.done{background:#E8F0EA;color:#2f5a3f}

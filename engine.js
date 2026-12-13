@@ -385,3 +385,16 @@ function shareUI(after){
     n.querySelector(".sn-keep").onclick=()=>{ SHARED=null; PMC_SHARE.keep(); history.replaceState(null,"",location.pathname+location.search); n.remove(); };
   }
 }
+
+// Advisor review status, shown under each calculator's intro. Set a page to {on:"2027-01-15"} (and optionally who:"…")
+// once a fee-for-service financial advisor has checked it. Until then the page says plainly that it hasn't been reviewed.
+const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
+  "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"shift.html":null};
+(function(){
+  const page=location.pathname.split("/").pop()||"index.html"; if(!(page in REVIEW)) return;
+  const anchor=document.querySelector("h1~.lede")||document.querySelector("h1"); if(!anchor) return;
+  const r=REVIEW[page], p=document.createElement("p"); p.className="review "+(r?"done":"todo");
+  p.innerHTML=r?`<b>✓ Reviewed by a fee-for-service financial advisor</b>${r.who?` (${escH(r.who)})`:""} on ${escH(fmtDate(r.on+"T12:00"))}.`
+    :`<b>Not yet reviewed by a financial advisor.</b> The maths is checked against published 2026 tax rates and figures, but no fee-for-service advisor has reviewed this calculator yet.`;
+  anchor.after(p);
+})();
