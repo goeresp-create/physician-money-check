@@ -463,6 +463,9 @@ function shareUI(after){
 
 // Advisor review status, shown under each calculator's intro. Set a page to {on:"2027-01-15"} (and optionally who:"…")
 // once a fee-for-service financial advisor has checked it. Until then the page says plainly that it hasn't been reviewed.
+// Tools that are always open (no "answer 3 cases" gate). The house, incorporation, parental leave, Coast FI and Part-time FI
+// results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
+const FREE_TOOLS=["tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html"];
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
   "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null};
 (function(){
@@ -472,4 +475,5 @@ const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coast
   p.innerHTML=r?`<b>✓ Reviewed by a fee-for-service financial advisor</b>${r.who?` (${escH(r.who)})`:""} on ${escH(fmtDate(r.on+"T12:00"))}.`
     :`<b>Not yet reviewed by a financial advisor.</b> The math is checked against published 2026 tax rates and figures, but no fee-for-service advisor has reviewed this calculator yet.`;
   anchor.after(p);
+  if(FREE_TOOLS.includes(page)){ const h=document.querySelector("h1"); if(h) h.insertAdjacentHTML("beforebegin",`<span class="free-tag">Free to use</span>`); }
 })();

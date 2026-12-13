@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A 2026 tax calculator for incorporated Canadian physicians in every province and territory. Enter salary, dividends, RRSP contribution and income kept in the professional corporation to see federal and provincial personal tax, CPP, corporate tax and the small business deduction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tools.css?v=20261213d">
+<link rel="stylesheet" href="theme.css?v=20261213d">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html">Extra shift</a><a href="tax.html" aria-current="page">Tax owed</a><a href="other.html">Other</a></nav>
@@ -38,14 +38,18 @@
   <div class="wrap tool">
     <div>
       <form id="f" autocomplete="off">
-        <label class="full"><span>Province or territory</span><select name="prov">
+        <label class="full"><span>Province you live in</span><select name="prov">
           <option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON" selected>Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option>
         </select></label>
         <label><span>Salary from your corporation</span><input name="sal" type="number" inputmode="decimal" step="5000" value="180000"><span class="hint">T4 income for 2026.</span></label>
         <label><span>Dividends from your corporation</span><input name="div" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Non-eligible (the usual kind).</span></label>
         <label><span>Other income</span><input name="oth" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Hospital pay, stipends, interest.</span></label>
         <label><span>RRSP contribution you’ll deduct</span><input name="rrsp" type="number" inputmode="decimal" step="1000" value="30000"><span class="hint" id="rrh">Up to your RRSP room.</span></label>
-        <label class="full"><span>Income left in your corporation, before corporate tax</span><input name="ret" type="number" inputmode="decimal" step="10000" value="200000"><span class="hint">Practice income after overhead, your salary and the corporation’s share of CPP.</span></label>
+        <label class="full"><span>This year’s retained earnings, after expenses</span><input name="ret" type="number" inputmode="decimal" step="10000" value="200000"><span class="hint">What the corporation keeps from this year’s practice income, before corporate tax: after overhead, your salary and its share of your CPP.</span></label>
+        <label><span>Province where your corporation is registered</span><select name="cprov"><option value="same" selected>Same as where I live</option>
+          <option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON">Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option>
+        </select><span class="hint">Strictly, where it has its practice (permanent establishment).</span></label>
+        <label><span>Corporate investment income last year (if known)</span><input name="pas" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Interest, dividends and taxable capital gains in the corporation in 2025. Over $50,000 shrinks the small business limit.</span></label>
       </form>
       <p class="note" id="pnote">2026 rates. One shareholder, a calendar-year corporation, active business income only.</p>
     </div>
@@ -63,13 +67,13 @@
       <li><b>Personal tax:</b> 2026 federal and provincial brackets, basic personal amounts and, in Ontario, the surtax, tax reduction and health premium. Dividends are grossed up 15% and get the federal and provincial dividend tax credits. Your RRSP contribution and the enhanced part of your CPP are deducted; the base CPP earns a credit. Quebec’s federal tax is cut 16.5% by the Quebec abatement.</li>
       <li><b>CPP:</b> 5.95% of salary between $3,500 and $74,600, plus 4% up to $85,000, paid by you and again by your corporation. It buys a pension, so it’s shown apart from tax. As a shareholder with over 40% of the shares, you don’t pay EI.</li>
       <li><b>Corporate tax:</b> federal 9% on the first $500,000 of active business income (the small business deduction), 15% above. Provincial small business and general rates on top. The “small business deduction saves” line is the difference from the general rates.</li>
-      <li>Simplified: other credits (Canada employment amount, medical, tuition, children) aren’t counted. The $500,000 limit is assumed to be all yours: it’s shared with associated corporations and shrinks once the corporation earns over $50,000 of investment income in a year. Investment income in the corporation is taxed differently and isn’t included. Quebec uses CPP rates in place of QPP, and the Quebec small business rate needs 5,500 paid hours a year.</li>
+      <li>Simplified: other credits (Canada employment amount, medical, tuition, children) aren’t counted. The small business limit is assumed to be all yours (it’s shared with associated corporations). Last year’s investment income over $50,000 shrinks the federal limit by $5 per $1, to nothing at $150,000; the provinces follow, except Ontario and New Brunswick, and provinces with a higher limit are reduced in the same proportion here. Investment income in the corporation is taxed differently and isn’t included. Quebec uses CPP rates in place of QPP, and the Quebec small business rate needs 5,500 paid hours a year.</li>
       <li>Sources: CRA 2026 rates and payroll formulas, and the KPMG and EY 2026 tax tables. Checked against each province’s published 2026 top marginal rates.</li>
     </ul>
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js"></script>
+<script src="engine.js?v=20261213d"></script>
 <script>
 const f=$("#f");
 const FED_LIM=500000, FED_SB=.09, FED_GEN=.15;
@@ -81,14 +85,20 @@ function personal(P,v){
   const d=provDetail(P,inc,v.div,0,c.credit);
   return Object.assign(d,{cpp:c.total,inc,tax:d.fed+d.prov+d.health});
 }
-function corp(P,t){
-  const lim=P.lim||500000, fed=FED_SB*Math.min(t,FED_LIM)+FED_GEN*Math.max(0,t-FED_LIM), pr=P.sbd*Math.min(t,lim)+P.gen*Math.max(0,t-lim);
-  const sbd=(FED_GEN-FED_SB)*Math.min(t,FED_LIM)+(P.gen-P.sbd)*Math.min(t,lim);
-  return {fed,prov:pr,tax:fed+pr,sbd};
+// Passive income grind: the federal limit drops $5 for every $1 of last year's investment income over $50,000 (gone at $150,000).
+// Provinces follow it, except Ontario and New Brunswick (KPMG, Small Business Income Thresholds for 2026).
+// Provinces with a higher limit are reduced in the same proportion (a simplification).
+const NO_GRIND={ON:1,NB:1};
+function corp(P,key,t,pas){
+  const keep=Math.max(0,1-Math.max(0,pas-50000)/100000), fl=FED_LIM*keep, pl=(P.lim||500000)*(NO_GRIND[key]?1:keep);
+  const fed=FED_SB*Math.min(t,fl)+FED_GEN*Math.max(0,t-fl), pr=P.sbd*Math.min(t,pl)+P.gen*Math.max(0,t-pl);
+  const sbd=(FED_GEN-FED_SB)*Math.min(t,fl)+(P.gen-P.sbd)*Math.min(t,pl);
+  return {fed,prov:pr,tax:fed+pr,sbd,fl,pl,lost:(FED_GEN-FED_SB)*Math.min(t,FED_LIM)+(P.gen-P.sbd)*Math.min(t,P.lim||500000)-sbd};
 }
 function update(){
-  const v=readForm(f); for(const k of ["sal","div","oth","rrsp","ret"]) v[k]=Math.max(0,+v[k]||0);
-  const P=PROV[v.prov], name=NAMES[v.prov], p=personal(P,v), c=corp(P,v.ret);
+  const v=readForm(f); for(const k of ["sal","div","oth","rrsp","ret","pas"]) v[k]=Math.max(0,+v[k]||0);
+  const ck=v.cprov&&v.cprov!=="same"?v.cprov:v.prov, CP=PROV[ck], cname=NAMES[ck];
+  const P=PROV[v.prov], name=NAMES[v.prov], p=personal(P,v), c=corp(CP,ck,v.ret,v.pas);
   const er=cppEe(v.sal).total, total=p.tax+c.tax;
   const mS=(personal(P,{...v,oth:v.oth+1000}).tax-p.tax)/1000, mD=(personal(P,{...v,div:v.div+1000}).tax-p.tax)/1000;
   const gross=v.sal+v.div+v.oth, row=(l,x,cls)=>`<tr${cls?` class="${cls}"`:""}><td>${l}</td><td class="num">${x}</td></tr>`;
@@ -96,8 +106,8 @@ function update(){
     row("Federal tax",money(p.fed))+row(`${name} tax`+(p.sur?` (incl. ${money(p.sur)} surtax)`:""),money(p.prov))+(p.health?row("Ontario health premium",money(p.health)):"")+
     row("<b>Personal income tax</b>",`<b>${money(p.tax)}</b>`,"best")+row("Your CPP contributions",money(p.cpp))+
     row("Left after tax and CPP",money(gross-p.tax-p.cpp));
-  $("#tc").innerHTML=row("Taxable income left in the corporation",money(v.ret))+row("Federal corporate tax",money(c.fed))+row(`${name} corporate tax`,money(c.prov))+
-    row("<b>Corporate tax</b>",`<b>${money(c.tax)}</b>`,"best")+(v.ret?row("Small business deduction saves",money(c.sbd)):"")+
+  $("#tc").innerHTML=row("Taxable income left in the corporation",money(v.ret))+row("Federal corporate tax",money(c.fed))+row(`${cname} corporate tax`,money(c.prov))+
+    row("<b>Corporate tax</b>",`<b>${money(c.tax)}</b>`,"best")+(v.ret?row("Small business deduction saves",money(c.sbd)):"")+(c.lost>0.5?row("Lost to the investment income grind",money(c.lost)):"")+
     row("Corporation’s share of your CPP",money(er))+row("Kept in the corporation after tax",money(v.ret-c.tax));
   $("#vd").className="verdict"; $("#vnum").textContent=money(total);
   $("#vt").textContent="Total 2026 income tax";
@@ -107,14 +117,16 @@ function update(){
   const room=Math.min(T.rrspMax,.18*v.sal);
   $("#rrh").innerHTML=v.rrsp>T.rrspMax?`<span class="warn">More than the 2026 limit of ${money(T.rrspMax)}: only fits if you have unused room from earlier years.</span>`:
     v.rrsp>room?`<span class="warn">Your room comes from last year’s salary: 18% of it, up to ${money(T.rrspMax)}, plus unused room from earlier years.</span>`:"Up to your RRSP room.";
-  const L=P.lim||500000;
-  $("#cap").textContent=v.ret>Math.min(L,FED_LIM)?(L===FED_LIM?`Above the ${money(FED_LIM)} small business limit, the rest is taxed at the general rates.`:`Above ${money(FED_LIM)} the federal general rate applies${v.ret>L?`, and above ${name}’s ${money(L)} limit its general rate too`:`; ${name}’s small business limit is ${money(L)}`}.`):"";
-  $("#pnote").textContent=`2026 ${name} rates. One shareholder, a calendar-year corporation, active business income only.`+(v.prov==="ON"?" Ontario’s small business rate drops from 3.2% to 2.2% on July 1, 2026, so 2.7% for the year.":"")+(v.prov==="QC"?" Quebec’s small business rate needs 5,500 paid hours a year; QPP is treated as CPP.":"");
+  const g=v.pas>50000?(v.pas>=150000?`With ${money(v.pas)} of investment income last year, the federal small business limit is gone`:`With ${money(v.pas)} of investment income last year, the federal small business limit shrinks to ${money(c.fl)}`)+(NO_GRIND[ck]?`; ${cname} doesn’t apply this cut, so its own ${money(c.pl)} limit stays.`:c.pl<1?`, and so is ${cname}’s.`:`, and ${cname}’s to ${money(c.pl)}.`):"";
+  const fedTxt=c.fl<1?" The federal general rate applies to all of it":` Above ${money(c.fl)} the federal general rate applies`;
+  const over=v.ret>Math.min(c.fl,c.pl)?(c.fl===c.pl&&c.fl>=1?` Above ${money(c.fl)}, the rest is taxed at the general rates.`:fedTxt+(v.ret>c.pl?`${c.pl<1?`, and ${cname}’s general rate too`:`, and above ${money(c.pl)} ${cname}’s general rate`}.`:".")):"";
+  $("#cap").textContent=(g+over).trim();
+  $("#pnote").textContent=`2026 ${name} rates`+(ck!==v.prov?`, ${cname} corporate rates`:"")+`. One shareholder, a calendar-year corporation, active business income only.`+(ck==="ON"?" Ontario’s small business rate drops from 3.2% to 2.2% on July 1, 2026, so 2.7% for the year.":"")+(ck==="QC"?" Quebec’s small business rate needs 5,500 paid hours a year.":"")+(v.prov==="QC"?" QPP is treated as CPP.":"");
 }
 persist(f,"pmc-tax",update);
 </script>
-<script src="feedback.js" defer></script>
-<script src="sponsor.js" defer></script>
-<script src="auth.js" defer></script>
+<script src="feedback.js?v=20261213d" defer></script>
+<script src="sponsor.js?v=20261213d" defer></script>
+<script src="auth.js?v=20261213d" defer></script>
 </body>
 </html>
