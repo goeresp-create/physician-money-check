@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A parental leave cash-flow planner for Canadian physicians and residents. Enter billings, overhead, benefits and household spending to see cash in the bank month by month through leave and the return to work, with a verdict of covered, tight or short.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261213f">
-<link rel="stylesheet" href="theme.css?v=20261213f">
+<link rel="stylesheet" href="tools.css?v=20261213g">
+<link rel="stylesheet" href="theme.css?v=20261213g">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html" aria-current="page">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html">Other</a></nav>
@@ -89,8 +89,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261213f"></script>
-<script src="cases.js?v=20261213f"></script>
+<script src="engine.js?v=20261213g"></script>
+<script src="cases.js?v=20261213g"></script>
 <script>
 const f=$("#f"), EI_MAX=Math.round(68900*.55/52);
 const LEAVE_PROV={ON:{h:"Ontario: 75% of weekly billings, max $2,000/wk."},BC:{h:"BC: up to $1,300/wk for 17 weeks."},X:{h:"Enter your program’s weekly amount."}};
@@ -171,9 +171,9 @@ practiceGate({key:"leave",cases,mine:()=>caseFrom(f,{who:"A doctor"}),axis:{labe
  judge:c=>{const s=simulate(c);const v=s.low>=3*c.spend?"y":s.low>=0?"c":"n";
   return {v,text:`Their cash bottoms out at ${money(s.low)} in month ${s.lowT}.`};}});}
 </script>
-<script src="feedback.js?v=20261213f" defer></script>
-<script src="sponsor.js?v=20261213f" defer></script>
-<script src="travel.js?v=20261213f" defer></script>
-<script src="auth.js?v=20261213f" defer></script>
+<script src="feedback.js?v=20261213g" defer></script>
+<script src="sponsor.js?v=20261213g" defer></script>
+<script src="travel.js?v=20261213g" defer></script>
+<script src="auth.js?v=20261213g" defer></script>
 </body>
 </html>
