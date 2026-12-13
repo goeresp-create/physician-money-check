@@ -57,7 +57,7 @@
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
-      <div class="panel"><table class="routes"><thead><tr><th>Four ways to give the same amount</th><th class="num">Tax saved</th><th class="num">Real cost to you</th><th class="num">Per $100 given</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="panel"><table class="routes"><thead><tr><th>Four ways to give the same amount</th><th class="num">Total savings</th><th class="num">Saved per $100 given</th><th class="num">Real cost to you</th></tr></thead><tbody id="tb"></tbody></table></div>
       <p class="small" id="cap"></p>
     </div>
   </div>
@@ -110,11 +110,11 @@ function update(){
   const sold=(G-gain*INCL-gain*INCL*INV+gain*INCL*RDTOH)*(1-td)+gain*INCL;
   const c4=sold-ded*(1-td)-gain*td;   // the whole gain becomes capital dividend room: that much can be paid to you tax-free
   const rows=[["Cash, personally",G-p1,p1],["Shares, personally",G-p2,p2],["Cash, from your corporation",G-c3,c3],["Shares, from your corporation",G-c4,c4]];
-  const best=rows.reduce((a,r)=>r[2]<a[2]?r:a,rows[0]);
-  $("#tb").innerHTML=rows.map(r=>`<tr${r===best?' class="best"':""}><td>${r[0]}</td><td class="num">${money(r[1])}</td><td class="num${r===best?" best":""}">${money(r[2])}</td><td class="num">${money(G?r[2]/G*100:0)}</td></tr>`).join("");
-  $("#vd").className="verdict"; $("#vnum").textContent=money(best[2]);
-  $("#vt").textContent=`To give ${money(G)}`;
-  $("#vp").textContent=G?`Giving ${best[0].toLowerCase()} costs you about ${money(best[2])} after tax: ${Math.round(best[2]/G*100)} cents per dollar the charity receives. As plain cash from your own pocket, the same gift costs ${money(p1)}.`:"Enter an amount to give.";
+  const best=rows.reduce((a,r)=>r[1]>a[1]?r:a,rows[0]);
+  $("#tb").innerHTML=rows.map(r=>`<tr${r===best?' class="best"':""}><td>${r[0]}</td><td class="num${r===best?" best":""}">${money(r[1])}</td><td class="num">${money(G?r[1]/G*100:0)}</td><td class="num">${money(r[2])}</td></tr>`).join("");
+  $("#vd").className="verdict"; $("#vnum").textContent=money(best[1]);
+  $("#vt").textContent=`Saved on a ${money(G)} gift`;
+  $("#vp").textContent=G?`Giving ${best[0].toLowerCase()} saves you about ${money(best[1])}, so the ${money(G)} the charity receives really costs you ${money(best[2])}. As plain cash from your own pocket, you’d save ${money(G-p1)}.`:"Enter an amount to give.";
   $("#cap").textContent=`Your tax credit on a personal gift is ${money(credit)} (${G>200?Math.round(credit/G*1000)/10:0}% of the gift). Costs for corporate money are in what it would have been worth to you as dividends, taxed at about ${Math.round(td*1000)/10}% (2027 Ontario rates).`;
 }
 persist(f,"pmc-donate",update);
