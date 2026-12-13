@@ -377,6 +377,12 @@ function gateAsk(opts){
 }
 function askUI(opts){
   if(!ASK_ON||!PMC_DB.url) return;
+  // A big "Submit my case for peer review" button under the page intro: opens the ask box with the current inputs.
+  if(!document.querySelector(".submit-case")){ const h=document.querySelector("header .wrap"); if(h){ const b=document.createElement("button");
+    b.type="button"; b.className="submit-case"; b.innerHTML=`Submit my case for peer review <span>Anonymous. Other doctors vote on it.</span>`;
+    b.onclick=()=>{ const tool=$("#tool"), box=tool&&tool.querySelector(".ask"); if(!box) return; tool.classList.add("asking");
+      const btn=box.querySelector(".ask-btn"); if(btn&&!btn.hidden) btn.click(); box.scrollIntoView({behavior:"smooth",block:"center"}); };
+    h.append(b); } }
   const run=()=>{
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
@@ -470,6 +476,7 @@ function shareUI(after){
 // once a fee-for-service financial advisor has checked it. Until then the page says plainly that it hasn't been reviewed.
 // Tools that are always open (no "answer 3 cases" gate). The house, incorporation, parental leave, Coast FI and Part-time FI
 // results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
+const GATED_TOOLS=["index.html","incorporate.html","leave.html","coastfi.html","parttime.html"];
 const FREE_TOOLS=["tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html"];
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
   "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null};
