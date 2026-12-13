@@ -21,6 +21,46 @@ function personalTax(inc, div=0, extraCredit=0){
   on = Math.max(0, on - Math.max(0, 2*300 - on));   // Ontario tax reduction (basic amount ~$300 in 2026)
   return Math.max(0,fed) + on + healthPremium(ti);
 }
+// 2026 personal and corporate parameters for every province and territory. Brackets are [from, rate].
+// (Ontario pages that predate this use T above, with the 2027 Ontario dividend credit.)
+// Sources: CRA 2026 rates and T4127 (Jan 2027 ed., tables 8.22-8.23), KPMG 2026 personal tables and Tax Facts 2026-27,
+// EY 2026 tax rate tables (June 15, 2026), PEI Income Tax Act. Checked against each province's published top rates.
+// don: credit rate on the first $200 (lo), above $200 (hi), and the higher rate on gifts matching income above topAt.
+// dne: dividend tax credit on grossed-up non-eligible dividends. sbd, gen: provincial small business and general corporate rates
+// for a calendar-2026 corporation (Ontario 3.2% to June 30 then 2.2% = 2.7%; Quebec 3.2% for years starting before April 30, 2026,
+// and only with 5,500 paid hours). lim: provincial small business limit. sur: Ontario surtax on basic tax before the dividend credit.
+const FEDDON={lo:.14,hi:.29,top:.33,topAt:258482};
+const PROV={
+  BC:{b:[[0,.056],[50363,.077],[100728,.105],[115648,.1229],[140430,.147],[190405,.168],[265545,.205]],bpa:13216,cr:.056,don:{lo:.056,hi:.168,top:.205,topAt:265545},dne:.0196,sbd:.02,gen:.12},
+  AB:{b:[[0,.08],[61200,.10],[154259,.12],[185111,.13],[246813,.14],[370220,.15]],bpa:22769,cr:.08,don:{lo:.60,hi:.21},dne:.0218,sbd:.02,gen:.08},
+  SK:{b:[[0,.105],[54532,.125],[155805,.145]],bpa:20381,cr:.105,don:{lo:.105,hi:.145},dne:.0252,sbd:.01,gen:.12,lim:600000},
+  ON:{b:[[0,.0505],[53891,.0915],[107785,.1116],[150000,.1216],[220000,.1316]],bpa:12989,cr:.0505,don:{lo:.0505,hi:.1116},dne:.029863,sbd:.027,gen:.115,sur:[[5818,.20],[7446,.36]],on:1},
+  MB:{b:[[0,.108],[47000,.1275],[100000,.174]],bpa:15780,claw:[200000,400000,0],cr:.108,don:{lo:.108,hi:.174},dne:.0078,sbd:0,gen:.12},
+  QC:{b:[[0,.14],[54345,.19],[108680,.24],[132245,.2575]],bpa:18952,cr:.14,don:{lo:.20,hi:.24,top:.2575,topAt:132245},dne:.0342,sbd:.032,gen:.115,qc:1},
+  NB:{b:[[0,.094],[52333,.14],[104666,.16],[193861,.195]],bpa:13664,cr:.094,don:{lo:.094,hi:.1795},dne:.0275,sbd:.025,gen:.14},
+  NS:{b:[[0,.0879],[30995,.1495],[61991,.1667],[97417,.175],[157124,.21]],bpa:11932,cr:.0879,don:{lo:.0879,hi:.21},dne:.015,sbd:.015,gen:.14,lim:700000},
+  PE:{b:[[0,.095],[33928,.1347],[65820,.166],[106890,.1762],[142520,.19],[200000,.20]],bpa:15000,cr:.095,don:{lo:.095,hi:.20},dne:.013043,sbd:.01,gen:.15,lim:600000},
+  NL:{b:[[0,.087],[44678,.145],[89354,.158],[159528,.178],[223340,.198],[285319,.208],[570638,.213],[1141275,.218]],bpa:13094,cr:.087,don:{lo:.087,hi:.218},dne:.032,sbd:.02,gen:.15},
+  YT:{b:[[0,.064],[58523,.09],[117045,.109],[181440,.128],[500000,.15]],bpa:16452,claw:[181440,258482,14829],cr:.064,don:{lo:.064,hi:.128},dne:.0067,sbd:0,gen:.12},
+  NT:{b:[[0,.059],[53003,.086],[106009,.122],[172346,.1405]],bpa:18198,cr:.059,don:{lo:.059,hi:.1405},dne:.06,sbd:.02,gen:.115},
+  NU:{b:[[0,.04],[55801,.07],[111602,.09],[181439,.115]],bpa:19659,cr:.04,don:{lo:.04,hi:.115},dne:.0261,sbd:.03,gen:.12}};
+const NAMES={BC:"British Columbia",AB:"Alberta",SK:"Saskatchewan",MB:"Manitoba",ON:"Ontario",QC:"Quebec",NB:"New Brunswick",NS:"Nova Scotia",PE:"Prince Edward Island",NL:"Newfoundland and Labrador",YT:"Yukon",NT:"Northwest Territories",NU:"Nunavut"};
+const upTo=b=>b.map(([lo,r],i)=>[i+1<b.length?b[i+1][0]:Infinity,r]);   // to engine.js brackets format
+const clawed=(full,c,ti)=>c?full-(full-c[2])*Math.min(1,Math.max(0,(ti-c[0])/(c[1]-c[0]))):full;
+const donCredit=(claim,d,ti)=>{ const lo=Math.min(200,claim), hi=claim-lo; return lo*d.lo+hi*d.hi+(d.top?Math.min(hi,Math.max(0,ti-d.topAt))*(d.top-d.hi):0); };
+// Tax on income `inc` (after deductions), non-eligible dividends `div` and a gift. extra: base for lowest-rate credits (e.g. CPP).
+// Returns {fed, prov, sur, health}. Ontario: surtax on basic tax before the dividend credit, tax reduction, health premium.
+function provDetail(P,inc,div=0,gift=0,extra=0){
+  const g=div*T.grossUp, ti=Math.max(0,inc+g);
+  let fed=Math.max(0,brackets(ti,T.fed)-(clawed(16452,[181440,258482,14829],ti)+extra)*.14-donCredit(Math.min(gift,.75*ti),FEDDON,ti)-g*T.fedDTC);
+  if(P.qc) fed*=1-.165;   // Quebec abatement
+  let basic=Math.max(0,brackets(ti,upTo(P.b))-(clawed(P.bpa,P.claw,ti)+extra)*P.cr-donCredit(Math.min(gift,(P.qc?1:.75)*ti),P.don,ti));
+  let sur=0; if(P.sur) for(const [at,r] of P.sur) sur+=Math.max(0,basic-at)*r;
+  let pr=Math.max(0,basic+sur-g*P.dne);
+  if(P.on) pr=Math.max(0,pr-Math.max(0,2*300-pr));   // Ontario tax reduction
+  return {fed,prov:pr,sur,health:P.on?healthPremium(ti):0};
+}
+function provTax(P,inc,div=0,gift=0,extra=0){ const d=provDetail(P,inc,div,gift,extra); return d.fed+d.prov+d.health; }
 function cppSelf(net){ const b=Math.max(0,Math.min(net,T.ympe)-T.cppExempt)*T.cppBase, e=Math.max(0,Math.min(net,T.yampe)-T.ympe)*T.cpp2; return b+e; }
 // solve for x where f(x)=target, f increasing
 function solve(f, target, lo=0, hi=5e6){ for(let i=0;i<70;i++){ const m=(lo+hi)/2; if(f(m)<target) lo=m; else hi=m; } return (lo+hi)/2; }
@@ -424,7 +464,7 @@ function shareUI(after){
 // Advisor review status, shown under each calculator's intro. Set a page to {on:"2027-01-15"} (and optionally who:"…")
 // once a fee-for-service financial advisor has checked it. Until then the page says plainly that it hasn't been reviewed.
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
-  "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"shift.html":null};
+  "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null};
 (function(){
   const page=location.pathname.split("/").pop()||"index.html"; if(!(page in REVIEW)) return;
   const anchor=document.querySelector("h1~.lede")||document.querySelector("h1"); if(!anchor) return;

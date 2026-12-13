@@ -89,37 +89,6 @@
 <script>
 const f=$("#f");
 const RDTOH=.3067, INCL=.5;     // refundable part of the CCPC investment income tax, capital gains inclusion
-// 2026 parameters outside Ontario (Ontario uses engine.js, with its 2027 dividend credit). Brackets are [from, rate].
-// Sources: CRA 2026 rates and T4127 (Jan 2027 ed., tables 8.22-8.23), KPMG 2026 personal tables and Tax Facts 2026-27,
-// EY 2026 tax rate tables (June 15, 2026), PEI Income Tax Act. Checked against each province's published top rates.
-// don: credit rate on the first $200 (lo), above $200 (hi), and the higher rate on gifts matching income above topAt.
-// dne: dividend tax credit on grossed-up non-eligible dividends. sbd, gen: provincial small business and general corporate rates.
-const FEDDON={lo:.14,hi:.29,top:.33,topAt:258482};
-const PROV={
-  BC:{b:[[0,.056],[50363,.077],[100728,.105],[115648,.1229],[140430,.147],[190405,.168],[265545,.205]],bpa:13216,cr:.056,don:{lo:.056,hi:.168,top:.205,topAt:265545},dne:.0196,sbd:.02,gen:.12},
-  AB:{b:[[0,.08],[61200,.10],[154259,.12],[185111,.13],[246813,.14],[370220,.15]],bpa:22769,cr:.08,don:{lo:.60,hi:.21},dne:.0218,sbd:.02,gen:.08},
-  SK:{b:[[0,.105],[54532,.125],[155805,.145]],bpa:20381,cr:.105,don:{lo:.105,hi:.145},dne:.0252,sbd:.01,gen:.12},
-  MB:{b:[[0,.108],[47000,.1275],[100000,.174]],bpa:15780,claw:[200000,400000,0],cr:.108,don:{lo:.108,hi:.174},dne:.0078,sbd:0,gen:.12},
-  QC:{b:[[0,.14],[54345,.19],[108680,.24],[132245,.2575]],bpa:18952,cr:.14,don:{lo:.20,hi:.24,top:.2575,topAt:132245},dne:.0342,sbd:.022,gen:.115,qc:1},
-  NB:{b:[[0,.094],[52333,.14],[104666,.16],[193861,.195]],bpa:13664,cr:.094,don:{lo:.094,hi:.1795},dne:.0275,sbd:.025,gen:.14},
-  NS:{b:[[0,.0879],[30995,.1495],[61991,.1667],[97417,.175],[157124,.21]],bpa:11932,cr:.0879,don:{lo:.0879,hi:.21},dne:.015,sbd:.015,gen:.14},
-  PE:{b:[[0,.095],[33928,.1347],[65820,.166],[106890,.1762],[142520,.19],[200000,.20]],bpa:15000,cr:.095,don:{lo:.095,hi:.20},dne:.013043,sbd:.01,gen:.15},
-  NL:{b:[[0,.087],[44678,.145],[89354,.158],[159528,.178],[223340,.198],[285319,.208],[570638,.213],[1141275,.218]],bpa:13094,cr:.087,don:{lo:.087,hi:.218},dne:.032,sbd:.02,gen:.15},
-  YT:{b:[[0,.064],[58523,.09],[117045,.109],[181440,.128],[500000,.15]],bpa:16452,claw:[181440,258482,14829],cr:.064,don:{lo:.064,hi:.128},dne:.0067,sbd:0,gen:.12},
-  NT:{b:[[0,.059],[53003,.086],[106009,.122],[172346,.1405]],bpa:18198,cr:.059,don:{lo:.059,hi:.1405},dne:.06,sbd:.02,gen:.115},
-  NU:{b:[[0,.04],[55801,.07],[111602,.09],[181439,.115]],bpa:19659,cr:.04,don:{lo:.04,hi:.115},dne:.0261,sbd:.03,gen:.12}};
-const NAMES={BC:"British Columbia",AB:"Alberta",SK:"Saskatchewan",MB:"Manitoba",ON:"Ontario",QC:"Quebec",NB:"New Brunswick",NS:"Nova Scotia",PE:"Prince Edward Island",NL:"Newfoundland and Labrador",YT:"Yukon",NT:"Northwest Territories",NU:"Nunavut"};
-const upTo=b=>b.map(([lo,r],i)=>[i+1<b.length?b[i+1][0]:Infinity,r]);   // to engine.js brackets format
-const clawed=(full,c,ti)=>c?full-(full-c[2])*Math.min(1,Math.max(0,(ti-c[0])/(c[1]-c[0]))):full;
-const donCredit=(claim,d,ti)=>{ const lo=Math.min(200,claim), hi=claim-lo; return lo*d.lo+hi*d.hi+(d.top?Math.min(hi,Math.max(0,ti-d.topAt))*(d.top-d.hi):0); };
-// Tax outside Ontario on salary-type income `inc`, non-eligible dividends `div`, and a gift `gift`
-function provTax(P,inc,div=0,gift=0){
-  const g=div*T.grossUp, ti=Math.max(0,inc+g);
-  let fed=Math.max(0,brackets(ti,T.fed)-clawed(16452,[181440,258482,14829],ti)*.14-donCredit(Math.min(gift,.75*ti),FEDDON,ti)-g*T.fedDTC);
-  if(P.qc) fed*=1-.165;   // Quebec abatement
-  const pr=Math.max(0,brackets(ti,upTo(P.b))-clawed(P.bpa,P.claw,ti)*P.cr-donCredit(Math.min(gift,(P.qc?1:.75)*ti),P.don,ti)-g*P.dne);
-  return fed+pr;
-}
 // Personal tax with the donation credit applied before the Ontario surtax (as on the return)
 function taxWithGift(inc,g){
   const claim=Math.max(0,Math.min(g,.75*inc)), lo=Math.min(200,claim), hi=claim-lo, topAt=T.fed[3][0];
@@ -132,7 +101,7 @@ function taxWithGift(inc,g){
 }
 function update(){
   const v=readForm(f), G=Math.max(0,v.gift), inc=Math.max(0,v.inc), gain=Math.max(0,G-Math.max(0,v.cost));
-  const on=!PROV[v.prov], P=PROV[v.prov], tax=on?personalTax:(i,d)=>provTax(P,i,d);
+  const on=v.prov==="ON", P=PROV[v.prov], tax=on?personalTax:(i,d)=>provTax(P,i,d);
   const credit=on?personalTax(inc)-taxWithGift(inc,G):provTax(P,inc)-provTax(P,inc,0,G);
   const m=(tax(inc+1000)-tax(inc))/1000;            // your top rate on ordinary income
   const td=(tax(inc,1000)-tax(inc,0))/1000;         // your top rate on non-eligible dividends
