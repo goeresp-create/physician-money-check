@@ -58,6 +58,19 @@ function addStepper(el){
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop)); });
   if(el.type!=="number") el.addEventListener("keydown",e=>{ if(e.key==="ArrowUp"||e.key==="ArrowDown"){ e.preventDefault(); bump(e.key==="ArrowUp"?1:-1); } });
 }
+// "Investment return above inflation" box: slider, three sourced presets and historical context (PWL Capital 2024,
+// Dimson-Marsh-Staunton data). Turns the page's plain r slider into the box; used by Coast FI, Part-time FI and drawdown.
+function returnBox(form){
+  const r=form.elements.r; if(!r||r.closest(".ret-box")) return;
+  const lab=r.closest("label"), box=document.createElement("div"); box.className="full ret-box";
+  lab.before(box); box.append(lab); lab.classList.remove("full");
+  lab.querySelector("span").firstChild.textContent="Investment return above inflation ";
+  r.max="0.08"; r.step="0.001"; if(!(+r.min>=0)) r.min="0.01";
+  box.insertAdjacentHTML("beforeend",`<div class="ret-picks" role="group" aria-label="Return presets"><button type="button" data-r="0.028">2.8% <small>low end, 30 years</small></button><button type="button" data-r="0.046">4.6% <small>planners’ forecast</small></button><button type="button" data-r="0.052">5.2% <small>since 1900</small></button></div>
+    <p class="hint">For an all-stock global ETF like XEQT (it only launched in 2019, so this is global stock history). Global stocks returned <b>5.2% a year above inflation since 1900</b>, and 6.2% from 1970 to 2023. Over 30-year stretches, the likely range is about <b>2.8% to 6.2%</b>; in rare cases under 1% or over 8%. FP Canada and PWL Capital forecast 4.6%, before fees (XEQT’s are about 0.2%). Hold bonds and expect less. <a href="https://pwlcapital.com/what-should-we-expect-from-expected-returns/" rel="noopener">Source: PWL Capital, 2024, using Dimson, Marsh and Staunton data</a></p>`);
+  box.querySelectorAll(".ret-picks button").forEach(b=>b.onclick=()=>{ r.value=b.dataset.r; r.dispatchEvent(new Event("input",{bubbles:true})); });
+  const fs=box.closest("fieldset"); if(fs&&/Assumptions/.test((fs.querySelector("legend")||{}).textContent||"")) fs.querySelector("legend").after(box);
+}
 function fmtInputs(form){
   for(const el of form.querySelectorAll('[data-money]')){ if(el===document.activeElement) continue;
     const v=parseFloat(String(el.value).replace(/[^0-9.\-]/g,"")); el.value=isFinite(v)?v.toLocaleString("en-CA",{maximumFractionDigits:2}):""; }

@@ -67,7 +67,7 @@
 <script src="engine.js"></script>
 <script>
 {
-const f=$("#f");
+const f=$("#f"); returnBox(f);
 const P={early:{ret:55,bal:3000000,spend:120000,tax:"0.25",pen:25000,penAge:65,r:"0.04"},std:{ret:62,bal:3500000,spend:140000,tax:"0.25",pen:28000,penAge:65,r:"0.04"},late:{ret:67,bal:2500000,spend:130000,tax:"0.25",pen:32000,penAge:67,r:"0.04"}};
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
 function path(v,spend){
