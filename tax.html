@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A 2026 tax calculator for incorporated Canadian physicians in every province and territory. Enter salary, dividends, RRSP contribution and income kept in the professional corporation to see federal and provincial personal tax, CPP, corporate tax and the small business deduction.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261213g">
-<link rel="stylesheet" href="theme.css?v=20261213g">
+<link rel="stylesheet" href="tools.css?v=20261213i">
+<link rel="stylesheet" href="theme.css?v=20261213i">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Free calculators and crowd-sourced answers</span></a><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free" aria-current="page">Tax owed</a><a href="other.html">Other</a></nav>
@@ -41,7 +41,7 @@
         <label class="full"><span>Province you live in</span><select name="prov">
           <option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON" selected>Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option>
         </select></label>
-        <label><span>Salary from your corporation</span><input name="sal" type="number" inputmode="decimal" step="5000" value="180000"><span class="hint">T4 income for 2026.</span></label>
+        <label><span>Salary from your corporation, before RRSP</span><input name="sal" type="number" inputmode="decimal" step="5000" value="180000"><span class="hint">Your full T4 pay for 2026. Don’t take off your RRSP contribution: enter it separately below.</span></label>
         <label><span>Dividends from your corporation</span><input name="div" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Non-eligible (the usual kind).</span></label>
         <label><span>Other income</span><input name="oth" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Hospital pay, stipends, interest.</span></label>
         <label><span>RRSP contribution you’ll deduct</span><input name="rrsp" type="number" inputmode="decimal" step="1000" value="30000"><span class="hint" id="rrh">Up to your RRSP room.</span></label>
@@ -73,7 +73,7 @@
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261213g"></script>
+<script src="engine.js?v=20261213i"></script>
 <script>
 const f=$("#f");
 const FED_LIM=500000, FED_SB=.09, FED_GEN=.15;
@@ -102,7 +102,7 @@ function update(){
   const er=cppEe(v.sal).total, total=p.tax+c.tax;
   const mS=(personal(P,{...v,oth:v.oth+1000}).tax-p.tax)/1000, mD=(personal(P,{...v,div:v.div+1000}).tax-p.tax)/1000;
   const gross=v.sal+v.div+v.oth, row=(l,x,cls)=>`<tr${cls?` class="${cls}"`:""}><td>${l}</td><td class="num">${x}</td></tr>`;
-  $("#tp").innerHTML=row("Salary, dividends and other income",money(gross))+(v.rrsp?row("RRSP deduction","−"+money(v.rrsp)):"")+
+  $("#tp").innerHTML=row("Salary (before RRSP), dividends and other income",money(gross))+(v.rrsp?row("RRSP deduction","−"+money(v.rrsp)):"")+
     row("Federal tax",money(p.fed))+row(`${name} tax`+(p.sur?` (incl. ${money(p.sur)} surtax)`:""),money(p.prov))+(p.health?row("Ontario health premium",money(p.health)):"")+
     row("<b>Personal income tax</b>",`<b>${money(p.tax)}</b>`,"best")+row("Your CPP contributions",money(p.cpp))+
     row("Left after tax and CPP",money(gross-p.tax-p.cpp));
@@ -125,8 +125,8 @@ function update(){
 }
 persist(f,"pmc-tax",update);
 </script>
-<script src="feedback.js?v=20261213g" defer></script>
-<script src="sponsor.js?v=20261213g" defer></script>
-<script src="auth.js?v=20261213g" defer></script>
+<script src="feedback.js?v=20261213i" defer></script>
+<script src="sponsor.js?v=20261213i" defer></script>
+<script src="auth.js?v=20261213i" defer></script>
 </body>
 </html>

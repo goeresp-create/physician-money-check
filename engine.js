@@ -14,7 +14,8 @@ function healthPremium(i){ return i<=20000?0: i<=36000?Math.min(300,(i-20000)*.0
 // tax on ordinary income `inc` plus non-eligible dividends `div`; extraCredit is base amount for lowest-rate credits (e.g. CPP)
 function personalTax(inc, div=0, extraCredit=0){
   const g = div*T.grossUp, ti = Math.max(0, inc+g);
-  let fed = Math.max(0, brackets(ti,T.fed) - (T.fedBPA+extraCredit)*T.fed[0][1]) - g*T.fedDTC;
+  const bpa = T.fedBPA - 1623*Math.min(1,Math.max(0,(ti-181440)/(258482-181440)));   // federal BPA falls to $14,829 between $181,440 and $258,482
+  let fed = Math.max(0, brackets(ti,T.fed) - (bpa+extraCredit)*T.fed[0][1]) - g*T.fedDTC;
   let onb = Math.max(0, brackets(ti,T.on) - (T.onBPA+extraCredit)*T.on[0][1]);
   const sur = Math.max(0,onb-T.sur1[0])*T.sur1[1] + Math.max(0,onb-T.sur2[0])*T.sur2[1];
   let on = Math.max(0, onb + sur - g*T.onDTC);
@@ -61,6 +62,10 @@ function provDetail(P,inc,div=0,gift=0,extra=0){
   return {fed,prov:pr,sur,health:P.on?healthPremium(ti):0};
 }
 function provTax(P,inc,div=0,gift=0,extra=0){ const d=provDetail(P,inc,div,gift,extra); return d.fed+d.prov+d.health; }
+// One side of CPP on employment income x (2026): base 5.95% between $3,500 and the YMPE, CPP2 4% up to the YAMPE.
+// For tax, 4.95 of the 5.95 points earn a credit at the lowest rate; the rest of the base and all of CPP2 are deducted.
+function cppParts(x){ const base=.0595*Math.max(0,Math.min(x,T.ympe)-T.cppExempt), c2=.04*Math.max(0,Math.min(x,T.yampe)-T.ympe);
+  return {total:base+c2, credit:base*4.95/5.95, ded:base/5.95+c2}; }
 function cppSelf(net){ const b=Math.max(0,Math.min(net,T.ympe)-T.cppExempt)*T.cppBase, e=Math.max(0,Math.min(net,T.yampe)-T.ympe)*T.cpp2; return b+e; }
 // solve for x where f(x)=target, f increasing
 function solve(f, target, lo=0, hi=5e6){ for(let i=0;i<70;i++){ const m=(lo+hi)/2; if(f(m)<target) lo=m; else hi=m; } return (lo+hi)/2; }
