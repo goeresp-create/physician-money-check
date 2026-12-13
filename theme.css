@@ -388,3 +388,13 @@ body.ed{
 /* tagline: upright, easier to read, key words a little heavier */
 .ed .brand-tag{font-style:normal;font-family:Inter,sans-serif;font-weight:400;font-size:13.5px}
 .ed .brand-tag b{font-weight:600}
+/* Menu links grouped: on wide screens they sit at the top right beside the site name; narrower, they drop below it */
+.ed .nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+@media(max-width:1000px){.ed .nav-links{gap:4px 14px}}
+@media(min-width:1400px){
+  .ed .sitenav{flex-wrap:nowrap;align-items:flex-start}
+  .ed .nav-links{flex-wrap:nowrap;gap:4px 16px;white-space:nowrap}
+  .ed .sitenav .brand{flex-basis:auto;margin-right:auto;flex-shrink:0}
+  .ed .nav-links{justify-content:flex-end;padding-top:2px}
+  .ed .sitenav a.nav-more{position:static;margin-left:4px}
+}

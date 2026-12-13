@@ -17,7 +17,7 @@
   let sb=null, user=null, timer=null, pushing=false;
 
   const nav=document.querySelector(".sitenav"); if(!nav) return;
-  const box=document.createElement("span"); box.className="acct"; nav.append(box);
+  const box=document.createElement("span"); box.className="acct"; (nav.querySelector(".nav-links")||nav).append(box);
   function paint(){
     if(!user){ box.innerHTML=`<button type="button" class="acct-in" aria-haspopup="true" aria-expanded="false">Sign in</button>`+panel();
       const b=box.querySelector(".acct-in"), m=box.querySelector(".acct-menu");
