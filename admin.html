@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Admin · Physician Money Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="tools.css?v=20261213z">
+<link rel="stylesheet" href="theme.css?v=20261213z">
+<style>
+.adm{max-width:1400px}
+.adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.adm-tabs button{font:600 14px Inter,sans-serif;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.adm-tabs button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.adm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.ed .adm-bar select,.ed .adm-bar input{width:auto;min-width:0;flex:0 0 auto;margin:0;font:14px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.adm-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:70vh}
+.adm table{border-collapse:collapse;width:100%;font-size:13px}
+.adm th,.adm td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.adm th{position:sticky;top:0;background:#F6F1E8;font-weight:600;cursor:pointer;white-space:nowrap;z-index:1}
+.adm td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm td.facts{color:var(--mute);max-width:42ch}
+.adm .pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eee}
+.adm .pill.real{background:#FBEFE6;color:#8A3D14}.adm .pill.pending{background:#FFF4D6;color:#7a5a00}.adm .pill.approved{background:#E8F0EA;color:#2f5a3f}.adm .pill.rejected{background:#f3e3e0;color:#8a2a1a}
+.adm .act{display:flex;gap:6px;flex-wrap:wrap}
+.adm .act button,.adm .btn{font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.adm .act button.ok{border-color:#3E6B4F;color:#2f5a3f}.adm .act button.bad{border-color:#A23B2A;color:#8a2a1a}
+.adm .btn.main{background:var(--green);color:#fff;border-color:var(--green);font-size:14px;padding:9px 16px}
+.adm .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;max-width:760px}
+.adm .tog{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.adm .tog:first-of-type{border-top:0}
+.adm .tog small{display:block;color:var(--mute);font-size:13px}
+.adm .sw{appearance:none;width:46px;height:26px;border-radius:99px;background:#ccc;position:relative;cursor:pointer;flex-shrink:0}
+.adm .sw:checked{background:var(--green)}
+.adm .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.adm .sw:checked::after{left:23px}
+.adm .msg{font-size:13px;color:var(--mute)}
+.adm .warn{background:#FFF4D6;border:1px solid #ecd9a0;border-radius:10px;padding:10px 14px;font-size:14px}
+.ed .adm-bar input[type=checkbox]{appearance:auto;width:16px;height:16px;padding:0;vertical-align:-3px}
+.ed .adm-bar label{display:inline-flex;align-items:center;gap:6px;margin:0}
+.ed #lf{display:flex;flex-direction:row;align-items:center;padding:12px 16px}
+.ed #lf input{flex:1 1 220px;max-width:320px}
+</style>
+</head>
+<body class="ed">
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">Physician Money Check <span class="brand-tag">Admin</span></a></nav>
+<main class="band" style="padding-top:18px">
+ <div class="wrap adm">
+  <h1 style="margin-bottom:4px">Admin</h1>
+  <div id="who" class="msg">Checking sign-in…</div>
+  <div class="adm-tabs" role="tablist">
+   <button role="tab" data-t="cases" aria-selected="true">Cases spreadsheet</button>
+   <button role="tab" data-t="mod">Submitted cases</button>
+   <button role="tab" data-t="set">Ads and settings</button>
+   <button role="tab" data-t="notes">Notes and feedback</button>
+  </div>
+  <section id="t-cases"></section>
+  <section id="t-mod" hidden></section>
+  <section id="t-set" hidden></section>
+  <section id="t-notes" hidden></section>
+ </div>
+</main>
+<script src="engine.js?v=20261213z"></script>
+<script src="cases.js?v=20261213z"></script>
+<script>
+{
+// Admin page. Not linked from the site and not indexed, but its safety comes from Supabase: every admin action
+// is a database function that checks the signed-in email is in public.admins (admin.sql). Anyone can open this page
+// and see the cases spreadsheet, which only shows public data (invented cases and vote totals).
+const TOOLN={afford:"House",inc:"Incorporate",leave:"Parental leave",coast:"Coast FI",part:"Part-time FI"};
+const H=()=>Object.assign(dbHeaders(),{"Content-Type":"application/json"});
+let sb=null, user=null, admin=false, adminRows=null;
+const fmtD=t=>new Date(t).toLocaleDateString("en-CA",{year:"numeric",month:"short",day:"numeric"});
+const facts=o=>Object.entries(o||{}).filter(([k])=>!["t","q","who"].includes(k)).map(([k,v])=>`${k} ${typeof v==="number"&&Math.abs(v)>=1000?v.toLocaleString("en-CA"):v}`).join(" · ");
+const title=c=>c.t||c.q||c.who||"";
+
+// ---------- tabs ----------
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
+  for(const t of ["cases","mod","set","notes"]) $("#t-"+t).hidden=t!==b.dataset.t;
+  ({cases:drawCases,mod:drawMod,set:drawSet,notes:drawNotes})[b.dataset.t]();
+});
+
+// ---------- sign-in ----------
+function whoLine(){
+  const el=$("#who");
+  if(!sb){ el.textContent="Couldn’t load sign-in."; return; }
+  if(!user){ el.innerHTML=`<form id="lf" class="adm-bar" style="margin-top:8px"><span>Sign in to moderate:</span><input type="email" id="le" required placeholder="your email" autocomplete="email"><button class="btn main">Email me a sign-in link</button><span id="lm" class="msg"></span></form><p class="msg">The spreadsheet below works without signing in.</p>`;
+    $("#lf").onsubmit=async e=>{ e.preventDefault(); $("#lm").textContent="Sending…";
+      const {error}=await sb.auth.signInWithOtp({email:$("#le").value.trim(),options:{emailRedirectTo:location.href.split("#")[0]}});
+      $("#lm").textContent=error?`Couldn’t send: ${error.message}`:"Check your email for the link."; };
+    return; }
+  el.innerHTML=`Signed in as <b>${escH(user.email)}</b> ${admin?`<span class="pill approved">admin</span>`:`<span class="pill rejected">not an admin</span>`} <button class="btn" id="lo">Sign out</button>`;
+  $("#lo").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+}
+async function boot(){
+  try{
+    await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"; s.onload=ok; s.onerror=no; document.head.append(s); });
+    sb=window.supabase.createClient(PMC_DB.url,PMC_DB.key);
+    const {data:{session}}=await sb.auth.getSession(); user=session?session.user:null;
+    if(user){ const {data}=await sb.rpc("is_admin"); admin=data===true; }
+    sb.auth.onAuthStateChange((ev,ses)=>{ if(ev==="SIGNED_IN"&&!user) location.reload(); });
+  }catch(e){}
+  whoLine(); drawCases();
+}
+
+// ---------- cases spreadsheet (public data) ----------
+let rows=[], sortK="tool", sortD=1;
+async function loadRows(){
+  const out=[];
+  for(const [k,P] of Object.entries(window.PMC_POLLS||{})) P.cases.forEach((c,i)=>out.push({tool:k,id:i,kind:"Invented",title:title(c),facts:facts(c),y:0,c:0,n:0}));
+  let real=[];
+  if(admin){ const {data}=await sb.rpc("admin_cases"); real=data||[]; adminRows=real; }
+  else try{ const r=await fetch(`${PMC_DB.url}/rest/v1/approved_cases?select=num,tool,data,question,created_at`,{headers:dbHeaders()}); if(r.ok) real=await r.json(); }catch(e){}
+  for(const s of real) out.push({tool:s.tool,id:100000+s.num,kind:"Real",status:s.status||"approved",title:s.question||title(s.data),facts:facts(s.data),y:0,c:0,n:0,at:s.created_at});
+  try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?select=tool,case_id,y,c,n`,{headers:dbHeaders()}); const V=r.ok?await r.json():[];
+    const M=new Map(V.map(v=>[v.tool+":"+v.case_id,v])); for(const x of out){ const v=M.get(x.tool+":"+x.id); if(v){ x.y=+v.y; x.c=+v.c; x.n=+v.n; } } }catch(e){}
+  for(const x of out){ x.tot=x.y+x.c+x.n; x.lean=x.tot?(x.y+x.c/2)/x.tot:null; }
+  rows=out;
+}
+async function drawCases(){
+  const el=$("#t-cases");
+  if(!rows.length){ el.innerHTML=`<p class="msg">Loading cases…</p>`; await loadRows(); }
+  const tools=Object.keys(TOOLN);
+  if(!el.querySelector("#cf")) el.innerHTML=`<div class="adm-bar"><select id="cf"><option value="">All tools</option>${tools.map(t=>`<option value="${t}">${TOOLN[t]}</option>`).join("")}</select>
+   <select id="ck"><option value="">Invented and real</option><option>Invented</option><option>Real</option></select>
+   <input id="cs" placeholder="Search" size="18"><label class="msg"><input type="checkbox" id="c5"> 5+ answers only</label>
+   <button class="btn" id="csv">Download CSV</button><span id="cc" class="msg"></span></div>
+   <div class="adm-wrap"><table><thead><tr>${[["tool","Tool"],["id","Case #"],["kind","Type"],["title","Case"],["facts","Inputs"],["y","1st answer"],["c","Middle"],["n","Last"],["tot","Answers"],["lean","Lean to 1st"]].map(([k,l])=>`<th data-k="${k}">${l}</th>`).join("")}${admin?"<th>Admin</th>":""}</tr></thead><tbody id="cb"></tbody></table></div>
+   <p class="msg">Answers are ${Object.values(PMC_POLLS)[0]?.options?.join(" / ")} on the house tool; each tool’s three answers are listed in poll-cases.xlsx. Splits show on the site only at 5+ answers. To edit invented cases, use poll-cases.xlsx (never delete or reorder: a case’s position is its vote id).</p>`;
+  const sel=()=>{ const t=$("#cf").value, k=$("#ck").value, q=$("#cs").value.toLowerCase(), five=$("#c5").checked;
+    return rows.filter(x=>(!t||x.tool===t)&&(!k||x.kind===k)&&(!five||x.tot>=5)&&(!q||(x.title+" "+x.facts).toLowerCase().includes(q)))
+      .sort((a,b)=>{ const A=a[sortK],B=b[sortK]; return (A===B?a.id-b.id:(A??-1)>(B??-1)?1:-1)*sortD; }); };
+  const paint=()=>{ const L=sel(); $("#cc").textContent=`${L.length} cases`;
+    $("#cb").innerHTML=L.map(x=>`<tr><td>${TOOLN[x.tool]||x.tool}</td><td class="n">${x.kind==="Real"?x.id-100000:x.id}</td><td><span class="pill ${x.kind==="Real"?"real":""}">${x.kind}</span>${x.status&&x.status!=="approved"?` <span class="pill ${x.status}">${x.status}</span>`:""}</td><td>${escH(x.title)}</td><td class="facts">${escH(x.facts)}</td><td class="n">${x.y}</td><td class="n">${x.c}</td><td class="n">${x.n}</td><td class="n"><b>${x.tot}</b></td><td class="n">${x.lean===null?"–":Math.round(x.lean*100)+"%"}</td>${admin?`<td><div class="act">${x.tot?`<button class="bad" data-clear="${x.tool}:${x.id}">Clear votes</button>`:""}</div></td>`:""}</tr>`).join("");
+    $("#cb").querySelectorAll("[data-clear]").forEach(b=>b.onclick=async()=>{ const [t,id]=b.dataset.clear.split(":");
+      if(!confirm(`Delete all ${rows.find(r=>r.tool===t&&r.id==id).tot} votes and notes on ${TOOLN[t]} case ${id}? This can’t be undone.`)) return;
+      const {error}=await sb.rpc("admin_clear_votes",{p_tool:t,p_case:+id}); if(error) return alert(error.message); rows=[]; drawCases(); }); };
+  ["cf","ck","c5"].forEach(i=>$("#"+i).onchange=paint); $("#cs").oninput=paint;
+  el.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; sortD=sortK===k?-sortD:(["tot","lean","y","c","n"].includes(k)?-1:1); sortK=k; paint(); });
+  $("#csv").onclick=()=>{ const L=sel(), cols=["tool","id","kind","status","title","facts","y","c","n","tot","lean"];
+    const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const csv=[cols.join(",")].concat(L.map(x=>cols.map(c=>q(c==="tool"?TOOLN[x.tool]:c==="lean"&&x.lean!==null?Math.round(x.lean*100)+"%":x[c])).join(","))).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="cases.csv"; a.click(); };
+  paint();
+}
+
+// ---------- moderation ----------
+async function drawMod(){
+  const el=$("#t-mod");
+  if(!admin){ el.innerHTML=`<p class="warn">Sign in with an admin email to see and moderate submitted cases. ${user?"This account isn’t in the admins list (admin.sql).":""}</p>`; return; }
+  el.innerHTML=`<p class="msg">Loading…</p>`;
+  const {data,error}=await sb.rpc("admin_cases");
+  if(error){ el.innerHTML=`<p class="warn">Couldn’t load cases: ${escH(error.message)}. Has admin.sql been run?</p>`; return; }
+  adminRows=data||[];
+  const counts=s=>adminRows.filter(r=>r.status===s).length;
+  el.innerHTML=`<div class="adm-bar"><select id="mf"><option value="pending">Waiting for review (${counts("pending")})</option><option value="approved">Live (${counts("approved")})</option><option value="rejected">Rejected (${counts("rejected")})</option><option value="">All (${adminRows.length})</option></select>
+    <span class="msg">Live cases show first to visitors. Delete removes a case with its votes and notes for good.</span></div>
+    <div class="adm-wrap"><table><thead><tr><th>#</th><th>Sent</th><th>Tool</th><th>Status</th><th>Question and note</th><th>Inputs</th><th>Votes</th><th>Notes</th><th></th></tr></thead><tbody id="mb"></tbody></table></div>`;
+  const paint=()=>{ const f=$("#mf").value, L=adminRows.filter(r=>!f||r.status===f);
+    $("#mb").innerHTML=L.length?L.map(r=>`<tr><td class="n">${r.num}</td><td>${fmtD(r.created_at)}</td><td>${TOOLN[r.tool]}</td><td><span class="pill ${r.status}">${r.status}</span></td>
+      <td>${escH(r.question||"")}${r.note?`<div class="msg">${escH(r.note)}</div>`:""}</td><td class="facts">${escH(facts(r.data))}</td>
+      <td class="n">${r.y} / ${r.c} / ${r.n}</td><td class="n">${r.notes}</td>
+      <td><div class="act">${r.status!=="approved"?`<button class="ok" data-a="approved" data-n="${r.num}">Approve</button>`:""}${r.status!=="rejected"?`<button data-a="rejected" data-n="${r.num}">Reject</button>`:""}<button class="bad" data-a="delete" data-n="${r.num}">Delete</button></div></td></tr>`).join("")
+      :`<tr><td colspan="9" class="msg">Nothing here.</td></tr>`;
+    $("#mb").querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const n=+b.dataset.n, a=b.dataset.a;
+      if(a==="delete"&&!confirm(`Delete case ${n} with all its votes and notes? This can’t be undone.`)) return;
+      const {error}=a==="delete"?await sb.rpc("admin_delete_case",{p_num:n}):await sb.rpc("admin_set_status",{p_num:n,p_status:a});
+      if(error) return alert(error.message); rows=[]; drawMod(); }); };
+  $("#mf").onchange=paint; paint();
+}
+
+// ---------- settings ----------
+const SETS=[["sponsor","Sponsor (Chartificial)","The card on the home page and the thin strip above the footer on other pages."],
+  ["travel","Travel partner links","The “Planning time off?” card with Booking.com and Expedia links on Parental leave and Part-time FI."],
+  ["auto_publish","Publish submitted cases right away","Off: every case waits for your approval. On: cases go live as soon as they’re sent, and you remove any that shouldn’t be there. A case could identify someone, so check new ones often."]];
+async function drawSet(){
+  const el=$("#t-set"); el.innerHTML=`<p class="msg">Loading…</p>`;
+  let cfg={}; try{ const r=await fetch(`${PMC_DB.url}/rest/v1/site_config?select=key,value`,{headers:dbHeaders()}); if(!r.ok) throw 0; for(const x of await r.json()) cfg[x.key]=x.value; }
+  catch(e){ el.innerHTML=`<p class="warn">Settings aren’t set up yet: run admin.sql in Supabase. Until then, ads stay on and every case waits for review.</p>`; return; }
+  el.innerHTML=`<div class="card">${SETS.map(([k,l,d])=>`<label class="tog"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" class="sw" data-k="${k}" ${cfg[k]===true?"checked":""} ${admin?"":"disabled"}></label>`).join("")}</div>
+    <p class="msg" id="sm">${admin?"Changes apply to visitors right away (they may need to reload).":"Sign in as an admin to change these."}</p>`;
+  el.querySelectorAll("[data-k]").forEach(i=>i.onchange=async()=>{ $("#sm").textContent="Saving…";
+    const {error}=await sb.from("site_config").update({value:i.checked,updated_at:new Date().toISOString()}).eq("key",i.dataset.k);
+    $("#sm").textContent=error?`Couldn’t save: ${error.message}`:"Saved."; if(error) i.checked=!i.checked; });
+}
+
+// ---------- notes and feedback ----------
+async function drawNotes(){
+  const el=$("#t-notes");
+  if(!admin){ el.innerHTML=`<p class="warn">Sign in with an admin email to read notes and feedback.</p>`; return; }
+  el.innerHTML=`<p class="msg">Loading…</p>`;
+  const {data,error}=await sb.rpc("admin_notes");
+  if(error){ el.innerHTML=`<p class="warn">Couldn’t load: ${escH(error.message)}. Has admin.sql been run?</p>`; return; }
+  const tb=(head,L,f)=>`<div class="adm-wrap" style="margin-bottom:18px"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${L.length?L.map(f).join(""):`<tr><td colspan="${head.length}" class="msg">None yet.</td></tr>`}</tbody></table></div>`;
+  el.innerHTML=`<h2>Feedback button</h2>`+tb(["Date","Kind","Page","Message"],data.site||[],s=>`<tr><td>${fmtD(s.created_at)}</td><td>${s.kind}</td><td>${escH(s.page)}</td><td>${escH(s.message)}</td></tr>`)
+    +`<h2>“Yes, but” notes on cases</h2>`+tb(["Date","Tool","Case #","Note"],data.notes||[],n=>`<tr><td>${fmtD(n.created_at)}</td><td>${TOOLN[n.tool]}</td><td class="n">${n.case_id>=100000?"real "+(n.case_id-100000):n.case_id}</td><td>${escH(n.note)}</td></tr>`);
+}
+boot();
+}
+</script>
+</body>
+</html>

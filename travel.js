@@ -1,9 +1,10 @@
 // Travel partner card (Parental leave and Part-time FI only). Plain Booking.com and Expedia links; the Stay22 script
 // turns them into affiliate links when clicked, and the Stay22 Hub tracks clicks, bookings and earnings for this domain.
 // Partner links never change a calculation or a result (see CLAUDE.md). Disclosed by the "Partner" tag and on About.
-(function(){
+(async function(){
   const STAY22_ID="6b1d5e1ecd8f26fb21619e85";   // Stay22 script id: use the one the Hub generates for this site's domain
   const foot=document.querySelector(".sitefoot"); if(!foot) return;
+  if(window.pmcSetting&&!(await pmcSetting("travel",true))) return;   // switched off on the admin page
   const page=(location.pathname.split("/").pop()||"").replace(".html","");
   const line=page==="leave"?"Taking parental leave? Book the trip you’ll actually have time for.":"Working less? Find a place to stay for the time you free up.";
   const el=document.createElement("section"); el.className="band travel-band"; el.setAttribute("aria-label","Travel");

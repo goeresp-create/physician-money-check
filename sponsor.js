@@ -1,7 +1,8 @@
 // Sponsor line. Sponsors never change a calculation, a result or a recommendation (see CLAUDE.md).
-(function(){
+(async function(){
   const S={name:"Chartificial",url:"https://chartificial.ca",line:"A free newsletter by human doctors."};
   const foot=document.querySelector(".sitefoot"); if(!foot) return;
+  if(window.pmcSetting&&!(await pmcSetting("sponsor",true))) return;   // switched off on the admin page
   const home=/(^|\/)(index\.html)?$/.test(location.pathname);
   const el=document.createElement("section"); el.className="band sponsor-band"; el.setAttribute("aria-label","Sponsor");
   const link=`href="${S.url}" target="_blank" rel="noopener sponsored"`;

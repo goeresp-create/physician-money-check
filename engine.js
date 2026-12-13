@@ -167,6 +167,12 @@ const escH=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 // Until then, votes stay in each visitor's browser and no community numbers are shown.
 const PMC_DB={url:"https://hwsnjijmyajvjesegfqs.supabase.co",key:"sb_publishable_NiP7TvW61AEtVGP8_QMWXQ_mxG7X94a"};
 const dbHeaders=()=>Object.assign({apikey:PMC_DB.key},PMC_DB.key.startsWith("eyJ")?{Authorization:"Bearer "+PMC_DB.key}:{});
+// Site settings from the admin page (site_config, admin.sql): ads on/off etc. Falls back to the default if not set up.
+let PMC_CFG=null;
+function pmcSetting(key,dflt){
+  if(!PMC_CFG) PMC_CFG=fetch(`${PMC_DB.url}/rest/v1/site_config?select=key,value`,{headers:dbHeaders()}).then(r=>r.ok?r.json():[]).then(L=>Object.fromEntries(L.map(x=>[x.key,x.value]))).catch(()=>({}));
+  return PMC_CFG.then(c=>typeof c[key]==="boolean"?c[key]:dflt);
+}
 const MIN_SHOW=5; // show the community split once a case has this many votes
 function voterId(){ try{ let v=localStorage.getItem("pmc-voter"); if(!v){ v=crypto.randomUUID(); localStorage.setItem("pmc-voter",v); } return v; }catch(e){ return crypto.randomUUID(); } }
 async function sendVote(tool,id,vote){
