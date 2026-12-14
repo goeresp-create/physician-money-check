@@ -453,6 +453,9 @@ function askUI(opts){
     b.onclick=()=>{ const tool=$("#tool"), box=tool&&tool.querySelector(".ask"); if(!box) return; tool.classList.add("asking");
       const btn=box.querySelector(".ask-btn"); if(btn&&!btn.hidden) btn.click(); box.scrollIntoView({behavior:"smooth",block:"center"}); };
     h.classList.add("has-submit"); h.prepend(b); } }
+  // Signed-in visitors don't get the header button (the "Ask your peers" box under the results stays)
+  { const hideIfSignedIn=()=>{ if(!(window.PMC_AUTH&&PMC_AUTH.user)) return; document.querySelector("header .submit-case")?.remove(); document.querySelector("header .wrap.has-submit")?.classList.remove("has-submit"); };
+    hideIfSignedIn(); addEventListener("pmc-auth",hideIfSignedIn); }
   const run=()=>{
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
