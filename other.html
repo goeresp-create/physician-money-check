@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A hub of extra money calculators for Canadian physicians: salary versus dividends, investment fees, paying off a student line of credit, RESP grants, retirement drawdown and the value of an extra shift. Each card opens its own calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214h">
-<link rel="stylesheet" href="theme.css?v=20261214h">
+<link rel="stylesheet" href="tools.css?v=20261214i">
+<link rel="stylesheet" href="theme.css?v=20261214i">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
 .tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
@@ -42,7 +42,7 @@
   </div>
 </header>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214h"></script>
+<script src="engine.js?v=20261214i"></script>
 <script>
 {
 const L=[["tax.html","How much tax will I owe?","Personal and corporate tax for 2026 in any province, with the small business deduction"],["parttime.html","Can I go part-time?","Part-time or barista FI: how far you could cut back, and when"],["salary-dividend.html","Salary or dividends?","How to pay yourself from your corporation: tax now vs RRSP room and CPP"],
@@ -55,9 +55,9 @@ const L=[["tax.html","How much tax will I owe?","Personal and corporate tax for 
 $("#list").innerHTML=L.map(x=>`<a href="${x[0]}"><b>${x[1]}${FREE_TOOLS.includes(x[0])?` <span class="free-tag">Free</span>`:GATED_TOOLS.includes(x[0])?` <span class="free-tag gate-tag">Answer 3 cases to view</span>`:""}</b><span>${x[2]}</span></a>`).join("");
 }
 </script>
-<script src="feedback.js?v=20261214h" defer></script>
-<script src="sponsor.js?v=20261214h" defer></script>
-<script src="auth.js?v=20261214h" defer></script>
+<script src="feedback.js?v=20261214i" defer></script>
+<script src="sponsor.js?v=20261214i" defer></script>
+<script src="auth.js?v=20261214i" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -245,7 +245,7 @@ function practiceGate(opts){
   const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
   tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for 6 months.</span><p class="gor" hidden>or <button type="button" class="glink">sign in and submit your own case for peer review</button></p></div></div>`);
   gateAsk(opts);
-  const chart=opts.axis?peerChart(opts,()=>real):null;
+  const chart=PEER_CHART_ON&&opts.axis?peerChart(opts,()=>real):null;
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined; if(isReal&&Array.isArray(c._facts)&&c._facts.length) s.facts=c._facts;
@@ -330,6 +330,8 @@ function grantAccess(tag){ const a=readAccess(); for(let i=0;a.ids.length<ACCESS
 // "How peers judged these cases": one dot per case with 5+ answers. Across: the number that drives the decision (opts.axis).
 // Up: how far peers leaned to the first answer (all first answer = 100%, all last = 0%, the middle answer counts half).
 // Colour: the calculator's verdict. Ringed: a real case from a colleague. Shown in full only once this browser has access.
+// "How peers have judged these cases": hidden for now (2026-12-13, the user: empty dots imply answers). Set true to bring it back.
+const PEER_CHART_ON=false;
 function peerChart(opts,getReal){
   const host=document.getElementById("practice"); if(!host||!PMC_DB.url) return null;
   const sec=document.createElement("section"); sec.className="band peer-band"; sec.id="peers";
