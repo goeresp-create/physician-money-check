@@ -182,7 +182,9 @@ function update(){
   if(s.end.u<0){   // spending is more than the practice pays after tax, even without incorporating: the comparison means nothing
     vd.className="verdict no"; $("#vnum").textContent="—"; $("#vt").textContent="Spending is more than this income";
     $("#vp").textContent=`After tax and CPP, ${money(v.bill)} of billings with ${Math.round(v.ovh*100)}% overhead doesn’t cover ${money(v.spend)} a year of spending${dY?" plus the debt or home saving":""}. Incorporating can’t fix that: it only helps with money left over.`;
-    $("#tb").innerHTML=""; $("#cap").textContent=""; $("#ch").innerHTML=""; ["#keep","#defer"].forEach(x=>$(x).textContent="$0"); return;
+    $("#tb").innerHTML=""; $("#cap").textContent=""; last=null;
+    { const c=$("#ch"), W=c.clientWidth||600, H=c.clientHeight||320; c.setAttribute("viewBox",`0 0 ${W} ${H}`);
+      c.innerHTML=`<text x="${W/2}" y="${H/2-10}" text-anchor="middle" style="font-size:16px;fill:var(--ink);font-weight:600">No chart for these numbers</text><text x="${W/2}" y="${H/2+16}" text-anchor="middle" style="font-size:14px">Your spending is more than the practice pays after tax. Lower spending or raise billings to compare.</text>`; } ["#keep","#defer"].forEach(x=>$(x).textContent="$0"); return;
   }
   if(b.best>0 && b.bd>=0){
     const at=v.age+b.best, w=simulate(v,b.best);
@@ -221,7 +223,7 @@ function update(){
 }
 // years where the corporation can't pay the planned spending (plus debt or home saving): never shown as a negative corporate balance
 function shortNote(sh){ return sh&&sh.yrs?`In ${sh.yrs} year${sh.yrs>1?"s":""} (from age ${sh.age}) the corporation can’t pay out all your spending${(readForm(f).debt||0)>0?" and debt or home saving":""}, up to ${money(sh.max)} short in a year; that’s counted as personal borrowing. `:""; }
-let last=null; function draw(s){ last=s||last; if(!last) return;
+let last=null; function draw(s){ if(s) last=s; if(!last) return;
   lineChart($("#ch"),[{pts:last.path.map(p=>[p[0],p[1]]),color:"var(--ink)",w:2,label:"Not incorporated"},{pts:last.path.map(p=>[p[0],p[2]]),color:"var(--green)",label:"Incorporated"}],{xfmt:v=>"age "+v,hover:{xlab:x=>"Age "+x}}); }
 new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-inc",update);
