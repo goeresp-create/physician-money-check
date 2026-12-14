@@ -119,14 +119,11 @@ function update(){
   $("#y1").textContent=money(y1a)+" vs "+money(y1b); $("#y1s").textContent="Case 1 vs Case 2, including any planner and less perks";
   const hiEnd=Math.max(A.end,B.end), growthHi=hiEnd-contrib;
   $("#share").textContent=growthHi>0&&Math.abs(d)>=1?pct(Math.abs(d)/growthHi):"–";
-  const same=Math.abs(d)<1, win=d>0?2:1, lose=3-win, cw=win===1?c1:c2, cl=win===1?c2:c1;
+  const same=Math.abs(d)<1, win=d>0?2:1;
   $("#vd").className="verdict"+(same?"":Math.abs(d)>250000?" no":" mid");
   $("#vnum").textContent=same?"$0":kmoney(Math.abs(d));
-  $("#vt").textContent=same?"Same result both ways":`Case ${win} ends ahead by this much`;
-  // this year's percentage-fee gap vs the advice the lower-fee case pays for
-  const hi=c1.fee>=c2.fee?c1:c2, lo=hi===c1?c2:c1, loN=hi===c1?2:1, hiN=3-loN, gap1=v.now*(hi.fee-lo.fee), adv1=lo.plan+lo.spot/lo.N;
-  const yr1=gap1>0&&adv1>0?` This year alone, Case ${hiN}’s higher percentage fee costs ${money(gap1)} more, which would pay ${gap1>=adv1?`for ${(gap1/adv1).toFixed(1)} years`:`${Math.round(gap1/adv1*100)}%`} of Case ${loN}’s advice.`:"";
-  $("#vp").textContent=same?`With these numbers both cases end at ${money(A.end)}.`:`Over ${yrs} years, Case ${win} (${desc(cw)}) ends with ${money(Math.abs(d))} more than Case ${lose} (${desc(cl)}), if both earn the same before fees.`+yr1;
+  $("#vt").textContent=same?"Same result both ways":`Case ${win} ends ahead`;
+  $("#vp").textContent=same?`Both cases end at ${money(A.end)}.`:`After ${yrs} years, if both earn the same before fees.`;
   last={A,B,c1,c2};draw();
 }
 function draw(){ if(!last) return;
