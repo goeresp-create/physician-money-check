@@ -7,7 +7,7 @@
   const el=document.createElement("section"); el.className="band sponsor-band"; el.setAttribute("aria-label","Partners");
   const link=`href="${S.url}" target="_blank" rel="noopener sponsored"`;
   el.innerHTML=home
-    ?`<div class="wrap"><div class="sp-card"><a ${link} class="sp-img"><img src="img/chartificial.jpg" alt="Chartificial, a free newsletter by human doctors" width="220" height="233" loading="lazy"></a><div class="sp-body"><span class="sp-tag">Partner</span><a ${link} class="sp-name">${S.name}</a><p>${S.line}</p><a ${link} class="sp-cta">Sign up</a></div></div><p class="sp-foot">Partners never change a calculation or a result. <a href="#" class="sp-partner">Become a partner</a></p></div>`
+    ?`<div class="wrap"><div class="sp-card"><a ${link} class="sp-img"><img src="img/chartificial.jpg" alt="Chartificial, a free newsletter by human doctors" width="220" height="233" loading="lazy"></a><div class="sp-body"><span class="sp-tag">Partner</span><a ${link} class="sp-name">${S.name}</a><p>${S.line}</p><a ${link} class="sp-cta">Sign up</a></div></div></div>`
     :`<div class="wrap sp-strip"><span class="sp-thanks">Thank you to our partner</span><a ${link} class="sp-a"><img src="img/chartificial-thumb.jpg" alt="" width="40" height="40" loading="lazy"><b>${S.name}</b><span>a free newsletter by human doctors</span></a><span class="sp-tag">Partner</span><a href="#" class="sp-partner">Become a partner →</a></div>`;
   // Travel partner links (Booking.com, Expedia), in their own box below the newsletter partner. Links go through Stay22.
   // Off with the "travel" setting on the admin page; skipped on pages that already have the travel card (travel.js).
@@ -21,6 +21,7 @@
       const sc=document.createElement("script"); sc.async=true; sc.src="https://lma.stay22.com/letmeallez.js"; document.head.append(sc); }
   }
   el.insertAdjacentHTML("afterbegin",`<div class="wrap"><p class="sp-support">Consider supporting this free project by backing our partners through the links below. It costs you nothing extra, and partners never change what a calculator says.</p></div>`);
+  if(home) el.insertAdjacentHTML("beforeend",`<div class="wrap"><p class="sp-foot">Partners never change a calculation or a result. <a href="#" class="sp-partner">Become a partner</a></p></div>`);   // at the very bottom, under the travel links
   foot.before(el);
   el.querySelector(".sp-partner").onclick=e=>{ e.preventDefault(); if(window.PMC_FB) window.PMC_FB("Partnership enquiry. What you’d like to offer, and how to reach you (email or phone): "); };
 })();
