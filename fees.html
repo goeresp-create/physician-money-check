@@ -67,7 +67,7 @@
   <div class="wrap" style="margin-top:28px">
     <h2>Two portfolios, same savings</h2>
     <div class="fig short"><svg id="ch" role="img" aria-label="Portfolio value by year at your fee and at the low-cost alternative"></svg></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Low-cost alternative, after any planner fees</span><span><i style="background:var(--ink)"></i>Your current fee</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
+    <div class="legend"><span><i style="background:var(--green)"></i>Low-cost alternative, after any planner fees</span><span><i style="background:var(--terra)"></i>Your current fee</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
     <h3>Is an advisor worth it?</h3>
     <ul class="note">
       <li>A good planner can earn their fee. Many fee-only planners charge flat or hourly, and don’t sell products.</li>
@@ -120,7 +120,9 @@ function update(){
   $("#vp").textContent=same?`With these numbers both routes end at ${money(A)}.`:(d>0?`Over ${yrs} years, a ${v.fee}% fee instead of ${v.diy}% leaves you with ${money(d)} less${extra}, if both earn the same before fees.`:`Paying ${v.fee}% comes out ${money(-d)} ahead of the low-cost route here, because ${why}.`)+yr1;
   last={pa,pb};draw();
 }
-function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pa,color:"var(--ink)",w:2,label:"Your current fee"},{pts:last.pb,color:"var(--green)",area:true,label:"Low-cost alternative"}],{xfmt:v=>"yr "+v,hover:{xlab:x=>"Year "+x}}); }
+function draw(){ if(!last) return;
+  const defs=`<linearGradient id="gLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D6A4F" stop-opacity=".26"/><stop offset="1" stop-color="#2D6A4F" stop-opacity=".02"/></linearGradient><linearGradient id="gCur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2643A" stop-opacity=".20"/><stop offset="1" stop-color="#C2643A" stop-opacity=".03"/></linearGradient>`;
+  lineChart($("#ch"),[{pts:last.pb,color:"var(--green)",w:3,area:true,fill:"url(#gLow)",label:"Low-cost alternative"},{pts:last.pa,color:"var(--terra)",w:2.5,area:true,fill:"url(#gCur)",label:"Your current fee"}],{xfmt:v=>"yr "+v,defs,zero:true,hover:{xlab:x=>"Year "+x}}); }
 const ro=new ResizeObserver(draw);ro.observe($("#ch"));
 persist(f,"pmc-fees",update);
 }
