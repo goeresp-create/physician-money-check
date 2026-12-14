@@ -508,3 +508,26 @@ const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coast
   anchor.after(p);
   if(FREE_TOOLS.includes(page)){ const h=document.querySelector("h1"); if(h) h.insertAdjacentHTML("beforebegin",`<span class="free-tag">Free to use</span>`); }
 })();
+
+// News sign-up box in every footer (news.sql). Express consent: the box must be ticked; nothing is sent from the site.
+// The list lives in Supabase (news_signups, admin-only) until the owner picks a mail service.
+(function(){
+  const foot=document.querySelector(".sitefoot .wrap"); if(!foot||location.pathname.endsWith("admin.html")) return;
+  const box=document.createElement("form"); box.className="news-box"; box.setAttribute("aria-label","Sign up for news");
+  box.innerHTML=`<div class="nb-h"><b>Get mathMD news</b><span>New calculators and community results, about once a month.</span></div>
+   <div class="nb-row"><input type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address"><button type="submit">Sign up</button></div>
+   <label class="nb-ok"><input type="checkbox" name="ok" required> Yes, email me mathMD news. I can unsubscribe any time.</label>
+   <p class="nb-msg" role="status"></p>`;
+  foot.prepend(box);
+  box.onsubmit=async e=>{ e.preventDefault(); const m=box.querySelector(".nb-msg"), b=box.querySelector("button");
+    const email=box.email.value.trim(); if(!box.ok.checked){ m.textContent="Tick the box to agree to emails."; return; }
+    b.disabled=true; m.textContent="Signing you up…";
+    try{ const r=await fetch(PMC_DB.url+"/rest/v1/rpc/news_signup",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},dbHeaders()),
+           body:JSON.stringify({p_email:email,p_page:(location.pathname.split("/").pop()||"index.html")})});
+      const t=r.ok?await r.json():null;
+      if(t==="ok"){ box.innerHTML=`<p class="nb-done"><b>You’re on the list.</b> Thanks. We’ll only email you mathMD news, and every email has an unsubscribe link.</p>`; }
+      else if(t==="invalid"){ m.textContent="That email doesn’t look right."; b.disabled=false; }
+      else { m.textContent="Sign-up isn’t working right now. Please try again later."; b.disabled=false; }
+    }catch(err){ m.textContent="Couldn’t reach the server. Please try again."; b.disabled=false; }
+  };
+})();

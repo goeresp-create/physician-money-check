@@ -398,3 +398,17 @@ body.ed{
   .ed .nav-links{justify-content:flex-end;padding-top:2px}
   .ed .sitenav a.nav-more{position:static;margin-left:4px}
 }
+/* news sign-up (footer) */
+.ed form.news-box{grid-template-columns:minmax(0,1fr);box-shadow:none}
+.ed .news-box{display:grid;gap:8px;max-width:560px;margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ed .news-box .nb-h b{display:block;font-family:var(--serif);font-size:18px;color:var(--ink)}
+.ed .news-box .nb-h span{font-size:14px;color:var(--mute)}
+.ed .news-box .nb-row{display:flex;gap:8px}
+.ed .news-box input[type=email]{flex:1;min-width:0;width:auto;height:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff}
+.ed .news-box button{padding:9px 16px;border:0;border-radius:10px;background:var(--green);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.ed .news-box button:disabled{opacity:.6}
+.ed .news-box .nb-ok{display:flex;flex-direction:row;grid-template-columns:none;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.ed .news-box .nb-ok input{width:16px;height:16px;margin:0;flex:none}
+.ed .news-box .nb-msg{margin:0;font-size:13px;color:var(--terra-t,#A4481A)}
+.ed .news-box .nb-msg:empty{display:none}
+.ed .news-box .nb-done{margin:0;font-size:14px}

@@ -8,8 +8,8 @@
 <title>Admin · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214c">
-<link rel="stylesheet" href="theme.css?v=20261214c">
+<link rel="stylesheet" href="tools.css?v=20261214d">
+<link rel="stylesheet" href="theme.css?v=20261214d">
 <style>
 .adm{max-width:1400px}
 .adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
@@ -56,15 +56,17 @@
    <button role="tab" data-t="mod">Submitted cases</button>
    <button role="tab" data-t="set">Ads and settings</button>
    <button role="tab" data-t="notes">Notes and feedback</button>
+   <button role="tab" data-t="news">News sign-ups</button>
   </div>
   <section id="t-cases"></section>
   <section id="t-mod" hidden></section>
   <section id="t-set" hidden></section>
   <section id="t-notes" hidden></section>
+  <section id="t-news" hidden></section>
  </div>
 </main>
-<script src="engine.js?v=20261214c"></script>
-<script src="cases.js?v=20261214c"></script>
+<script src="engine.js?v=20261214d"></script>
+<script src="cases.js?v=20261214d"></script>
 <script>
 {
 // Admin page. Not linked from the site and not indexed, but its safety comes from Supabase: every admin action
@@ -80,8 +82,8 @@ const title=c=>c.t||c.q||c.who||"";
 // ---------- tabs ----------
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
-  for(const t of ["cases","mod","set","notes"]) $("#t-"+t).hidden=t!==b.dataset.t;
-  ({cases:drawCases,mod:drawMod,set:drawSet,notes:drawNotes})[b.dataset.t]();
+  for(const t of ["cases","mod","set","notes","news"]) $("#t-"+t).hidden=t!==b.dataset.t;
+  ({cases:drawCases,mod:drawMod,set:drawSet,notes:drawNotes,news:drawNews})[b.dataset.t]();
 });
 
 // ---------- sign-in ----------
@@ -198,6 +200,24 @@ async function drawNotes(){
   const tb=(head,L,f)=>`<div class="adm-wrap" style="margin-bottom:18px"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${L.length?L.map(f).join(""):`<tr><td colspan="${head.length}" class="msg">None yet.</td></tr>`}</tbody></table></div>`;
   el.innerHTML=`<h2>Feedback button</h2>`+tb(["Date","Kind","Page","Message"],data.site||[],s=>`<tr><td>${fmtD(s.created_at)}</td><td>${s.kind}</td><td>${escH(s.page)}</td><td>${escH(s.message)}</td></tr>`)
     +`<h2>“Yes, but” notes on cases</h2>`+tb(["Date","Tool","Case #","Note"],data.notes||[],n=>`<tr><td>${fmtD(n.created_at)}</td><td>${TOOLN[n.tool]}</td><td class="n">${n.case_id>=100000?"real "+(n.case_id-100000):n.case_id}</td><td>${escH(n.note)}</td></tr>`);
+}
+// ---------- news sign-ups ----------
+async function drawNews(){
+  const el=$("#t-news");
+  if(!admin){ el.innerHTML=`<p class="warn">Sign in with an admin email to see the news list.</p>`; return; }
+  el.innerHTML=`<p class="msg">Loading…</p>`;
+  const {data,error}=await sb.rpc("admin_news");
+  if(error){ el.innerHTML=`<p class="warn">Couldn’t load: ${escH(error.message)}. Has news.sql been run?</p>`; return; }
+  const live=data.filter(r=>!r.unsubscribed_at);
+  el.innerHTML=`<div class="adm-bar"><b>${live.length}</b>&nbsp;subscribed${data.length>live.length?` (${data.length-live.length} unsubscribed)`:""}
+    <button class="btn" id="ncsv">Download CSV (subscribed only)</button></div>
+    <p class="msg">Everyone here ticked “Yes, email me mathMD news”. When you pick a mail service, import this CSV there; it handles unsubscribe links. Mark people unsubscribed here if they ask you directly.</p>
+    <div class="adm-wrap"><table><thead><tr><th>Signed up</th><th>Email</th><th>Page</th><th>Status</th><th></th></tr></thead><tbody>${data.length?data.map(r=>`<tr><td>${fmtD(r.created_at)}</td><td>${escH(r.email)}</td><td>${escH(r.page||"")}</td><td>${r.unsubscribed_at?"Unsubscribed "+fmtD(r.unsubscribed_at):"Subscribed"}</td><td>${r.unsubscribed_at?"":`<button class="btn" data-un="${r.id}">Unsubscribe</button>`}</td></tr>`).join(""):`<tr><td colspan="5" class="msg">None yet.</td></tr>`}</tbody></table></div>`;
+  $("#ncsv").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const csv=["email,signed_up,page,consent"].concat(live.map(r=>[r.email,r.created_at,r.page,r.consent].map(q).join(","))).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="mathmd-news.csv"; a.click(); };
+  el.querySelectorAll("[data-un]").forEach(b=>b.onclick=async()=>{ if(!confirm("Mark this person as unsubscribed?")) return;
+    const {error}=await sb.rpc("admin_news_unsubscribe",{p_id:+b.dataset.un}); if(error) alert(error.message); else drawNews(); });
 }
 boot();
 }
