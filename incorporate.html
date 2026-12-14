@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A calculator for Canadian physicians deciding whether to incorporate their practice. Enter billings, overhead and spending to compare after-tax wealth at retirement with and without a professional corporation, with a yearly tax table and a line chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214q">
-<link rel="stylesheet" href="theme.css?v=20261214q">
+<link rel="stylesheet" href="tools.css?v=20261214r">
+<link rel="stylesheet" href="theme.css?v=20261214r">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html" aria-current="page">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
@@ -102,8 +102,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214q"></script>
-<script src="cases.js?v=20261214q"></script>
+<script src="engine.js?v=20261214r"></script>
+<script src="cases.js?v=20261214r"></script>
 <script>
 const f=$("#f");
 const P={fam:{employee:false,bill:380000,ovh:"0.30",spend:150000,age:33,ret:60,r:"0.04",cost:4000,draw:110000},
@@ -151,7 +151,7 @@ function simulate(v,start=0){
     // federal 9% up to the (ground-down) limit, 15% above; provincial small business rate up to the provincial limit, general rate above.
     // Ontario and New Brunswick don't apply the passive income grind provincially; elsewhere the provincial limit shrinks in proportion (simplified).
     const plim=X.grind?X.plim*lim/T.sbLimit:X.plim;
-    const pre=inc-S-er, ctaxable=Math.max(0,pre), ctax=Math.min(ctaxable,lim)*.09+Math.max(0,ctaxable-lim)*.15+Math.min(ctaxable,plim)*X.pSb+Math.max(0,ctaxable-plim)*X.pGen, A=pre-ctax;
+    const pre=inc-S-er, ctaxable=Math.max(0,pre), ctaxF=Math.min(ctaxable,lim)*.09+Math.max(0,ctaxable-lim)*.15, ctaxP=Math.min(ctaxable,plim)*X.pSb+Math.max(0,ctaxable-plim)*X.pGen, ctax=ctaxF+ctaxP, A=pre-ctax;
     let ctf=T.tfsa, target=spend+T.tfsa, D=Dfor(RR,target);
     if(A<D){ ctf=0; Fc=0; target=spend; D=Dfor(RR,target); }      // can't fund the TFSA/FHSA too: drop them
     if(A<D&&RRmax>0){                                              // still short: contribute only what's affordable
@@ -161,7 +161,7 @@ function simulate(v,start=0){
     const keep=A-D, gap=Math.max(0,-keep);   // gap: the corporation can't pay this much; counted as personal borrowing, never as a negative corporate balance
     if(gap>1){ short.yrs++; short.max=Math.max(short.max,gap); if(short.age===null) short.age=v.age+y; }
     c.corp=c.corp*(1+rt)+Math.max(0,keep); c.tfsa=c.tfsa*(1+r)+ctf; c.fhsa=c.fhsa*(1+r)+Fc; c.rrsp=c.rrsp*(1+r)+RR; c.cpp=c.cpp*(1+r)+ee+er; c.tax=c.tax*(1+rt)+extra-gap;
-    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,ctax,ctaxable,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
+    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,tf,taxable:taxable+shortU,spend,fees:N-inc,ctaxF,ctaxP,ctax,ctaxable,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
     if(lim<T.sbLimit && grindAge===null) grindAge=v.age+y;
     const w=worth(); path.push([v.age+y+1,w.u,w.c]);
   }
@@ -216,21 +216,27 @@ function update(){
     msg=`Incorporated, the corporation can’t pay you enough for ${money(v.spend)} a year of spending: after corporate tax, the extra fees and CPP it is about ${money(F.gap)} a year short. We count the shortfall as borrowing, so incorporating comes out ${d>=0?kmoney(d)+" ahead":kmoney(-d)+" behind"} by ${v.ret}.`;
   }
   vd.className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
+  // Laid out the way you'd budget it: income, what you live on, savings, taxes, then what stays in the corporation. Each column adds up to net income.
+  const ct=F.ctax||0, tav=F.ctaxable>0?ct/F.ctaxable:0, onD=Math.min(ct,tav<1?(F.D||0)*tav/(1-tav):0), dash="—";
   const rows=[
-    ["Net practice income",money(F.N),money(F.N)],
-    // split the corporate tax: dividends come out of after-tax corporate income, so part of it is tax on money paid out
-    ...(()=>{ const ct=F.ctax||0, base=F.ctaxable||0, t=base>0?ct/base:0, onD=Math.min(ct,t<1?(F.D||0)*t/(1-t):0);
-      return [["Corporate tax on money kept inside","—",money(ct-onD)],["Corporate tax on dividends paid out","—",money(onD)],["Kept in the corporation, after tax","—",money(Math.max(0,F.keep||0))]]; })(),
-    ["Salary / dividends paid to you","—",money(F.S)+" / "+money(F.D)],
+    ["Gross billings",money(v.bill),money(v.bill)],
+    ["Overhead",money(v.bill*v.ovh),money(v.bill*v.ovh)],
+    ["<b>Net practice income</b>","<b>"+money(F.N)+"</b>","<b>"+money(F.N)+"</b>"],
+    ["Living expenses + TFSA",money(F.spend+F.tf)+`<br><span class="small">incl. ${money(F.tf)} TFSA</span>`,money(F.spend+F.ctf)+`<br><span class="small">incl. ${money(F.ctf)} TFSA</span>`],
+    ["RRSP",money(F.R),money(F.RR)],
+    ...(v.fhsa?[["FHSA",money(F.F),money(F.Fc)]]:[]),
     ["Personal tax",money(F.utax),money(F.ptax)],
-    ["CPP",money(F.cpp),money(F.ccpp)],
-    ["RRSP contribution",money(F.R),money(F.RR)],
-    ...(F.gap>1?[["Corporation can’t pay (borrowed)","—",money(-F.gap)]]:[]),
-    ...(v.fhsa?[["FHSA contribution",money(F.F),money(F.Fc)]]:[]),
-    ["Total saved or invested",money(F.uSave),money(Math.max(0,F.keep)+F.ctf+F.RR+F.Fc+F.extra-F.gap)],
-    ["Taxes + CPP this year",money(F.utax+F.cpp),money(F.ctax+F.ptax+F.ccpp)]];
+    ["CPP"+(F.ccpp?" (both halves)":""),money(F.cpp),money(F.ccpp)],
+    ["Corporation fees (accounting, legal)",dash,money(F.fees)],
+    ["Retained in the corporation, after tax",dash,money(Math.max(0,F.keep))],
+    ["Corporate tax, federal",dash,money(F.ctaxF)],
+    [`Corporate tax, ${X.name}`,dash,money(F.ctaxP)],
+    ...((F.taxable>0.5||F.extra>0.5)?[["Left over, invested in a taxable account",money(Math.max(0,F.taxable)),money(F.extra)]]:[]),
+    ...(F.gap>1?[["Corporation can’t pay (borrowed)",dash,money(-F.gap)]]:[]),
+    ["<span class='small'>Paid to you as salary / dividends</span>",dash,`<span class='small'>${money(F.S)} / ${money(F.D)}</span>`],
+    ["<span class='small'>Total taxes + CPP</span>",`<span class='small'>${money(F.utax+F.cpp)}</span>`,`<span class='small'>${money(ct+F.ptax+F.ccpp)}</span>`]];
   $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
-  $("#cap").textContent=(dY?`The table shows a year after the debt or home saving ends. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year. Corporate tax applies to everything not paid as salary, including what you then take as dividends; the lower personal tax on dividends makes up for it.`;
+  $("#cap").textContent=(dY?`The table shows a year after the debt or home saving ends. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year. Corporate tax applies to everything not paid as salary, including what you then take as dividends${onD>0?` (${money(onD)} of it here)`:""}; the lower personal tax on dividends makes up for it. Living expenses + TFSA includes up to ${money(T.tfsa)} a year to a TFSA when there’s room.`;
   draw(s);
 }
 // years where the corporation can't pay the planned spending (plus debt or home saving): never shown as a negative corporate balance
@@ -249,9 +255,9 @@ practiceGate({key:"inc",cases,mine:()=>caseFrom(f,{who:"A doctor",draw:Math.max(
  judge:c=>{const s=simulate(c),k=s.first.keep,d=s.end.c-s.end.u;const v=k<=0||d<0?"n":d>=75000?"y":"c";
   return {v,text:`They’d leave ${money(Math.max(0,k))} a year in the corporation, ${d>=0?"gaining":"losing"} about ${kmoney(Math.abs(d))} after tax by 60.`};}});}
 </script>
-<script src="feedback.js?v=20261214q" defer></script>
-<script src="sponsor.js?v=20261214q" defer></script>
-<script src="auth.js?v=20261214q" defer></script>
+<script src="feedback.js?v=20261214r" defer></script>
+<script src="sponsor.js?v=20261214r" defer></script>
+<script src="auth.js?v=20261214r" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

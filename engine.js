@@ -151,9 +151,10 @@ function chartHover(svg,g,series,o={}){
     let x=xs[0]; for(const v of xs) if(Math.abs(g.X(v)-px)<Math.abs(g.X(x)-px)) x=v;
     const cx=g.X(x); let h=`<line x1="${cx}" x2="${cx}" y1="${g.m.t}" y2="${g.H-g.m.b}" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1"/>`;
     const rows=[]; for(const s of series){ const p=s.pts.find(q=>q[0]===x); if(!p) continue;
-      h+=`<circle cx="${cx}" cy="${g.Y(p[1])}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; rows.push(`<div><i style="background:${s.color}"></i>${escH(s.label||"")}<b>${escH(yf(p[1]))}</b></div>`); }
+      h+=`<circle cx="${cx}" cy="${g.Y(p[1])}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; rows.push([p[1],`<div><i style="background:${s.color}"></i>${escH(s.label||"")}<b>${escH(yf(p[1]))}</b></div>`]); }
+    rows.sort((a,b)=>b[0]-a[0]);   // same order as the lines on the chart: highest first
     layer.innerHTML=h; layer.style.display="";
-    tip.innerHTML=`<p>${escH(o.xlab?o.xlab(x):String(x))}</p>`+rows.join(""); tip.hidden=false;
+    tip.innerHTML=`<p>${escH(o.xlab?o.xlab(x):String(x))}</p>`+rows.map(r=>r[1]).join(""); tip.hidden=false;
     const left=cx*(r.width/g.W), w=tip.offsetWidth; tip.style.left=Math.max(4,Math.min(r.width-w-4,left+(left>r.width/2?-w-14:14)))+"px"; tip.style.top="10px"; };
   const hide=()=>{ layer.style.display="none"; tip.hidden=true; };
   svg.onpointermove=show; svg.onpointerdown=show; svg.onpointerleave=hide; svg.style.touchAction="pan-y";
