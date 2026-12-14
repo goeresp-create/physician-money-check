@@ -125,7 +125,8 @@ function simulate(v,start=0){
   let u={rrsp:0,tfsa:0,fhsa:0,tax:0,cpp:0}, c={corp:0,tfsa:0,fhsa:0,rrsp:0,cpp:0,tax:0}, path=[], first=null, grindAge=null, short={yrs:0,max:0,age:null};
   const avgOrd=personalTax(v.draw)/v.draw, avgDiv=personalTax(0,v.draw)/v.draw;
   const worth=()=>({u:u.rrsp*(1-avgOrd)+u.tfsa+u.fhsa+u.tax+u.cpp*(1-avgOrd), c:c.corp*(1-avgDiv)+c.tfsa+c.fhsa+c.rrsp*(1-avgOrd)+c.cpp*(1-avgOrd)+c.tax});
-  const firstY=Math.min(Math.max(1,dYrs),years-1);
+  // the table year: the second year (past the one-time setup cost), or the first if the debt or home saving lasts only one year
+  const firstY=Math.max(0,Math.min(dYrs===1?0:1,years-1));
   path.push([v.age,0,0]);
   for(let y=0;y<years;y++){
     const spend=v.spend+(y<dYrs?debt:0), F0=fh&&y<5?8000:0;
@@ -161,7 +162,7 @@ function simulate(v,start=0){
     const keep=A-D, gap=Math.max(0,-keep);   // gap: the corporation can't pay this much; counted as personal borrowing, never as a negative corporate balance
     if(gap>1){ short.yrs++; short.max=Math.max(short.max,gap); if(short.age===null) short.age=v.age+y; }
     c.corp=c.corp*(1+rt)+Math.max(0,keep); c.tfsa=c.tfsa*(1+r)+ctf; c.fhsa=c.fhsa*(1+r)+Fc; c.rrsp=c.rrsp*(1+r)+RR; c.cpp=c.cpp*(1+r)+ee+er; c.tax=c.tax*(1+rt)+extra-gap;
-    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,tf,taxable:taxable+shortU,spend,fees:N-inc,ctaxF,ctaxP,ctax,ctaxable,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
+    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,tf,taxable:taxable+shortU,spend:spend-(y<dYrs?debt:0),debtY:y<dYrs?debt:0,fees:N-inc,ctaxF,ctaxP,ctax,ctaxable,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
     if(lim<T.sbLimit && grindAge===null) grindAge=v.age+y;
     const w=worth(); path.push([v.age+y+1,w.u,w.c]);
   }
@@ -223,6 +224,7 @@ function update(){
     ["Overhead",money(v.bill*v.ovh),money(v.bill*v.ovh)],
     ["<b>Net practice income</b>","<b>"+money(F.N)+"</b>","<b>"+money(F.N)+"</b>"],
     ["Living expenses + TFSA",money(F.spend+F.tf)+`<br><span class="small">incl. ${money(F.tf)} TFSA</span>`,money(F.spend+F.ctf)+`<br><span class="small">incl. ${money(F.ctf)} TFSA</span>`],
+    ...(F.debtY>0?[["Debt or home saving",money(F.debtY),money(F.debtY)]]:[]),
     ["RRSP",money(F.R),money(F.RR)],
     ...(v.fhsa?[["FHSA",money(F.F),money(F.Fc)]]:[]),
     ["Personal tax",money(F.utax),money(F.ptax)],
@@ -236,7 +238,7 @@ function update(){
     ["<span class='small'>Paid to you as salary / dividends</span>",dash,`<span class='small'>${money(F.S)} / ${money(F.D)}</span>`],
     ["<span class='small'>Total taxes + CPP</span>",`<span class='small'>${money(F.utax+F.cpp)}</span>`,`<span class='small'>${money(ct+F.ptax+F.ccpp)}</span>`]];
   $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
-  $("#cap").textContent=(dY?`The table shows a year after the debt or home saving ends. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year. Corporate tax applies to everything not paid as salary, including what you then take as dividends${onD>0?` (${money(onD)} of it here)`:""}; the lower personal tax on dividends makes up for it. Living expenses + TFSA includes up to ${money(T.tfsa)} a year to a TFSA when there’s room.`;
+  $("#cap").textContent=(F.debtY>0?`The table shows a year while you’re still paying the debt or home saving; once it ends, that ${money(F.debtY)} a year goes to savings instead. `:"")+(F.fees>v.cost+0.5?`This year includes the one-time setup cost. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year. Corporate tax applies to everything not paid as salary, including what you then take as dividends${onD>0?` (${money(onD)} of it here)`:""}; the lower personal tax on dividends makes up for it. Living expenses + TFSA includes up to ${money(T.tfsa)} a year to a TFSA when there’s room.`;
   draw(s);
 }
 // years where the corporation can't pay the planned spending (plus debt or home saving): never shown as a negative corporate balance
