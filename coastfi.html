@@ -85,7 +85,7 @@
         <div class="card chart-card">
           <h2>Your investments vs the coast line</h2>
           <p class="small">You’re coasting once your investments cross the dashed line.</p>
-          <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg><div class="tip" id="tip" hidden></div></div>
+          <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg></div>
           <div class="legend"><span><i class="lg-inv"></i>Your investments</span><span><i class="lg-coast"></i>Coast line</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
         </div>
       </div>
@@ -167,13 +167,6 @@ function draw(s){ last=s||last; if(!last) return;
   }
   svg.insertAdjacentHTML("beforeend",`<line id="hair" y1="${geo.m.t}" y2="${geo.H-geo.m.b}" stroke="var(--mute)" stroke-width="1" opacity="0"/>`);
 }
-{const svg=$("#ch"), tip=$("#tip");
- svg.addEventListener("pointermove",e=>{ if(!geo||!last) return; const r=svg.getBoundingClientRect(), px=(e.clientX-r.left)*geo.W/r.width;
-  const a=Math.round(geo.x0+(px-geo.m.l)/(geo.W-geo.m.l-geo.m.r)*(geo.x1-geo.x0)), i=last.pts.findIndex(q=>q[0]===a); if(i<0){tip.hidden=true;return;}
-  const x=geo.X(a), h=$("#hair"); h.setAttribute("x1",x); h.setAttribute("x2",x); h.setAttribute("opacity",".5");
-  tip.innerHTML=`<b>Age ${a}</b><span><i class="lg-inv"></i>Investments <em>${kmoney(last.pts[i][1])}</em></span><span><i class="lg-coast"></i>Coast line <em>${kmoney(last.line[i][1])}</em></span>`;
-  tip.hidden=false; const left=x*r.width/geo.W; tip.style.left=Math.min(Math.max(left,70),r.width-70)+"px"; });
- svg.addEventListener("pointerleave",()=>{tip.hidden=true; $("#hair")?.setAttribute("opacity","0");});}
 new ResizeObserver(()=>draw()).observe($("#ch"));
 savingsSplit(f,"assets",{mode:"model",tax:()=>+readForm(f).tax});
 persist(f,"pmc-coast",update);
