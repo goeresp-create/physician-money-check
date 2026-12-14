@@ -558,11 +558,14 @@ function shareUI(after){
 // results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
 const GATED_TOOLS=["index.html","incorporate.html","leave.html","coastfi.html","parttime.html"];
 const FREE_TOOLS=["tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html","compound.html"];
-const SOON_TOOLS=[];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
+const SOON_TOOLS=["drawdown.html"];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
   "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null,"compound.html":null};
 (function(){
-  const page=location.pathname.split("/").pop()||"index.html"; if(!(page in REVIEW)||SOON_TOOLS.includes(page)) return;
+  const page=location.pathname.split("/").pop()||"index.html"; if(!(page in REVIEW)) return;
+  if(SOON_TOOLS.includes(page)){   // on hold: hide the calculator and say so
+    const m=document.querySelector("main"); if(m){ m.hidden=true; m.insertAdjacentHTML("beforebegin",`<section class="band"><div class="wrap"><div class="panel soon-panel"><h2>Coming soon</h2><p>We’re double-checking the math on this calculator before it goes live. <a href="other.html">See the other calculators</a>.</p></div></div></section>`); }
+    return; }
   const anchor=document.querySelector("h1~.lede")||document.querySelector("h1"); if(!anchor) return;
   const r=REVIEW[page], p=document.createElement("p"); p.className="review "+(r?"done":"todo");
   p.innerHTML=r?`<b>✓ Reviewed by a fee-for-service financial advisor</b>${r.who?` (${escH(r.who)})`:""} on ${escH(fmtDate(r.on+"T12:00"))}.`
