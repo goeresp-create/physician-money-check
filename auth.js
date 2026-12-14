@@ -31,7 +31,7 @@
       return; }
     const name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||user.email||"Account";
     box.innerHTML=`<button type="button" class="acct-me" aria-haspopup="true" aria-expanded="false"><span class="acct-av">${esc(name.trim()[0]||"?").toUpperCase()}</span><span class="acct-nm">${esc(name.split(" ")[0])}</span></button>
-      <div class="acct-menu" hidden><p>Signed in as <b>${esc(user.email||name)}</b>. Your access, answers and calculator inputs are saved to your account.</p><a class="acct-link" href="account.html">My account</a><button type="button" class="acct-out">Sign out</button></div>`;
+      <div class="acct-menu" hidden><p>Signed in as <b>${/@privaterelay\.appleid\.com$/i.test(user.email||"")?"your Apple ID (private email)":esc(user.email||name)}</b>. Your access, answers and calculator inputs are saved to your account.</p><a class="acct-link" href="account.html">My account</a><button type="button" class="acct-out">Sign out</button></div>`;
     const me=box.querySelector(".acct-me"), menu=box.querySelector(".acct-menu");
     me.onclick=()=>{ menu.hidden=!menu.hidden; me.setAttribute("aria-expanded",String(!menu.hidden)); };
     box.querySelector(".acct-out").onclick=signOut;

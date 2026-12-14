@@ -477,3 +477,5 @@ body.ed{
 .ed .case-h{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-family:"Playfair Display",serif;font-size:20px}
 .ed .case-p{margin-top:-4px}
 .ed .case-p button{font-size:13px;padding:6px 10px}
+/* long sign-in emails wrap instead of running out of the menu */
+.ed .acct-menu b,.ed .acct-menu p{overflow-wrap:anywhere}
