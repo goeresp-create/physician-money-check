@@ -228,7 +228,7 @@ function update(){
     ["Personal tax",money(F.utax),money(F.ptax)],
     ["CPP"+(F.ccpp?" (both halves)":""),money(F.cpp),money(F.ccpp)],
     ["Corporation fees (accounting, legal)",dash,money(F.fees)],
-    ["Retained in the corporation, after tax",dash,money(Math.max(0,F.keep))],
+    ["Retained in the corporation, after tax",dash,money(Math.max(0,F.keep))+(F.keep>0&&tav<1?`<br><span class="small">${money(F.keep/(1-tav))} before tax</span>`:"")],
     ["Corporate tax, federal",dash,money(F.ctaxF)],
     [`Corporate tax, ${X.name}`,dash,money(F.ctaxP)],
     ...((F.taxable>0.5||F.extra>0.5)?[["Left over, invested in a taxable account",money(Math.max(0,F.taxable)),money(F.extra)]]:[]),
