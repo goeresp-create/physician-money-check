@@ -257,6 +257,20 @@ const hasAccess=()=>readAccess().ids.length>=ACCESS_NEED;
 function countAnswer(tool,id){ const a=readAccess(), k=tool+":"+id; if(!a.ids.includes(k)){ a.ids.push(k); if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a); } return a.ids.length; }
 function progressHTML(){ const n=Math.min(readAccess().ids.length,ACCESS_NEED);
   return `<span class="prog" role="img" aria-label="${n} of ${ACCESS_NEED} cases answered">`+Array.from({length:ACCESS_NEED},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")+`</span> ${n>=ACCESS_NEED?"Access unlocked":`${n} of ${ACCESS_NEED} completed`}`; }
+// A public link to one submitted case, for sharing by text, email or social media. Carries only the case number.
+const caseLink=num=>location.origin+location.pathname+"?case="+num+"&utm_source=share#practice";
+function shareBox(num,q){
+  const url=caseLink(num), msg="What would you do? A colleague’s money question on mathMD"+(q?`: “${q}”`:"")+".";
+  return `<div class="case-share"><p><b>Share your case</b> to get more answers. Anyone with the link can vote once it’s live.</p>
+  <div class="inv-row"><input class="share-url" readonly value="${escH(url)}" aria-label="Link to your case"><button type="button" class="cs-copy">Copy link</button></div>
+  <div class="cs-btns">${navigator.share?`<button type="button" class="cs-native">Share…</button>`:""}<a class="cs-fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Facebook</a><a class="cs-sms" href="sms:?&body=${encodeURIComponent(msg+" "+url)}">Text</a><a class="cs-mail" href="mailto:?subject=${encodeURIComponent("What would you do?")}&body=${encodeURIComponent(msg+"\n\n"+url)}">Email</a></div></div>`;
+}
+function wireShare(root,num,q){
+  const url=caseLink(num), inp=root.querySelector(".case-share .share-url"); if(!inp) return;
+  inp.onclick=function(){ this.select(); };
+  root.querySelector(".cs-copy").onclick=async e=>{ try{ await navigator.clipboard.writeText(url); }catch(_){ inp.select(); document.execCommand("copy"); } e.target.textContent="Copied"; setTimeout(()=>e.target.textContent="Copy link",2000); };
+  const n=root.querySelector(".cs-native"); if(n) n.onclick=()=>navigator.share({title:"What would you do?",text:"A colleague’s money question on mathMD"+(q?`: “${q}”`:""),url}).catch(()=>{});
+}
 // opts: key, cases[], options:[{v,label,cls}], show(case)->{q,facts:[[label,value]],note}, judge(case)->{v,text}
 function practiceGate(opts){
   (window.PMC_GATES=window.PMC_GATES||{})[opts.key]=opts;
@@ -305,10 +319,18 @@ function practiceGate(opts){
     el.innerHTML=`<p><b>What ${tot} peers said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${t[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(t[o.v]/tot*100)}%</span></div>`).join("");
   }
   unlock(); render(false);
-  // Real, approved cases go first, newest first, until this browser has answered or skipped them
-  if(ASK_ON&&PMC_DB.url) fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note,author&order=num.desc&limit=30`,{headers:dbHeaders()})
-    .then(r=>r.ok?r.json():[]).then(rows=>{ real=(Array.isArray(rows)?rows:[]).map(r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note,author:r.author||null})).filter(x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } });
-      if(real.some(x=>!seen.has(x.id)) && !card.querySelector(".reveal")) render(false); if(chart) chart(); }).catch(()=>{});
+  // Real, approved cases go first, newest first, until this browser has answered or skipped them.
+  // A shared link (?case=N) puts that case first; if it isn't live yet, say so and carry on with the others.
+  const want=+(new URLSearchParams(location.search).get("case")||0);
+  const getRows=q=>fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note,author&${q}`,{headers:dbHeaders()}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const ok=x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } };
+  const toCase=r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note,author:r.author||null});
+  if(ASK_ON&&PMC_DB.url) Promise.all([getRows("order=num.desc&limit=30"),want>0?getRows(`num=eq.${want}`):Promise.resolve([])]).then(([rows,w])=>{
+      real=(Array.isArray(rows)?rows:[]).map(toCase).filter(ok);
+      const wc=(Array.isArray(w)?w:[]).map(toCase).filter(ok)[0];
+      if(wc){ real=[wc,...real.filter(x=>x.id!==wc.id)]; seen.delete(wc.id); }
+      else if(want>0){ const h2=document.querySelector("#practice h2"); (h2||card).insertAdjacentHTML(h2?"afterend":"beforebegin",`<p class="small case-wait">The case you followed a link to isn’t live yet: it’s waiting for review. Try these in the meantime, and check the link again later.</p>`); }
+      if((wc||real.some(x=>!seen.has(x.id))) && !card.querySelector(".reveal")) render(false); if(chart) chart(); }).catch(()=>{});
   if(opts.mine) askUI(opts);
 }
 
@@ -487,12 +509,12 @@ function askUI(opts){
         try{
           const named=!!form.querySelector(".ask-named:checked"), body={p_tool:opts.key,p_data:c,p_question:q,p_note:nt};
           let r; if(named&&window.PMC_AUTH&&PMC_AUTH.sb){ const x=await PMC_AUTH.sb.rpc("submit_case",Object.assign(body,{p_named:true})); if(x.error) throw x.error; r=x.data; } else r=await rpc("submit_case",body);
-          const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
+          const L=myCases(); L.push({tool:opts.key,token:r.token,num:r.num,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
           const signedIn=!!(window.PMC_AUTH&&PMC_AUTH.user), wasLocked=!hasAccess();
           if(signedIn&&wasLocked){ grantAccess("sub:"+r.token.slice(0,8)); const t=$("#tool"); t.classList.remove("locked","asking"); const g=t.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); }
-          const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.href.split("#")[0]+"#mycase="+r.token;
-          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, your peers will see it first. Keep this private link to see how they vote and what they say:</p><input class="share-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p>${signedIn&&wasLocked?`<p><b>Thanks for sharing your case. Every tool is now unlocked.</b></p>`:""}</div>`;
-          form.querySelector("input").onclick=function(){ this.select(); };
+          const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.origin+location.pathname+"#mycase="+r.token;
+          form.innerHTML=`<div class="ask-done"><p><b>The calculator’s answer: ${escH(lab.replace(/[.…]+$/,""))}.</b> ${escH(j.text)}</p><p>Your case is waiting for review. Once it’s live, your peers will see it first. Keep this <b>private</b> link (just for you) to see how they vote and what they say:</p><input class="share-url my-url" readonly value="${escH(url)}"><p class="small">It’s also saved on this browser under “Your cases”.</p>${r.num?shareBox(r.num,q):""}${signedIn&&wasLocked?`<p><b>Thanks for sharing your case. Every tool is now unlocked.</b></p>`:""}</div>`;
+          form.querySelector(".my-url").onclick=function(){ this.select(); }; if(r.num) wireShare(form,r.num,q);
         }catch(err){ res.textContent="Couldn’t send right now. Please try again in a minute."; b.disabled=false; }
       };
     };
@@ -512,7 +534,8 @@ async function myCaseView(opts){
     const st=r.status==="approved"?(tot>=MIN_SHOW?`<p><b>What ${tot} peers said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${r[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(r[o.v]/tot*100)}%</span></div>`).join(""):`<p>It’s live. ${tot} peer${tot===1?" has":"s have"} answered so far; the split shows once ${MIN_SHOW} have.</p>`)
       :r.status==="pending"?"<p>Waiting for review. Check back soon.</p>":"<p>This case wasn’t published, usually because it could identify someone or wasn’t a money question.</p>";
     const notes=(r.notes||[]).filter(n=>n&&(typeof n==="string"||n.note));
-    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What peers said it depends on:</b></p><ul>${notes.map(n=>typeof n==="string"?`<li>${escH(n)}</li>`:`<li>${escH(n.note)}${n.author?` <span class="small">(${escH(n.author)})</span>`:""}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
+    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(r.num&&r.status!=="rejected"?shareBox(r.num,r.question||""):"")+(notes.length?`<p><b>What peers said it depends on:</b></p><ul>${notes.map(n=>typeof n==="string"?`<li>${escH(n)}</li>`:`<li>${escH(n.note)}${n.author?` <span class="small">(${escH(n.author)})</span>`:""}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
+    if(r.num&&r.status!=="rejected") wireShare(p,r.num,r.question||"");
   }catch(e){ p.textContent="Couldn’t load your case right now."; }
 }
 
