@@ -41,7 +41,7 @@
         <div class="full presets"><button type="button" data-p="fam">New family doc</button><button type="button" data-p="surg">Surgeon, big saver</button><button type="button" data-p="spend">High spender</button></div>
         <label class="full chk"><input type="checkbox" name="employee"> I’m paid as an employee (hospital salary, some APPs)</label>
         <label><span>Gross billings per year</span><input name="bill" type="number" inputmode="decimal" step="10000" value="420000"></label>
-        <label><span>Overhead</span><select name="ovh"><option value="0.10">10% (hospital-based)</option><option value="0.20">20%</option><option value="0.30" selected>30% (typical clinic)</option><option value="0.40">40%</option></select></label>
+        <label><span>Overhead</span><select name="ovh"><option value="0">0% (billings are already net)</option><option value="0.10">10% (hospital-based)</option><option value="0.20">20%</option><option value="0.30" selected>30% (typical clinic)</option><option value="0.40">40%</option></select></label>
         <label class="full"><span>What your household spends from this income per year, after tax</span><input name="spend" type="number" inputmode="decimal" step="5000" value="160000"><span class="hint">Everything except savings.</span></label>
         <label><span>Paying off debt or saving for a home, per year</span><input name="debt" type="number" inputmode="decimal" step="5000" value="0"><span class="hint">Line of credit, extra mortgage, down payment. Not in spending above.</span></label>
         <label><span>…for how many years</span><input name="debtYrs" type="number" inputmode="numeric" value="0"></label>
@@ -152,7 +152,7 @@ function simulate(v,start=0){
     const keep=A-D, gap=Math.max(0,-keep);   // gap: the corporation can't pay this much; counted as personal borrowing, never as a negative corporate balance
     if(gap>1){ short.yrs++; short.max=Math.max(short.max,gap); if(short.age===null) short.age=v.age+y; }
     c.corp=c.corp*(1+rt)+Math.max(0,keep); c.tfsa=c.tfsa*(1+r)+ctf; c.fhsa=c.fhsa*(1+r)+Fc; c.rrsp=c.rrsp*(1+r)+RR; c.cpp=c.cpp*(1+r)+ee+er; c.tax=c.tax*(1+rt)+extra-gap;
-    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,ctax,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
+    if(y===firstY) first={N,cpp,R,F:Fu,utax:tx(R,Fu),uSave:R+Fu+left,ctax,ctaxable,S,D,ptax:personalTax(S-cps.ded-RR-Fc,D,cps.credit),ccpp:ee+er,RR,Fc,keep,ctf,lim,extra,gap};
     if(lim<T.sbLimit && grindAge===null) grindAge=v.age+y;
     const w=worth(); path.push([v.age+y+1,w.u,w.c]);
   }
@@ -208,7 +208,9 @@ function update(){
   vd.className="verdict "+cls; $("#vnum").textContent=num; $("#vt").textContent=word; $("#vp").textContent=msg;
   const rows=[
     ["Net practice income",money(F.N),money(F.N)],
-    ["Corporate tax","—",money(F.ctax)],
+    // split the corporate tax: dividends come out of after-tax corporate income, so part of it is tax on money paid out
+    ...(()=>{ const ct=F.ctax||0, base=F.ctaxable||0, t=base>0?ct/base:0, onD=Math.min(ct,t<1?(F.D||0)*t/(1-t):0);
+      return [["Corporate tax on money kept inside","—",money(ct-onD)],["Corporate tax on dividends paid out","—",money(onD)],["Kept in the corporation, after tax","—",money(Math.max(0,F.keep||0))]]; })(),
     ["Salary / dividends paid to you","—",money(F.S)+" / "+money(F.D)],
     ["Personal tax",money(F.utax),money(F.ptax)],
     ["CPP",money(F.cpp),money(F.ccpp)],
@@ -218,7 +220,7 @@ function update(){
     ["Total saved or invested",money(F.uSave),money(Math.max(0,F.keep)+F.ctf+F.RR+F.Fc+F.extra-F.gap)],
     ["Taxes + CPP this year",money(F.utax+F.cpp),money(F.ctax+F.ptax+F.ccpp)]];
   $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join("");
-  $("#cap").textContent=(dY?`The table shows a year after the debt or home saving ends. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year.`;
+  $("#cap").textContent=(dY?`The table shows a year after the debt or home saving ends. `:"")+`Both paths spend the same ${money(v.spend)} a year${dY?`, plus ${money(v.debt)} a year for the first ${dY} year${dY>1?"s":""}`:""}. Money still in an RRSP or corporation is shown after the tax you’d pay taking it out at ${money(v.draw)} a year. Corporate tax applies to everything not paid as salary, including what you then take as dividends; the lower personal tax on dividends makes up for it.`;
   draw(s);
 }
 // years where the corporation can't pay the planned spending (plus debt or home saving): never shown as a negative corporate balance
