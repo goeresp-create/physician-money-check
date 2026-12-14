@@ -23,9 +23,9 @@
 <meta name="claude:search" content="A Coast FI calculator for Canadian doctors. Enter investments, savings and retirement spending to see your FI number, the coast number today, the age you can stop saving, and how much part-time work covers your spending, with a chart against the coast line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214m">
-<link rel="stylesheet" href="theme.css?v=20261214m">
-<link rel="stylesheet" href="coast.css?v=20261214m">
+<link rel="stylesheet" href="tools.css?v=20261214n">
+<link rel="stylesheet" href="theme.css?v=20261214n">
+<link rel="stylesheet" href="coast.css?v=20261214n">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html" aria-current="page">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
@@ -86,7 +86,7 @@
           <h2>Your investments vs the coast line</h2>
           <p class="small">You’re coasting once your investments cross the dashed line.</p>
           <div class="fig"><svg id="ch" role="img" aria-label="Projected investments against the coast threshold by age"></svg><div class="tip" id="tip" hidden></div></div>
-          <div class="legend"><span><i class="lg-inv"></i>Your investments</span><span><i class="lg-coast"></i>Coast line</span></div>
+          <div class="legend"><span><i class="lg-inv"></i>Your investments</span><span><i class="lg-coast"></i>Coast line</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
         </div>
       </div>
       <section class="watch" aria-labelledby="watchH">
@@ -109,8 +109,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214m"></script>
-<script src="cases.js?v=20261214m"></script>
+<script src="engine.js?v=20261214n"></script>
+<script src="cases.js?v=20261214n"></script>
 <script>
 const f=$("#f"); returnBox(f);
 const P={early:{age:33,fi:60,assets:150000,save:80000,now:140000,spend:120000,pen:25000,take:230000,tax:"0.25",r:"0.04",swr:"0.04"},
@@ -159,8 +159,8 @@ function scen(v){
 let last=null, geo=null;
 function draw(s){ last=s||last; if(!last) return;
   const svg=$("#ch");
-  geo=lineChart(svg,[{pts:last.line,color:"var(--terra)",dash:true,w:2},{pts:last.pts,color:"var(--green)",area:true,fill:"url(#invFill)",w:2.75}],
-   {xfmt:v=>"age "+v,defs:'<linearGradient id="invFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4332" stop-opacity=".22"/><stop offset="1" stop-color="#1B4332" stop-opacity="0"/></linearGradient>'});
+  geo=lineChart(svg,[{pts:last.line,color:"var(--terra)",dash:true,w:2,label:"Coast line"},{pts:last.pts,color:"var(--green)",area:true,fill:"url(#invFill)",w:2.75,label:"Your investments"}],
+   {xfmt:v=>"age "+v,hover:{xlab:x=>"Age "+x},defs:'<linearGradient id="invFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4332" stop-opacity=".22"/><stop offset="1" stop-color="#1B4332" stop-opacity="0"/></linearGradient>'});
   if(last.coast!==null){
     const p=last.pts.find(q=>q[0]===last.coast), x=geo.X(p[0]), y=geo.Y(p[1]), right=x>geo.W-170;
     svg.insertAdjacentHTML("beforeend",`<g class="xover"><line x1="${x}" x2="${x}" y1="${y}" y2="${geo.H-geo.m.b}" stroke="var(--terra)" stroke-width="1.5" class="dash"/><circle cx="${x}" cy="${y}" r="9" fill="var(--terra)" opacity=".18"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="var(--terra)" stroke-width="2.5"/><text class="callout" x="${right?x-12:x+12}" y="${Math.max(geo.m.t+14,y-12)}" text-anchor="${right?"end":"start"}">Coast at ${last.coast} · ${kmoney(p[1])}</text></g>`);
@@ -186,9 +186,9 @@ practiceGate({key:"coast",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in y
  judge:c=>{const s=calc(c);const v=s.coast===c.age?"y":s.coast!==null&&s.coast-c.age<=5?"c":"n";
   return {v,text:s.coast===null?`They won’t cross the coast line before ${c.fi} at this savings rate.`:s.coast===c.age?`They need ${kmoney(s.need(c.age))} today to coast and have ${kmoney(c.assets)}.`:`They reach the coast line at ${s.coast}.`};}});}
 </script>
-<script src="feedback.js?v=20261214m" defer></script>
-<script src="sponsor.js?v=20261214m" defer></script>
-<script src="auth.js?v=20261214m" defer></script>
+<script src="feedback.js?v=20261214n" defer></script>
+<script src="sponsor.js?v=20261214n" defer></script>
+<script src="auth.js?v=20261214n" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

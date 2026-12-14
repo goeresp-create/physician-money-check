@@ -176,7 +176,9 @@ function lineChart(svg, series, opts={}){
     h+=`<path d="${s.pts.map((p,i)=>(i?"L":"M")+X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.w||2.5}" ${s.dash?'class="dash"':''}/>`;
   }
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.innerHTML=(opts.defs?`<defs>${opts.defs}</defs>`:"")+h;
-  return {X,Y,W,H,m,x0,x1,y0,y1};
+  const g={X,Y,W,H,m,x0,x1,y0,y1};
+  if(opts.hover) chartHover(svg,g,[...series].reverse().filter(s=>s.label),Object.assign({yfmt:money},opts.hover));   // main line (drawn last) listed first
+  return g;
 }
 // Seeded random numbers, so example cases are the same for every visitor.
 function seeded(a){ return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; }

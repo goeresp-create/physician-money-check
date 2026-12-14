@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A calculator for Canadian residents and new physicians deciding whether to pay off a student line of credit first or invest while paying only the interest. Enter the balance, rate and monthly amount to compare net worth over time, with a chart of both paths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214m">
-<link rel="stylesheet" href="theme.css?v=20261214m">
+<link rel="stylesheet" href="tools.css?v=20261214n">
+<link rel="stylesheet" href="theme.css?v=20261214n">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
@@ -64,7 +64,7 @@
     <h2>Net worth, month by month</h2>
     <p class="small">Investments after tax, minus what you owe. Same monthly take-home amount both ways.</p>
     <div class="fig short"><svg id="ch" role="img" aria-label="Net worth over time for paying off the line of credit first versus investing"></svg></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Pay it off first</span><span><i style="background:var(--ink)"></i>Invest, pay only interest</span></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Pay it off first</span><span><i style="background:var(--ink)"></i>Invest, pay only interest</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
     <h3>Beyond the math</h3>
     <ul class="note">
       <li>A bad few years in the market can flip the result.</li>
@@ -83,7 +83,7 @@
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214m"></script>
+<script src="engine.js?v=20261214n"></script>
 <script>
 {
 const f=$("#f");
@@ -134,14 +134,14 @@ function update(){
     (lim&&s.yr>lim*1.02?` <span class="warn">You’d put in about ${money(s.yr)} a year, more than the ${money(lim)} yearly ${v.acct==="rrsp"?"RRSP":"TFSA"} limit, so unless you have unused room, part would really go to a taxable account.</span>`:"");
   last={pa:s.pa,pb:s.pb};draw();
 }
-function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pb,color:"var(--ink)",w:2},{pts:last.pa,color:"var(--green)"}],{xfmt:v=>"yr "+v,zero:true}); }
+function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pb,color:"var(--ink)",w:2,label:"Invest, pay only interest"},{pts:last.pa,color:"var(--green)",label:"Pay it off first"}],{xfmt:v=>"yr "+v,zero:true,hover:{xlab:x=>"Year "+x}}); }
 const ro=new ResizeObserver(draw);ro.observe($("#ch"));
 persist(f,"pmc-loc",update);
 }
 </script>
-<script src="feedback.js?v=20261214m" defer></script>
-<script src="sponsor.js?v=20261214m" defer></script>
-<script src="auth.js?v=20261214m" defer></script>
+<script src="feedback.js?v=20261214n" defer></script>
+<script src="sponsor.js?v=20261214n" defer></script>
+<script src="auth.js?v=20261214n" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
