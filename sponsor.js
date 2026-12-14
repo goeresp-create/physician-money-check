@@ -15,7 +15,7 @@
   if(!travelPage&&(!window.pmcSetting||await pmcSetting("travel",true))){
     const t=document.createElement("div"); t.className="wrap sp-travelbox";
     const a=(u,cls,label)=>`<a class="tr-logo ${cls}" href="${u}" target="_blank" rel="noopener sponsored">${label}</a>`;
-    t.innerHTML=`<p class="sp-travel-h">Planning a trip? <a class="sp-tag" href="about.html#partners">Partner</a></p><div class="tr-logos">${a("https://www.booking.com/","tr-booking","Booking<span>.com</span>")}${a("https://www.expedia.ca/","tr-expedia","Expedia")}</div>`;
+    t.innerHTML=`<span class="sp-thanks">Planning a trip?</span><div class="tr-logos">${a("https://www.booking.com/","tr-booking","Booking<span>.com</span>")}${a("https://www.expedia.ca/","tr-expedia","Expedia")}</div><a class="sp-tag" href="about.html#partners">Partner</a>`;
     el.append(t);
     if(!window.Stay22||!window.Stay22.params){ window.Stay22=window.Stay22||{}; window.Stay22.params={lmaID:"6b1d5e1ecd8f26fb21619e85"};
       const sc=document.createElement("script"); sc.async=true; sc.src="https://lma.stay22.com/letmeallez.js"; document.head.append(sc); }
