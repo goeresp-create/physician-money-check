@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- share -->
-<meta name="description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how your peers would call it.">
+<meta name="description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, and how your peers would call it.">
 <link rel="canonical" href="https://mathmd.ca/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mathMD">
 <meta property="og:title" content="Can I afford this house? A calculator for Canadian doctors">
-<meta property="og:description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, years of work it costs, and how your peers would call it.">
+<meta property="og:description" content="Free house affordability calculator for Canadian doctors and other high earners: ratios, cash to close, and how your peers would call it.">
 <meta property="og:url" content="https://mathmd.ca/">
 <meta property="og:image" content="https://mathmd.ca/og/index.png">
 <meta property="og:image:width" content="1200">
@@ -23,8 +23,8 @@
 <meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261215f">
-<link rel="stylesheet" href="theme.css?v=20261215f">
+<link rel="stylesheet" href="tools.css?v=20261215h">
+<link rel="stylesheet" href="theme.css?v=20261215h">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
 .tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
@@ -47,7 +47,7 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Can I afford this house?</h1>
-    <p class="lede">Mortgage, cash to close, and cost in years of work.</p>
+    <p class="lede">Mortgage, cash to close, and what your peers would say.</p>
   </div>
 </header>
 <main>
@@ -96,7 +96,7 @@
         <tbody id="lab"></tbody>
       </table>
     </div>
-    <div class="panel cmp">
+    <div class="panel cmp" hidden>
       <h3>What it costs in years of work</h3>
       <p class="yrs" id="yrs" aria-live="polite"></p>
       <label class="rng"><span>Return above inflation <output id="cmpROut">4%</output></span><input type="range" id="cmpR" min="0.01" max="0.07" step="0.0025" value="0.04"></label>
@@ -149,8 +149,8 @@
  </div>
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261215f"></script>
-<script src="cases.js?v=20261215f"></script>
+<script src="engine.js?v=20261215h"></script>
+<script src="cases.js?v=20261215h"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -346,9 +346,9 @@ practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ hou
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Affordability score ${Math.round(d.s*100)}/100 (a model’s estimate, not a vote): ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
-<script src="feedback.js?v=20261215f" defer></script>
-<script src="sponsor.js?v=20261215f" defer></script>
-<script src="auth.js?v=20261215f" defer></script>
+<script src="feedback.js?v=20261215h" defer></script>
+<script src="sponsor.js?v=20261215h" defer></script>
+<script src="auth.js?v=20261215h" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

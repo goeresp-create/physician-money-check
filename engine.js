@@ -583,10 +583,10 @@ function shareUI(after){
 // Tools that are always open (no "answer 3 cases" gate). The house, incorporation, parental leave, Coast FI and Part-time FI
 // results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
 const GATED_TOOLS=["index.html","incorporate.html","leave.html","coastfi.html","parttime.html"];
-const FREE_TOOLS=["tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html","compound.html"];
-const SOON_TOOLS=["drawdown.html"];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
+const FREE_TOOLS=["yearswork.html","tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html","compound.html"];
+const SOON_TOOLS=["drawdown.html","yearswork.html"];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
-  "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null,"compound.html":null};
+  "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null,"compound.html":null,"yearswork.html":null};
 (function(){
   const page=location.pathname.split("/").pop()||"index.html"; if(!(page in REVIEW)) return;
   if(SOON_TOOLS.includes(page)){   // on hold: hide the calculator and say so
