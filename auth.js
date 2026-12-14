@@ -6,7 +6,7 @@
   // On by itself once a provider is enabled in Supabase and user_state exists (engine.js PMC_FEAT); FORCE_ON for testing.
   let FEAT={}; try{ FEAT=JSON.parse(localStorage.getItem("pmcx-ready")||"{}"); }catch(e){}
   const FORCE_ON=false;
-  const EMAIL_LINK=false;   // set true once custom SMTP (e.g. Resend) is set up; Supabase's own email only reaches the project team
+  const EMAIL_LINK=true;   // custom SMTP (Resend, mathmd.ca, noreply@mathmd.ca) set up 2026-12-13
   const AUTH_ON=FORCE_ON||!!FEAT.auth;
   const PROVIDERS=(FEAT.providers&&FEAT.providers.length?FEAT.providers:["google"]).concat(EMAIL_LINK?["email"]:[]);   // azure = Microsoft
   const INVITE_ON=!!FEAT.invite;   // "invite a colleague" (engine.js inviteUI): on once invites.sql has been run

@@ -446,3 +446,6 @@ body.ed{
 .ed .name-tick input{width:16px;height:16px;margin:0;flex:none}
 .ed .a-nameform{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .ed .a-nameform input{flex:1 1 200px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:14px Inter,system-ui,sans-serif}
+.ed form.acct-mail{display:block;grid-template-columns:none;padding:0;margin:0;background:none;border:0;box-shadow:none;border-radius:0}
+.ed form.acct-mail label{margin:0 0 8px}
+.ed form.acct-mail input{height:auto}

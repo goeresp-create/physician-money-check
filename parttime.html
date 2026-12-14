@@ -23,9 +23,9 @@
 <meta name="claude:search" content="A part-time FI (barista FI) calculator for Canadian doctors. See how far you could cut back now, or the earliest age you could go part-time, with your investments covering the gap. Accounts for fixed overhead, tax and CPP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214f">
-<link rel="stylesheet" href="theme.css?v=20261214f">
-<link rel="stylesheet" href="coast.css?v=20261214f">
+<link rel="stylesheet" href="tools.css?v=20261214h">
+<link rel="stylesheet" href="theme.css?v=20261214h">
+<link rel="stylesheet" href="coast.css?v=20261214h">
 </head>
 <body class="ed">
 <nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html" aria-current="page">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
@@ -98,8 +98,8 @@
 </section>
 
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214f"></script>
-<script src="cases.js?v=20261214f"></script>
+<script src="engine.js?v=20261214h"></script>
+<script src="cases.js?v=20261214h"></script>
 <script>
 const f=$("#f"); returnBox(f);
 const P={mid:{age:45,stop:65,assets:1500000,spend:140000,pen:25000,bill:450000,fixed:40000,varoh:"0.1",fte:"0.5",tax:"0.25",r:"0.04"},
@@ -175,10 +175,10 @@ practiceGate({key:"part",cases,mine:()=>caseFrom(f),axis:{label:"Invested, in ye
  judge:c=>{const a=analyse(c), v=a.sw===c.age?"y":a.sw!==null&&a.sw-c.age<=5?"c":"n", x=fteTxt(c.fte);
   return {v,text:a.sw===c.age?`Their investments can cover the gap at ${x} FTE from today.`:a.sw!==null?`They could go to ${x} FTE at ${a.sw}.`:`At ${x} FTE the money runs short before 95, even if they wait until 65.`};}});}
 </script>
-<script src="feedback.js?v=20261214f" defer></script>
-<script src="sponsor.js?v=20261214f" defer></script>
-<script src="travel.js?v=20261214f" defer></script>
-<script src="auth.js?v=20261214f" defer></script>
+<script src="feedback.js?v=20261214h" defer></script>
+<script src="sponsor.js?v=20261214h" defer></script>
+<script src="travel.js?v=20261214h" defer></script>
+<script src="auth.js?v=20261214h" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
