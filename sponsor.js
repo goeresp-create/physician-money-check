@@ -13,11 +13,13 @@
   // Off with the "travel" setting on the admin page. Same on every page.
   if(!window.pmcSetting||await pmcSetting("travel",true)){
     const t=document.createElement("div"); t.className="wrap sp-travelbox";
+    // Plain Stay22 "Allez" links: no Stay22 script on the page, so it can't read calculator pages. aid = affiliate id;
+    // campaign tags (underscores only) separate this site and page in the Stay22 Hub.
+    const pg=(location.pathname.split("/").pop()||"index.html").replace(/\.html$/,"").replace(/[^a-z0-9]/gi,"_");
+    const allez=(prov,url)=>`https://www.stay22.com/allez/${prov}?aid=auroracanada&campaign=mathmd&campaign=${pg}&link=${encodeURIComponent(url)}`;
     const a=(u,cls,label)=>`<a class="tr-logo ${cls}" href="${u}" target="_blank" rel="noopener sponsored">${label}</a>`;
-    t.innerHTML=`<span class="sp-thanks">Planning a trip?</span><div class="tr-logos">${a("https://www.booking.com/","tr-booking","Booking<span>.com</span>")}${a("https://www.expedia.ca/","tr-expedia","Expedia")}</div><a class="sp-tag" href="about.html#partners">Partner</a>`;
+    t.innerHTML=`<span class="sp-thanks">Planning a trip?</span><div class="tr-logos">${a(allez("booking","https://www.booking.com/"),"tr-booking","Booking<span>.com</span>")}${a(allez("expedia","https://www.expedia.ca/"),"tr-expedia","Expedia")}</div><a class="sp-tag" href="about.html#partners">Partner</a>`;
     el.append(t);
-    if(!window.Stay22||!window.Stay22.params){ window.Stay22=window.Stay22||{}; window.Stay22.params={lmaID:"6b1d5e1ecd8f26fb21619e85"};
-      const sc=document.createElement("script"); sc.async=true; sc.src="https://lma.stay22.com/letmeallez.js"; document.head.append(sc); }
   }
   el.insertAdjacentHTML("afterbegin",`<div class="wrap"><p class="sp-support">Consider supporting this free project by backing our partners through the links below. It costs you nothing extra, and partners never change what a calculator says.</p></div>`);
   el.insertAdjacentHTML("beforeend",`<div class="wrap"><p class="sp-foot">Partners never change a calculation or a result. <a href="#" class="sp-partner">Become a partner</a></p></div>`);   // at the very bottom, under the travel links
