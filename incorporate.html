@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- share -->
-<meta name="description" content="See how much a professional corporation is really worth by retirement, based on what you spend and what you leave inside it. Ontario rates, free.">
+<meta name="description" content="See how much a professional corporation is really worth by retirement, based on what you spend and what you leave inside it. Rates for every province, free.">
 <link rel="canonical" href="https://mathmd.ca/incorporate.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mathMD">
 <meta property="og:title" content="Should I incorporate? A calculator for Canadian physicians">
-<meta property="og:description" content="See how much a professional corporation is really worth by retirement, based on what you spend and what you leave inside it. Ontario rates, free.">
+<meta property="og:description" content="See how much a professional corporation is really worth by retirement, based on what you spend and what you leave inside it. Rates for every province, free.">
 <meta property="og:url" content="https://mathmd.ca/incorporate.html">
 <meta property="og:image" content="https://mathmd.ca/og/incorporate.png">
 <meta property="og:image:width" content="1200">
@@ -39,6 +39,7 @@
     <div>
       <form id="f" autocomplete="off">
         <div class="full presets"><button type="button" data-p="fam">New family doc</button><button type="button" data-p="surg">Surgeon, big saver</button><button type="button" data-p="spend">High spender</button></div>
+        <label class="full"><span>Province</span><select name="prov"><option value="BC">British Columbia</option><option value="AB">Alberta</option><option value="SK">Saskatchewan</option><option value="MB">Manitoba</option><option value="ON" selected>Ontario</option><option value="QC">Quebec</option><option value="NB">New Brunswick</option><option value="NS">Nova Scotia</option><option value="PE">Prince Edward Island</option><option value="NL">Newfoundland and Labrador</option><option value="YT">Yukon</option><option value="NT">Northwest Territories</option><option value="NU">Nunavut</option></select><span class="hint">Where you live and where the corporation is.</span></label>
         <label class="full chk"><input type="checkbox" name="employee"> I’m paid as an employee (hospital salary, some APPs)</label>
         <label><span>Gross billings per year</span><input name="bill" type="number" inputmode="decimal" step="10000" value="420000"></label>
         <label><span>Overhead</span><select name="ovh"><option value="0">0% (billings are already net)</option><option value="0.10">10% (hospital-based)</option><option value="0.20">20%</option><option value="0.30" selected>30% (typical clinic)</option><option value="0.40">40%</option></select></label>
@@ -59,7 +60,7 @@
           </div>
         </details>
       </form>
-      <p class="note">Ontario, 2027 rates, today’s dollars.</p>
+      <p class="note" id="ratesNote">Ontario, 2027 rates, today’s dollars.</p>
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
@@ -74,12 +75,12 @@
     <h2>After-tax wealth by age</h2>
     <p class="small" id="cap"></p>
     <div class="fig"><svg id="ch" role="img" aria-label="After-tax wealth by age, incorporated versus not"></svg></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Incorporated</span><span><i style="background:var(--ink)"></i>Not incorporated (RRSP, TFSA, taxable, CPP)</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
+    <div class="legend"><span><i style="background:var(--green)"></i>Incorporated</span><span><i style="background:var(--terra)"></i>Not incorporated (RRSP, TFSA, taxable, CPP)</span></div><p class="small ch-hint">Move your mouse or finger along the chart to see each point.</p>
     <details class="fold"><summary>What this leaves out</summary>
     <ul class="note">
       <li><b>Pay:</b> default is a ~$188k salary (maximum RRSP room and CPP), then dividends. See <a href="salary-dividend.html">salary vs dividends</a>.</li>
       <li><b>Income splitting</b> with a spouse is mostly blocked (TOSI) unless they work in the practice or you’re 65+.</li>
-      <li><b>Passive income over $50k</b> shrinks the federal small business rate (Ontario keeps its 2.2% rate). Passive income is modelled as 2.5% a year of the money invested in the corporation (roughly a stock index’s taxable yield); bond-heavy portfolios hit the limit sooner. The $50k threshold and $500k limit aren’t indexed, so they’re held at today’s amounts.</li>
+      <li><b>Passive income over $50k</b> shrinks the federal small business limit. Ontario and New Brunswick don’t apply it provincially; other provinces shrink their own limit, modelled here in proportion. Passive income is modelled as 2.5% a year of the money invested in the corporation (roughly a stock index’s taxable yield); bond-heavy portfolios hit the limit sooner. The $50k threshold and $500k limit aren’t indexed, so they’re held at today’s amounts.</li>
       <li><b>Investment tax</b> on taxable and corporate investments is simplified to a yearly drag on the return (1% by default; change it in More options). Refundable corporate tax (RDTOH) isn’t modelled.</li>
       <li><b>Taking money out</b> in retirement: corporate money is taxed as non-eligible dividends, and RRSP and CPP as ordinary income, each at the average rate on your retirement draw alone. Not modelled: eligible dividends, the capital dividend account, the OAS clawback and pension splitting.</li>
       <li><b>RRSP room</b> is used in the year it’s earned. In reality it comes from last year’s income, so the first year’s contribution would wait a year.</li>
@@ -110,8 +111,15 @@ const P={fam:{employee:false,bill:380000,ovh:"0.30",spend:150000,age:33,ret:60,r
          spend:{employee:false,bill:420000,ovh:"0.30",spend:240000,age:40,ret:62,r:"0.04",cost:4000,draw:140000}};
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
 
+// Tax set for a province. Ontario keeps the 2027 rates in T (dividend credit cut, 2.2% small business rate);
+// other provinces use the shared 2026 tables (PROV in engine.js). Corporate: federal 9% / 15% plus the provincial rate.
+function taxSet(p){
+  if(!p||p==="ON"||!PROV[p]) return {pt:personalTax,sbd:T.sbd,pSb:T.sbd-.09,pGen:T.gen-.15,plim:T.sbLimit,grind:false,name:"Ontario",yr:"2027"};
+  const P=PROV[p]; return {pt:(i,d=0,e=0)=>provTax(P,i,d,0,e),sbd:.09+P.sbd,pSb:P.sbd,pGen:P.gen,plim:P.lim||500000,grind:p!=="NB",name:NAMES[p],yr:"2026"};
+}
 // start = years of staying unincorporated before switching (0 = incorporate now)
 function simulate(v,start=0){
+  const X=taxSet(v.prov), personalTax=X.pt;
   const N=v.bill*(1-v.ovh), years=Math.max(1,Math.round(v.ret-v.age)), r=v.r, rt=r-(v.drag??.01), setup=v.setup??3000, sal=v.pay!=="div";
   const debt=Math.max(0,v.debt||0), dYrs=Math.max(0,Math.round(v.debtYrs||0)), fh=!!v.fhsa;
   let u={rrsp:0,tfsa:0,fhsa:0,tax:0,cpp:0}, c={corp:0,tfsa:0,fhsa:0,rrsp:0,cpp:0,tax:0}, path=[], first=null, grindAge=null, short={yrs:0,max:0,age:null};
@@ -140,9 +148,10 @@ function simulate(v,start=0){
     const RRmax=RR; let Fc=F0;
     const netF=(D,rr)=>S-ee-rr-Fc-personalTax(S-cps.ded-rr-Fc,D,cps.credit)+D;     // cash left after RRSP and FHSA
     const Dfor=(rr,target)=>netF(0,rr)>=target?0:solve(D=>netF(D,rr),target);
-    // federal 9% up to the (ground-down) limit, 15% above; Ontario 2.2% up to $500,000 (Ontario doesn't apply the passive income grind), 11.5% above
-    const ON_SB=T.sbd-.09, ON_GEN=T.gen-.15;
-    const pre=inc-S-er, ctaxable=Math.max(0,pre), ctax=Math.min(ctaxable,lim)*.09+Math.max(0,ctaxable-lim)*.15+Math.min(ctaxable,T.sbLimit)*ON_SB+Math.max(0,ctaxable-T.sbLimit)*ON_GEN, A=pre-ctax;
+    // federal 9% up to the (ground-down) limit, 15% above; provincial small business rate up to the provincial limit, general rate above.
+    // Ontario and New Brunswick don't apply the passive income grind provincially; elsewhere the provincial limit shrinks in proportion (simplified).
+    const plim=X.grind?X.plim*lim/T.sbLimit:X.plim;
+    const pre=inc-S-er, ctaxable=Math.max(0,pre), ctax=Math.min(ctaxable,lim)*.09+Math.max(0,ctaxable-lim)*.15+Math.min(ctaxable,plim)*X.pSb+Math.max(0,ctaxable-plim)*X.pGen, A=pre-ctax;
     let ctf=T.tfsa, target=spend+T.tfsa, D=Dfor(RR,target);
     if(A<D){ ctf=0; Fc=0; target=spend; D=Dfor(RR,target); }      // can't fund the TFSA/FHSA too: drop them
     if(A<D&&RRmax>0){                                              // still short: contribute only what's affordable
@@ -177,7 +186,8 @@ function update(){
   }
   const s=simulate(v), d=s.end.c-s.end.u, F=s.first, b=bestStart(v), dY=Math.max(0,Math.round(v.debtYrs||0))*((v.debt||0)>0?1:0);
   $("#keep").textContent=money(Math.max(0,F.keep));
-  const top=(personalTax(F.N+1000)-personalTax(F.N))/1000; $("#defer").textContent=money(Math.max(0,F.keep)/(1-T.sbd)*(top-T.sbd));
+  const X=taxSet(v.prov), top=(X.pt(F.N+1000)-X.pt(F.N))/1000; $("#defer").textContent=money(Math.max(0,F.keep)/(1-X.sbd)*(top-X.sbd));
+  $("#ratesNote").textContent=`${X.name}, ${X.yr} rates, today’s dollars.`;
   let cls,word,num,msg;
   if(s.end.u<0){   // spending is more than the practice pays after tax, even without incorporating: the comparison means nothing
     vd.className="verdict no"; $("#vnum").textContent="—"; $("#vt").textContent="Spending is more than this income";
@@ -226,7 +236,9 @@ function update(){
 // years where the corporation can't pay the planned spending (plus debt or home saving): never shown as a negative corporate balance
 function shortNote(sh){ return sh&&sh.yrs?`In ${sh.yrs} year${sh.yrs>1?"s":""} (from age ${sh.age}) the corporation can’t pay out all your spending${(readForm(f).debt||0)>0?" and debt or home saving":""}, up to ${money(sh.max)} short in a year; that’s counted as personal borrowing. `:""; }
 let last=null; function draw(s){ if(s) last=s; if(!last) return;
-  lineChart($("#ch"),[{pts:last.path.map(p=>[p[0],p[1]]),color:"var(--ink)",w:2,label:"Not incorporated"},{pts:last.path.map(p=>[p[0],p[2]]),color:"var(--green)",label:"Incorporated"}],{xfmt:v=>"age "+v,hover:{xlab:x=>"Age "+x}}); }
+  const defs=`<linearGradient id="gInc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D6A4F" stop-opacity=".26"/><stop offset="1" stop-color="#2D6A4F" stop-opacity=".02"/></linearGradient><linearGradient id="gNot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2643A" stop-opacity=".20"/><stop offset="1" stop-color="#C2643A" stop-opacity=".03"/></linearGradient>`;
+  const P0=last.path, e=P0[P0.length-1], si={pts:P0.map(p=>[p[0],p[2]]),color:"var(--green)",w:2.75,area:true,fill:"url(#gInc)",label:"Incorporated"}, su={pts:P0.map(p=>[p[0],p[1]]),color:"var(--terra)",w:2.75,area:true,fill:"url(#gNot)",label:"Not incorporated"};
+  lineChart($("#ch"),e[2]>=e[1]?[si,su]:[su,si],{xfmt:v=>"age "+v,defs,zero:true,hover:{xlab:x=>"Age "+x}}); }
 new ResizeObserver(()=>draw()).observe($("#ch"));
 persist(f,"pmc-inc",update);
 
