@@ -8,8 +8,8 @@
 <title>Admin · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214d">
-<link rel="stylesheet" href="theme.css?v=20261214d">
+<link rel="stylesheet" href="tools.css?v=20261214e">
+<link rel="stylesheet" href="theme.css?v=20261214e">
 <style>
 .adm{max-width:1400px}
 .adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
@@ -46,7 +46,7 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">mathMD <span class="brand-tag">Admin</span></a></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Admin</span></a></nav>
 <main class="band" style="padding-top:18px">
  <div class="wrap adm">
   <h1 style="margin-bottom:4px">Admin</h1>
@@ -65,8 +65,8 @@
   <section id="t-news" hidden></section>
  </div>
 </main>
-<script src="engine.js?v=20261214d"></script>
-<script src="cases.js?v=20261214d"></script>
+<script src="engine.js?v=20261214e"></script>
+<script src="cases.js?v=20261214e"></script>
 <script>
 {
 // Admin page. Not linked from the site and not indexed, but its safety comes from Supabase: every admin action
@@ -76,7 +76,7 @@ const TOOLN={afford:"House",inc:"Incorporate",leave:"Parental leave",coast:"Coas
 const H=()=>Object.assign(dbHeaders(),{"Content-Type":"application/json"});
 let sb=null, user=null, admin=false, adminRows=null;
 const fmtD=t=>new Date(t).toLocaleDateString("en-CA",{year:"numeric",month:"short",day:"numeric"});
-const facts=o=>Object.entries(o||{}).filter(([k])=>!["t","q","who"].includes(k)).map(([k,v])=>`${k} ${typeof v==="number"&&Math.abs(v)>=1000?v.toLocaleString("en-CA"):v}`).join(" · ");
+const facts=o=>Object.entries(o||{}).filter(([k])=>!["t","q","who","_facts"].includes(k)).map(([k,v])=>`${k} ${typeof v==="number"&&Math.abs(v)>=1000?v.toLocaleString("en-CA"):v}`).join(" · ");
 const title=c=>c.t||c.q||c.who||"";
 
 // ---------- tabs ----------

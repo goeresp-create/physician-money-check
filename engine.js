@@ -149,9 +149,9 @@ function lineChart(svg, series, opts={}){
   const nice=(a,b,n)=>{const st=Math.pow(10,Math.floor(Math.log10((b-a)/n||1))); const s=[1,2,2.5,5,10].map(k=>k*st).find(k=>(b-a)/k<=n)||st*10; const out=[]; for(let v=Math.ceil(a/s)*s; v<=b+1e-9; v+=s) out.push(v); return out;};
   let h="";
   for(const v of nice(y0,y1,5)) h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${(opts.yfmt||kmoney)(v)}</text>`;
-  for(const v of nice(x0,x1,Math.max(3,Math.floor(W/90))).filter(v=>Number.isInteger(v))) h+=`<text x="${X(v)}" y="${H-m.b+20}" text-anchor="middle">${(opts.xfmt||String)(v)}</text>`;
+  for(const v of nice(x0,x1,Math.max(3,Math.floor(W/90))).filter(v=>Number.isInteger(v))) h+=`<text x="${X(v)}" y="${H-m.b+20}" text-anchor="${X(v)>W-m.r-24?"end":X(v)<m.l+24?"start":"middle"}">${(opts.xfmt||String)(v)}</text>`;
   if(opts.zero && y0<0) h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
-  for(const mk of opts.marks||[]) h+=`<line x1="${X(mk.x)}" x2="${X(mk.x)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" class="dash"/><text x="${X(mk.x)+4}" y="${m.t+12}">${mk.label}</text>`;
+  for(const mk of opts.marks||[]) h+=`<line x1="${X(mk.x)}" x2="${X(mk.x)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" class="dash"/><text x="${X(mk.x)>W*.75?X(mk.x)-4:X(mk.x)+4}" y="${m.t+12}" text-anchor="${X(mk.x)>W*.75?"end":"start"}">${mk.label}</text>`;
   for(const s of series){
     if(s.area){ h+=`<path d="M${X(s.pts[0][0])},${Y(Math.max(y0,0))} ${s.pts.map(p=>`L${X(p[0])},${Y(p[1])}`).join(" ")} L${X(s.pts.at(-1)[0])},${Y(Math.max(y0,0))}Z" fill="${s.fill||s.color}" opacity="${s.fill?1:.14}"/>`; }
     h+=`<path d="${s.pts.map((p,i)=>(i?"L":"M")+X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="${s.color}" stroke-width="${s.w||2.5}" ${s.dash?'class="dash"':''}/>`;
@@ -241,7 +241,7 @@ function practiceGate(opts){
   const chart=opts.axis?peerChart(opts,()=>real):null;
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
   function render(voted){
-    if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined;
+    if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined; if(isReal&&Array.isArray(c._facts)&&c._facts.length) s.facts=c._facts;
     let h=(isReal?`<p class="ctag real-tag"><b>Real case from a colleague</b><span>Submitted anonymously and reviewed before it went up. They’ll see how their peers answered.</span></p>`:`<p class="ctag cal-tag"><b>Calibration case</b><span>Invented, to help verify our data. ${cur.idx+1} of ${opts.cases.length}.</span></p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
@@ -394,6 +394,18 @@ function gateAsk(opts){
     if(A.user) openAsk(); else { sessionStorage.setItem("pmc-ask",opts.key); A.open(); } };
   addEventListener("pmc-auth",ready); ready();
 }
+// Every input on the calculator's form, as [label, rounded value], for the peer-review case.
+function formFacts(form){ const out=[], seen=new Set(); if(!form) return out;
+  for(const el of form.elements){ if(!el.name||seen.has(el.name)||el.type==="hidden"||el.closest("[hidden]")) continue; seen.add(el.name);
+    let lab=null, val=null; const L=el.closest("label");
+    if(el.type==="radio"){ const ch=form.querySelector(`input[name="${el.name}"]:checked`); if(!ch) continue; const lg=el.closest("fieldset")?.querySelector("legend"); lab=lg&&lg.textContent; val=ch.closest("label")?.textContent; }
+    else if(el.type==="checkbox"){ lab=L&&(L.querySelector("span")||L).textContent; val=el.checked?"Yes":"No"; }
+    else if(el.tagName==="SELECT"){ lab=L&&L.querySelector("span")?.textContent; val=el.selectedOptions[0]?.textContent; }
+    else if(el.type==="range"){ const o=form.querySelector(`output[data-for="${el.name}"]`); lab=L&&L.querySelector("span")?.childNodes[0]?.textContent; val=o?o.textContent:el.value; }
+    else { const n=parseFloat(String(el.value).replace(/[^0-9.\-]/g,"")); if(!Number.isFinite(n)) continue; lab=L&&L.querySelector("span")?.textContent; const r=roundMoney(n);
+      val=el.step&&+el.step>=100||Math.abs(r)>=1000?(r<0?"−$":"$")+Math.abs(r).toLocaleString("en-CA"):String(r); }
+    if(lab&&val!=null) out.push([lab.replace(/\s+/g," ").trim().slice(0,100),String(val).replace(/\s+/g," ").trim().slice(0,50)]); }
+  return out.slice(0,30); }
 function askUI(opts){
   if(!ASK_ON||!PMC_DB.url) return;
   // A big "Submit my case for peer review" button under the page intro: opens the ask box with the current inputs.
@@ -401,7 +413,7 @@ function askUI(opts){
     b.type="button"; b.className="submit-case"; b.innerHTML=`Submit my case for peer review <span>Anonymous. Other doctors vote on it.</span>`;
     b.onclick=()=>{ const tool=$("#tool"), box=tool&&tool.querySelector(".ask"); if(!box) return; tool.classList.add("asking");
       const btn=box.querySelector(".ask-btn"); if(btn&&!btn.hidden) btn.click(); box.scrollIntoView({behavior:"smooth",block:"center"}); };
-    h.append(b); } }
+    h.classList.add("has-submit"); h.prepend(b); } }
   const run=()=>{
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
@@ -409,18 +421,26 @@ function askUI(opts){
     box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
     const adv=out.querySelector(".share")||out.querySelector(".advice")||out.querySelector(".verdict"); (adv||out.firstChild).after(box);
     const form=box.querySelector(".ask-form");
+    let c=null;
+    const facts=()=>{ const F=formFacts($("#f")); return F.length?F:opts.show(c).facts.concat(splitFacts(c)); };
+    const dl=()=>facts().map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("");
+    // Keep the preview in step with the calculator: change a number on the left and the case updates.
+    const refresh=()=>{ if(form.hidden||!form.querySelector(".ask-facts")) return; c=opts.mine(); c._facts=formFacts($("#f"));
+      form.querySelector(".ask-facts").innerHTML=dl(); const q=form.querySelector(".ask-q"); if(q&&q.dataset.auto==="1") q.value=opts.show(c).q; };
+    const fm=$("#f"); if(fm){ fm.addEventListener("input",()=>setTimeout(refresh)); fm.addEventListener("change",()=>setTimeout(refresh)); }
     box.querySelector(".ask-btn").onclick=()=>{
-      const c=opts.mine(), s=opts.show(c);
+      c=opts.mine(); c._facts=formFacts($("#f")); const s=opts.show(c);
       form.hidden=false; box.querySelector(".ask-btn").hidden=true;
-      form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" value="${escH(s.q)}"></label>
+      form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" data-auto="1" value="${escH(s.q)}"></label>
 <label><span>Anything they should know? (optional)</span><textarea class="ask-n" rows="3" maxlength="400" placeholder="e.g. planning a second child in two years. No names, places or anything that could identify you."></textarea></label>
-<p class="small">Your peers will see only this, with your numbers rounded:</p><dl>${s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")}</dl>
+<p class="small">Your peers will see only this, with your numbers rounded. Change anything on the left and it updates here.</p><dl class="ask-facts">${dl()}</dl>
 <p class="small">A person reviews every case before it appears. Nothing links it to you.</p>
 <div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
+      form.querySelector(".ask-q").oninput=function(){ this.dataset.auto="0"; };
       form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
       form.querySelector(".ask-send").onclick=async e=>{
         const b=e.target, res=form.querySelector(".ask-res"), q=form.querySelector(".ask-q").value.trim(), nt=form.querySelector(".ask-n").value.trim();
-        b.disabled=true; res.textContent="Sending…";
+        b.disabled=true; res.textContent="Sending…"; c=opts.mine(); c._facts=formFacts($("#f"));
         try{
           const r=await rpc("submit_case",{p_tool:opts.key,p_data:c,p_question:q,p_note:nt});
           const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));

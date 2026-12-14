@@ -412,3 +412,32 @@ body.ed{
 .ed .news-box .nb-msg{margin:0;font-size:13px;color:var(--terra-t,#A4481A)}
 .ed .news-box .nb-msg:empty{display:none}
 .ed .news-box .nb-done{margin:0;font-size:14px}
+/* logo */
+.ed .sitenav .brand .logo{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.ed .sitenav .brand .logo b{font-weight:700;color:var(--terra-t)}
+/* "Submit my case for peer review": top right of the page header on wide screens */
+.ed .submit-case{margin:0 0 14px;padding:10px 18px;font-size:15px;box-shadow:0 2px 8px rgba(164,72,26,.2)}
+.ed .submit-case span{font-size:12px}
+@media(min-width:900px){
+  .ed header .wrap.has-submit{position:relative}
+  .ed header .wrap.has-submit .submit-case{position:absolute;top:0;right:0;margin:0;z-index:2}
+  .ed header .wrap.has-submit h1{padding-right:290px;box-sizing:border-box}
+}
+/* unlock box: "or sign in and submit your own case" */
+.ed .gate .gbox p.gor{font:400 14px/1.4 Inter,sans-serif;max-width:30ch;color:var(--mute)}
+.ed .gate .glink{font:600 14px/1.4 Inter,sans-serif;text-decoration:none;color:var(--green)}
+.ed .gate .glink:hover{text-decoration:underline}
+/* sign-in and account menus wrap their text (the nav itself doesn't wrap on wide screens) */
+.ed .acct-menu{white-space:normal;text-align:left}
+.ed .sp-travel{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.ed .sp-travel a:not(.sp-tag){color:var(--green);font-weight:600;text-decoration:none}
+.ed .sp-travel a:not(.sp-tag):hover{text-decoration:underline}
+.ed .sp-body .sp-travel{margin-top:12px}
+/* collapsible notes ("How this works", "What this leaves out") */
+.ed details.fold{margin:18px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+.ed details.fold>summary{cursor:pointer;font:600 16px/1.3 Inter,sans-serif;color:var(--ink);list-style:none;display:flex;align-items:center;gap:8px}
+.ed details.fold>summary::-webkit-details-marker{display:none}
+.ed details.fold>summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--line);border-radius:50%;font-size:14px;color:var(--mute)}
+.ed details.fold[open]>summary::before{content:"−"}
+.ed details.fold[open]>summary{margin-bottom:8px}
+.ed .fig svg{overflow:visible}

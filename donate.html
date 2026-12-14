@@ -22,8 +22,8 @@
 <title>What is my donation really worth? A charitable giving calculator for doctors · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214d">
-<link rel="stylesheet" href="theme.css?v=20261214d">
+<link rel="stylesheet" href="tools.css?v=20261214e">
+<link rel="stylesheet" href="theme.css?v=20261214e">
 <style>
 .ed .routes td.best{font-weight:600;color:var(--green)}
 .ed .routes tr.best{background:#EAF2EC}
@@ -38,7 +38,7 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">mathMD <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more" aria-current="page">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>What is my donation really worth?</h1>
@@ -74,7 +74,7 @@
    <article><span class="strength some">Some evidence</span><h4>Possibly good for your heart</h4><p>Older adults who spent more on others had lower blood pressure two years later, and in a small trial, people with high blood pressure who spent money on others saw it fall. The first study can’t prove cause.</p><cite><a href="https://pubmed.ncbi.nlm.nih.gov/26867038/" rel="noopener">Whillans et al., <i>Health Psychol</i>, 2016</a></cite></article>
    <article><span class="strength weak">Debated</span><h4>Givers earn more later?</h4><p>One study of US survey data from 2000 argued that giving leads to higher income, not just the other way round. Big caveats: it’s one data set, people who give may differ in ways a survey can’t see, and cause is very hard to prove. Treat it as a fun maybe, not a reason to give.</p><cite><a href="https://link.springer.com/article/10.1007/BF02885730" rel="noopener">Brooks, <i>J Econ Finance</i>, 2007</a></cite></article>
   </div>
-  <h3>What this leaves out</h3>
+  <details class="fold"><summary>What this leaves out</summary>
   <ul class="note">
    <li><b>Personal credits:</b> 14% federal and 5.05% Ontario on the first $200 a year, then 29% federal (33% against income in the top federal bracket) and 11.16% Ontario. Because the Ontario credit also cuts the Ontario surtax, it’s worth up to 17.41% at higher incomes. You can claim up to 75% of your net income, and carry unused gifts forward 5 years. Spouses can pool receipts.</li>
    <li><b>Securities, personally:</b> no tax on the capital gain when you donate listed securities directly instead of selling them first.</li>
@@ -83,10 +83,11 @@
    <li>Not modelled: flow-through shares, private company shares and donor-advised funds.</li>
    <li>The corporate routes in particular depend on your corporation’s accounts (capital dividend account, refundable tax balances, the small business limit). Have your accountant confirm them before a large gift.</li>
   </ul>
+  </details>
  </div>
 </section>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214d"></script>
+<script src="engine.js?v=20261214e"></script>
 <script>
 const f=$("#f");
 const RDTOH=.3067, INCL=.5;     // refundable part of the CCPC investment income tax, capital gains inclusion
@@ -128,9 +129,9 @@ function update(){
 }
 persist(f,"pmc-donate",update);
 </script>
-<script src="feedback.js?v=20261214d" defer></script>
-<script src="sponsor.js?v=20261214d" defer></script>
-<script src="auth.js?v=20261214d" defer></script>
+<script src="feedback.js?v=20261214e" defer></script>
+<script src="sponsor.js?v=20261214e" defer></script>
+<script src="auth.js?v=20261214e" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

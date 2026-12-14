@@ -23,8 +23,8 @@
 <meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214d">
-<link rel="stylesheet" href="theme.css?v=20261214d">
+<link rel="stylesheet" href="tools.css?v=20261214e">
+<link rel="stylesheet" href="theme.css?v=20261214e">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
 .tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
@@ -43,11 +43,11 @@
 </style>
 </head>
 <body class="ed">
-<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html">mathMD <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b><br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html" aria-current="page">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
+<nav class="sitenav" aria-label="Tools"><a class="brand" href="index.html"><span class="logo">math<b>MD</b></span> <span class="brand-tag">Free <b>calculators</b> and <b>community-verified answers</b>.<br>For Canadian doctors and other high-income professionals.</span></a><span class="nav-links"><a href="index.html" aria-current="page">Can I afford this house?</a><a href="incorporate.html">Should I incorporate?</a><a href="leave.html">Parental leave</a><a href="coastfi.html">Coast FI</a><a href="parttime.html">Part-time FI</a><a href="shift.html" class="is-free">Extra shift</a><a href="tax.html" class="is-free">Tax owed</a><a href="other.html" class="nav-more">More calculators</a></span></nav>
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>Can I afford this house?</h1>
-    <p class="lede">Your <b>mortgage</b> against your take-home pay, the <b>cash to close</b>, and what the house costs you in <b>years of work</b>.</p>
+    <p class="lede">Mortgage, cash to close, and cost in years of work.</p>
   </div>
 </header>
 <main>
@@ -55,9 +55,9 @@
  <div class="wrap tool locked" id="tool">
   <form id="f" autocomplete="off">
     <div class="full presets" aria-label="Presets">
-      <button type="button" data-p="newstaff">New staff, $1.5M</button>
-      <button type="button" data-p="dual">Two doctors, $3.5M</button>
-      <button type="button" data-p="resident">Resident, $1M</button>
+      <button type="button" data-p="newstaff">New staff ($1.5M home)</button>
+      <button type="button" data-p="dual">Two doctors ($3.5M home)</button>
+      <button type="button" data-p="resident">Resident ($1M home)</button>
       <button type="button" id="reset">Reset</button>
     </div>
     <label><span>Purchase price ($)</span><input id="price" inputmode="numeric" value="1,750,000"></label>
@@ -138,16 +138,17 @@
 </main>
 <footer class="band mist" id="method">
  <div class="wrap">
-  <h3 style="margin-top:0">How this works</h3>
+  <details class="fold"><summary>How this works</summary>
   <p class="small">The affordability score (0 to 100) is a model’s estimate, not a vote: a formula fitted to how peers judged invented cases, with “yes, but” counted as half. It weighs price ÷ income and your own savings ÷ price (money borrowed on a line of credit doesn’t count as savings), then adjusts for residency, borrowed down payments, parental leave, housing over 40% of take-home and negative cash flow. 75 or more is comfortable, 45 to 74 is a stretch, under 45 is risky. It can never show better than risky if there’s no income, if you’d spend more than you take home each month, or if the down payment is below the legal minimum. The community answers to the cases below are real votes and are shown separately. Most peers agreeing doesn’t make it right for you. A second opinion, not a rule.</p>
   <p class="small">Mortgage payments use semi-annual compounding, as Canadian fixed-rate mortgages do. Minimum down payment: 5% of the first $500,000 and 10% of the rest up to $1.5 million; 20% at $1.5 million or more, where mortgage insurance isn’t available (<a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/down-payment.html">FCAC</a>, <a href="https://www.canada.ca/en/department-finance/news/2024/09/government-announces-boldest-mortgage-reforms-in-decades-to-unlock-homeownership-for-more-canadians.html">Finance Canada, from Dec 15, 2024</a>). With less than 20% down, the CMHC premium is added to the mortgage: 2.80% of the loan up to 85% loan-to-value, 3.10% up to 90%, 4.00% up to 95% (4.50% with a borrowed down payment), plus 0.20% for a 30-year amortization (<a href="https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/cmhc-mortgage-loan-insurance-cost">CMHC</a>). Insured 30-year amortizations are only for first-time buyers and new builds; others are limited to 25. Provincial sales tax on the premium is paid in cash at closing: Ontario 8%, Quebec 9.975% from 2027 (<a href="https://www.revenuquebec.ca/en/press-room/tax-news/details/2026-04-09/harmonization-of-the-insurance-premiums-tax-rate-with-the-qst-rate/">Revenu Québec</a>), Saskatchewan 6% (when Saskatchewan is your tax province). Sagen and Canada Guaranty premiums can differ slightly, and physician mortgage programs at some banks may allow less down or other terms; this page doesn’t model them.</p>
   <p class="small">Take-home pay uses 2026 federal and provincial income tax for the province you pay tax in (Alberta when the house is in “none”, unless you pick one under More options), each income taxed separately as ordinary income. Simplified: no CPP/QPP or other payroll deductions, no credits beyond the basic personal amount, no incorporation. A line of credit costs its interest each month, with nothing repaid. The renewal line shows the payment after 5 years if rates are 1, 2 or 3 points higher, on the balance then left over the remaining years. Land transfer tax by province (first-time buyer rebates not included), closing costs about 1.2%, property tax 0.7% and upkeep 1% of price a year. Years of work: nominal return = (1 + real return) × (1 + 2% inflation) − 1; a line of credit stays owing and counts against independence.</p>
+  </details>
   <p class="small">Education only. Your inputs stay in this browser; see <a href="about.html">About</a> for what we store.</p>
  </div>
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214d"></script>
-<script src="cases.js?v=20261214d"></script>
+<script src="engine.js?v=20261214e"></script>
+<script src="cases.js?v=20261214e"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -296,11 +297,11 @@ const CASES=POLL.cases.map(houseCase);
 const svg=g("chart");
 function draw(){
  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
- const m={l:58,r:16,t:16,b:44},x0=1,x1=7;
+ const m={l:58,r:24,t:16,b:52},x0=1,x1=7;
  const X=v=>m.l+(Math.min(Math.max(v,x0),x1)-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(Hh-m.t-m.b);
  const band=(a,b,c,l)=>`<rect x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${Y(0)-m.t}" fill="${c}" opacity=".10"/><text x="${(X(a)+X(b))/2}" y="${m.t+14}" text-anchor="middle">${l}</text>`;
  let line="";for(let v=x0;v<=x1+1e-9;v+=.05){line+=(line?" L":"M")+X(v).toFixed(1)+","+Y(score(v,me.a,me.adj)).toFixed(1)}
- const ticks=(W<520?[1,3,5,7]:[1,2,3,4,5,6,7]).map(t=>`<text x="${X(t)}" y="${Hh-m.b+20}" text-anchor="middle">${t}×</text>`).join("");
+ const ticks=(W<520?[1,3,5,7]:[1,2,3,4,5,6,7]).map(t=>`<text x="${X(t)}" y="${Hh-m.b+20}" text-anchor="${t===x1?"end":t===x0?"start":"middle"}">${t}×</text>`).join("");
  const yt=[0,.25,.5,.75,1].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}</text>`).join("");
  const mx=X(me.x),my=Y(me.s),right=mx>W*.6;
  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
@@ -309,7 +310,7 @@ function draw(){
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
  <text x="${right?mx-14:mx+14}" y="${Math.max(m.t+30,my-12)}" text-anchor="${right?"end":"start"}" style="fill:var(--ink);font-weight:600">You: ${isFinite(me.x)?me.x.toFixed(1)+"×":"no income"}, score ${Math.round(me.s*100)}</text>
- <text x="${(m.l+W-m.r)/2}" y="${Hh-4}" text-anchor="middle" style="font-weight:600">House price ÷ gross household income</text>
+ <text x="${(m.l+W-m.r)/2}" y="${Hh-10}" text-anchor="middle" style="font-weight:600">${W<520?"Price ÷ household income":"House price ÷ gross household income"}</text>
  <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Affordability score</text>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
@@ -340,9 +341,9 @@ practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ hou
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Affordability score ${Math.round(d.s*100)}/100 (a model’s estimate, not a vote): ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
-<script src="feedback.js?v=20261214d" defer></script>
-<script src="sponsor.js?v=20261214d" defer></script>
-<script src="auth.js?v=20261214d" defer></script>
+<script src="feedback.js?v=20261214e" defer></script>
+<script src="sponsor.js?v=20261214e" defer></script>
+<script src="auth.js?v=20261214e" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

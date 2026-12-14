@@ -12,6 +12,6 @@
   el.innerHTML=`<div class="wrap tr-card"><div class="tr-body"><p class="tr-h">Planning time off? <a class="sp-tag tr-tag" href="about.html#partners">Partner</a></p><p class="small">${line}</p></div><div class="tr-links">${a("https://www.booking.com/","Booking.com")}${a("https://www.expedia.ca/","Expedia")}</div></div>`;
   const sp=document.querySelector(".sponsor-band"); (sp||foot).before(el);
   // Stay22 (loaded on this page only)
-  window.Stay22=window.Stay22||{}; window.Stay22.params={lmaID:STAY22_ID};
-  const s=document.createElement("script"); s.async=true; s.src="https://lma.stay22.com/letmeallez.js"; document.head.append(s);
+  if(!window.Stay22||!window.Stay22.params){ window.Stay22=window.Stay22||{}; window.Stay22.params={lmaID:STAY22_ID};
+  const s=document.createElement("script"); s.async=true; s.src="https://lma.stay22.com/letmeallez.js"; document.head.append(s); }
 })();
