@@ -449,3 +449,13 @@ body.ed{
 .ed form.acct-mail{display:block;grid-template-columns:none;padding:0;margin:0;background:none;border:0;box-shadow:none;border-radius:0}
 .ed form.acct-mail label{margin:0 0 8px}
 .ed form.acct-mail input{height:auto}
+/* partner band: support note and a separate travel box */
+.ed .sp-support{margin:18px 0 10px;font-size:13.5px;color:var(--mute);max-width:720px}
+.ed .sp-travelbox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:12px;margin-bottom:22px}
+.ed .sp-travelbox .sp-travel-h{margin:0;font-size:14px;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px}
+.ed .tr-logos{display:flex;gap:12px;flex-wrap:wrap}
+.ed .tr-logo{display:inline-flex;align-items:center;justify-content:center;min-width:140px;height:44px;padding:0 18px;border-radius:10px;text-decoration:none;font:700 19px/1 Inter,Arial,sans-serif;letter-spacing:-.01em}
+.ed .tr-booking{background:#003580;color:#fff}
+.ed .tr-booking span{color:#009fe3}
+.ed .tr-expedia{background:#FFC72C;color:#191E3B}
+.ed .tr-logo:hover{filter:brightness(1.08)}
