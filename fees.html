@@ -44,12 +44,12 @@
         <label><span>Years until retirement</span><input name="yrs" type="number" inputmode="numeric" value="25"></label>
         <label class="rng"><span>Return before fees <output data-for="r">6%</output></span><input type="range" name="r" min="0.03" max="0.09" step="0.0025" value="0.06"></label>
         <label><span>What you pay now, all-in</span><input name="fee" type="number" inputmode="decimal" step="0.05" value="1.5"><span class="hint">Advisor fee + fund MER, % per year.</span></label>
-        <label class="full rng"><span>Perks from your bank or advisor, per year <output data-for="perk">$0</output></span><input type="range" name="perk" min="0" max="1000" step="50" value="0"><span class="hint">What the perks are worth to you, e.g. a waived $250 card or account fee. Added to the higher-fee side.</span></label>
+        <label class="full"><span>Perks from your bank or advisor, per year ($)</span><input name="perk" type="number" inputmode="decimal" min="0" step="50" value="0"><span class="hint">What the perks are worth to you, e.g. a waived $250 card or account fee. Added to the higher-fee side.</span></label>
         <label><span>Low-cost alternative</span><input name="diy" type="number" inputmode="decimal" step="0.05" value="0.2"><span class="hint">ETFs ~0.2%; robo-advisors ~0.5–0.7%.</span></label>
         <p class="full sub-h">If you go low-cost, what advice do you pay for?</p>
-        <label class="full rng"><span>Fee-for-service planner, per year <output data-for="plan">$0</output></span><input type="range" name="plan" min="0" max="10000" step="250" value="0"><span class="hint">Ongoing flat-fee planning often runs about $3,000–8,000 a year.</span></label>
-        <label class="rng"><span>Or a one-off check-up <output data-for="spot">$0</output></span><input type="range" name="spot" min="0" max="10000" step="250" value="0"><span class="hint">A one-time plan or review.</span></label>
-        <label class="rng"><span>…every <output data-for="every">5 years</output></span><input type="range" name="every" min="1" max="10" step="1" value="5"><span class="hint">First one this year.</span></label>
+        <label class="full"><span>Fee-for-service planner per year ($)</span><input name="plan" type="number" inputmode="decimal" min="0" step="250" value="0"><span class="hint">Ongoing flat-fee planning often runs about $3,000–8,000 a year.</span></label>
+        <label><span>Or a one-off check-up ($)</span><input name="spot" type="number" inputmode="decimal" min="0" step="250" value="0"><span class="hint">A one-time plan or review.</span></label>
+        <label><span>…every (years)</span><input name="every" type="number" inputmode="numeric" min="1" max="30" step="1" value="5"><span class="hint">First one this year.</span></label>
       </form>
       <p class="note">Before tax, nominal dollars. Planner fees and perks rise 2% a year with inflation and are paid from (or added to) your savings.</p>
     </div>
@@ -85,8 +85,7 @@
 const f=$("#f");
 const P={early:{now:50000,add:50000,yrs:30},mid:{now:600000,add:80000,yrs:20},late:{now:2000000,add:80000,yrs:10}};
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setForm(f,P[b.dataset.p]));
-const outs=()=>{ for(const k of ["perk","plan","spot"]) f.querySelector(`output[data-for=${k}]`).textContent=money(+f.elements[k].value);
-  const e=+f.elements.every.value; f.querySelector("output[data-for=every]").textContent=e===1?"year":`${e} years`; };
+const outs=()=>{};   // planner and perk amounts are plain number boxes now
 f.addEventListener("input",outs);
 let last=null;
 function update(){
