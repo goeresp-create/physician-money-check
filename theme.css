@@ -483,3 +483,12 @@ body.ed{
 .ed .tools a.tool-soon{opacity:.65}
 .ed .soon-tag{background:var(--sand,#efe7da);color:var(--ink)}
 .ed .soon-panel{margin:8px 0 28px}
+/* Side-by-side fields line up: each label spans three rows of the form grid (title, box, hint) through subgrid,
+   so a two-line title on one side no longer pushes its box below its neighbour's. */
+@supports (grid-template-rows:subgrid){
+  .ed form>label:not(.chk):not([hidden]),.ed .grp>label:not(.chk):not([hidden]){display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}
+  .ed form>label:not(.chk)>span:first-child,.ed .grp>label:not(.chk)>span:first-child{align-self:end}
+  .ed form>label:not(.chk)>input[type=range],.ed .grp>label:not(.chk)>input[type=range]{align-self:center}
+  .ed form>label:not(.chk)>.hint,.ed .grp>label:not(.chk)>.hint{align-self:start}
+}
+@media(max-width:600px){ .ed form>label:not(.chk),.ed .grp>label:not(.chk){display:block;grid-row:auto} }
