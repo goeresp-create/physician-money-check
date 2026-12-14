@@ -76,7 +76,7 @@ window.PMC_POLLS={
 {"who": "New family doctor", "age": 41, "bill": 435000, "ovh": 0.3, "spend": 125000, "ret": 60},
 {"who": "Surgeon", "age": 39, "bill": 637000, "ovh": 0.2, "spend": 270000, "ret": 60}
 ]},
-"coast":{"heading": "Your call: can they go Coast FI?", "options": ["Coasting now", "Within 5 years", "Not yet"], "note": "4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65.","cases":[
+"coast":{"heading": "Your call: can they go Coast FI?", "options": ["Coast FI now", "Within 5 years", "Not yet"], "note": "4% return above inflation, 4% withdrawals, 25% tax in retirement, $25k/yr of CPP, OAS and pension from 65.","cases":[
 {"age": 51, "fi": 60, "assets": 3520000, "save": 49000, "now": 170000, "spend": 145000, "take": 317000},
 {"age": 48, "fi": 60, "assets": 1050000, "save": 134000, "now": 154000, "spend": 130000, "take": 309000},
 {"age": 42, "fi": 60, "assets": 2270000, "save": 74000, "now": 163000, "spend": 140000, "take": 307000},

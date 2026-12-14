@@ -510,3 +510,27 @@ body.ed{
 .ed .case-wait{margin:0 0 10px;padding:8px 12px;background:var(--well);border-radius:10px}
 /* charts sit fully inside their card (the inset used to push the svg 9px past the bottom edge) */
 .ed .fig>svg{width:calc(100% - 16px);height:calc(100% - 16px)}
+/* Phone header (2026-12-15): logo left, sign-in top right, tagline, then one swipeable row of calculator pills ending with More calculators */
+@media(max-width:600px){
+  .ed .sitenav{display:block;position:relative;padding:12px 0 10px}
+  .ed .sitenav .brand{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:0 16px}
+  .ed .sitenav .brand .logo{font-size:26px}
+  .ed .brand-tag{font-size:12.5px;line-height:1.35}
+  .ed .nav-links{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:12px 16px 2px;scroll-padding:0 16px}
+  .ed .nav-links::-webkit-scrollbar{display:none}
+  .ed .sitenav .nav-links a{flex:none;white-space:nowrap;font-size:13.5px;line-height:1;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
+  .ed .sitenav .nav-links a[aria-current=page]{background:var(--green);border-color:var(--green);color:#fff}
+  .ed .sitenav .nav-links a.is-free::after{position:static;transform:none;display:inline;margin-left:6px;font-size:9px;vertical-align:1px;color:var(--terra-t)}
+  .ed .sitenav .nav-links a.is-free[aria-current=page]::after{color:#fff}
+  .ed .sitenav a.nav-more{position:static;margin:0;font-size:13.5px;padding:9px 13px;background:#FBEFE6;border-color:#E3B79C;color:#A4481A}
+  .ed .sitenav .acct{position:absolute;top:10px;right:16px;margin:0;height:30px;align-items:center}
+  .ed .sitenav .acct-in{padding:7px 13px;font-size:13px;line-height:1}
+  .ed .nav-links:after{content:"";flex:0 0 4px}
+}
+/* return box: sources folded away */
+.ed details.ret-more{margin-top:6px}
+.ed details.ret-more>summary{cursor:pointer;font-size:13px;color:var(--green);font-weight:600;list-style:none}
+.ed details.ret-more>summary::-webkit-details-marker{display:none}
+.ed details.ret-more>summary::before{content:"+ "}
+.ed details.ret-more[open]>summary::before{content:"− "}
+.ed details.ret-more .hint{margin-top:6px}
