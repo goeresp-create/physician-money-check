@@ -479,3 +479,7 @@ body.ed{
 .ed .case-p button{font-size:13px;padding:6px 10px}
 /* long sign-in emails wrap instead of running out of the menu */
 .ed .acct-menu b,.ed .acct-menu p{overflow-wrap:anywhere}
+/* "Coming soon" calculators */
+.ed .tools a.tool-soon{opacity:.65}
+.ed .soon-tag{background:var(--sand,#efe7da);color:var(--ink)}
+.ed .soon-panel{margin:8px 0 28px}

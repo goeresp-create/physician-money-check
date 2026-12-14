@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A hub of extra money calculators for Canadian physicians: salary versus dividends, investment fees, paying off a student line of credit, RESP grants, retirement drawdown and the value of an extra shift. Each card opens its own calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214t">
-<link rel="stylesheet" href="theme.css?v=20261214t">
+<link rel="stylesheet" href="tools.css?v=20261214v">
+<link rel="stylesheet" href="theme.css?v=20261214v">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
 .tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
@@ -42,22 +42,22 @@
   </div>
 </header>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214t"></script>
+<script src="engine.js?v=20261214v"></script>
 <script>
 {
-const L=[["tax.html","How much tax will I owe?","Personal and corporate tax for 2026 in any province, with the small business deduction"],["parttime.html","Can I go part-time?","Part-time or barista FI: how far you could cut back, and when"],["salary-dividend.html","Salary or dividends?","How to pay yourself from your corporation: tax now vs RRSP room and CPP"],
+const L=[["tax.html","How much tax will I owe?","Personal and corporate tax for 2026 in any province, with the small business deduction"],["parttime.html","Can I go part-time?","Part-time or barista FI: how far you could cut back, and when"],["salary-dividend.html","Salary or dividends?","How to pay yourself from your corporation: tax now vs RRSP room and CPP",1],
  ["compound.html","What will my savings grow to?","Compound interest: a starting sum, regular additions and any compounding"],
  ["fees.html","What do fees cost me?","A 1.5% advisor fee vs low-cost ETFs, over your career"],
  ["loc.html","Pay off my line of credit or invest?","For residents and new staff with a big student line of credit"],
  ["resp.html","How much in the RESP?","Collect the full $7,200 grant per child, including catch-up years"],
  ["drawdown.html","Will my money last?","How long your portfolio lasts in retirement, and the most you can spend to 95"],
  ["donate.html","What is my donation really worth?","The cheapest way to give, cash or securities, personally or from your corporation"],["shift.html","What is an extra shift worth?","Take-home per hour after overhead and your top tax rate"]];
-$("#list").innerHTML=L.map(x=>`<a href="${x[0]}"><b>${x[1]}${FREE_TOOLS.includes(x[0])?` <span class="free-tag">Free</span>`:GATED_TOOLS.includes(x[0])?` <span class="free-tag gate-tag">Answer 3 cases to view</span>`:""}</b><span>${x[2]}</span></a>`).join("");
+$("#list").innerHTML=L.map(x=>x[3]?`<a class="tool-soon" href="${x[0]}"><b>${x[1]} <span class="free-tag soon-tag">Coming soon</span></b><span>${x[2]}</span></a>`:`<a href="${x[0]}"><b>${x[1]}${FREE_TOOLS.includes(x[0])?` <span class="free-tag">Free</span>`:GATED_TOOLS.includes(x[0])?` <span class="free-tag gate-tag">Answer 3 cases to view</span>`:""}</b><span>${x[2]}</span></a>`).join("");
 }
 </script>
-<script src="feedback.js?v=20261214t" defer></script>
-<script src="sponsor.js?v=20261214t" defer></script>
-<script src="auth.js?v=20261214t" defer></script>
+<script src="feedback.js?v=20261214v" defer></script>
+<script src="sponsor.js?v=20261214v" defer></script>
+<script src="auth.js?v=20261214v" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
