@@ -47,7 +47,7 @@
     </div>
     <div class="out">
       <div class="verdict" id="vd"><div class="fig-num" id="vnum">–</div><div><div class="vt" id="vt">–</div><p id="vp"></p></div></div>
-      <div class="panel scroll"><table><thead><tr><th>Per year</th><th class="num">All dividends</th><th class="num">Salary to RRSP max</th><th class="num">All salary</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="panel scroll"><table><thead><tr><th>Per year</th><th class="num">All dividends</th><th class="num" id="h1">Salary to RRSP max</th><th class="num" id="h2">All salary</th></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
   </div>
   <div class="wrap" style="margin-top:28px">
@@ -80,7 +80,10 @@ function update(){
   const P=[plan(v.profit,v.need,0),plan(v.profit,v.need,Math.min(T.rrspMax/.18,allSal)),plan(v.profit,v.need,allSal)];
   const names=["All dividends","Salary to RRSP max","All salary"], lc=n=>n[0].toLowerCase()+n.slice(1);
   const rows=[["Salary",p=>money(p.S)],["Dividends",p=>money(p.D)],["Corporate tax",p=>money(p.ctax)],["Personal tax",p=>money(p.ptax)],["Taxes now",p=>money(p.taxNow)],["CPP (you + corporation)",p=>money(p.cpp)],["RRSP room created",p=>money(p.room)],["Left in the corporation",p=>p.left>=-1?money(Math.max(0,p.left)):"Not possible"],["Can the corporation pay this?",p=>p.left>=-1?"Yes":"No: "+money(-p.left)+" short"]];
-  $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td>${P.map(p=>`<td class="num">${r[1](p)}</td>`).join("")}</tr>`).join("");
+  // when the cash you need takes less salary than the RRSP maximum, "salary to RRSP max" and "all salary" are the same: show one column
+  const one=Math.abs(P[1].S-P[2].S)<1, cols=one?[0,1]:[0,1,2];
+  $("#h1").textContent=one?"All salary (below the RRSP maximum)":"Salary to RRSP max"; $("#h2").hidden=one; if(one) names[1]="All salary";
+  $("#tb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td>${cols.map(i=>`<td class="num">${r[1](P[i])}</td>`).join("")}</tr>`).join("");
   const vd=$("#vd");
   // each option is checked on its own: salary + the corporation's CPP + corporate tax + dividends must fit within the profit
   const ok=P.map(p=>p.left>=-1), bad=P.map((p,i)=>ok[i]?"":`${lc(names[i])} would need ${money(-p.left)} more than the profit`).filter(Boolean);
@@ -93,8 +96,8 @@ function update(){
   $("#vnum").textContent=gap>0?"+"+kmoney(gap):"$0";
   $("#vt").textContent=gap>0?"Extra tax now for RRSP room":"Salary costs no extra tax";
   $("#vp").textContent=gap>0
-    ?`Paying salary up to the RRSP maximum costs ${money(gap)} more tax this year than all dividends, plus ${money(P[1].cpp)} of CPP. In return you get ${money(P[1].room)} of RRSP room and a bigger CPP pension. Lowest tax this year (not counting CPP or RRSP room): ${lc(names[cheap])}. Left in the corporation: ${money(P[0].left)} with all dividends vs ${money(P[1].left)} with salary.${note}`
-    :`Salary up to the RRSP maximum costs no more tax than dividends here, and adds ${money(P[1].room)} of RRSP room.${note}`;
+    ?`Paying ${one?"it all as salary":"salary up to the RRSP maximum"} costs ${money(gap)} more tax this year than all dividends, plus ${money(P[1].cpp)} of CPP. In return you get ${money(P[1].room)} of RRSP room and a bigger CPP pension. Lowest tax this year (not counting CPP or RRSP room): ${lc(names[cheap])}. Left in the corporation: ${money(P[0].left)} with all dividends vs ${money(P[1].left)} with salary.${note}`
+    :`${one?"All salary":"Salary up to the RRSP maximum"} costs no more tax than dividends here, and adds ${money(P[1].room)} of RRSP room.${note}`;
 }
 persist(f,"pmc-saldiv",update);
 }
