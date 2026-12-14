@@ -8,8 +8,8 @@
 <title>My account · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214e">
-<link rel="stylesheet" href="theme.css?v=20261214e">
+<link rel="stylesheet" href="tools.css?v=20261214f">
+<link rel="stylesheet" href="theme.css?v=20261214f">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
 .tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
@@ -29,6 +29,7 @@
 <main class="band" style="padding-top:12px">
   <div class="wrap acct-page">
     <section class="acct-card" id="a-sign"></section>
+    <section class="acct-card" id="a-name" hidden></section>
     <section class="acct-card" id="a-access"></section>
     <section class="acct-card" id="a-cases"></section>
     <section class="acct-card" id="a-inputs"></section>
@@ -36,7 +37,7 @@
   <div class="wrap"><p class="small">Everything here comes from this browser or your own account. See <a href="about.html">About</a> for what we collect and what we don’t.</p></div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214e"></script>
+<script src="engine.js?v=20261214f"></script>
 <script>
 {
 // "My account": everything here is read from this browser (and, when signed in, from the account it syncs with).
@@ -54,6 +55,19 @@ function signPart(){
     el.innerHTML=`<h2>Not signed in</h2><p>Sign in (optional) to keep your access, answers and inputs on every device. Your votes stay anonymous either way.</p><button type="button" class="btn-solid" id="a-in">Sign in</button>`;
     $("#a-in").onclick=()=>{ A.open(); scrollTo({top:0,behavior:"smooth"}); };
   }
+}
+// Optional display name (names.sql). Shown only on cases and notes where the person ticks "show my name".
+async function namePart(){
+  const el=$("#a-name"), A=window.PMC_AUTH; if(!A||!A.user||!A.sb){ el.hidden=true; return; }
+  el.hidden=false; el.innerHTML=`<h2>Display name</h2><p class="small">Loading…</p>`;
+  const r=await A.sb.from("profiles").select("display_name").eq("user_id",A.user.id).maybeSingle();
+  if(r.error){ el.hidden=true; return; }
+  const cur=(r.data&&r.data.display_name)||"";
+  el.innerHTML=`<h2>Display name</h2><p class="small">Optional. Use your real name, a pseudonym, or leave it blank. It appears only on cases and “yes, but” notes where you tick “Show my name”. Your votes stay anonymous either way, and names aren’t verified.</p>
+<form class="a-nameform"><input maxlength="40" placeholder="e.g. Dr. A. Chen, or ER doc in BC" value="${escH(cur)}"><button type="submit" class="btn-solid">Save</button></form><p class="small a-namemsg" aria-live="polite"></p>`;
+  el.querySelector("form").onsubmit=async e=>{ e.preventDefault(); const v=el.querySelector("input").value.trim().slice(0,40), msg=el.querySelector(".a-namemsg");
+    const x=v?await A.sb.from("profiles").upsert({user_id:A.user.id,display_name:v,updated_at:new Date().toISOString()}):await A.sb.from("profiles").delete().eq("user_id",A.user.id);
+    msg.textContent=x.error?"Couldn’t save right now. Please try again.":v?"Saved. Tick “Show my name” when you send a case or note to use it.":"Removed. Everything you send is anonymous."; };
 }
 function accessPart(){
   const a=readAccess(), n=Math.min(a.ids.length,ACCESS_NEED), el=$("#a-access");
@@ -78,13 +92,13 @@ function inputsPart(){
     :`<p>None yet. Each calculator remembers what you last typed, here in your browser.</p>`);
   const c=$("#a-clear"); if(c) c.onclick=()=>{ if(!confirm("Clear the inputs every calculator remembers on this browser? Your access and cases stay.")) return; keys.forEach(k=>localStorage.removeItem(k)); inputsPart(); };
 }
-function all(){ signPart(); accessPart(); casesPart(); inputsPart(); }
+function all(){ signPart(); namePart(); accessPart(); casesPart(); inputsPart(); }
 all(); addEventListener("pmc-auth",all);
 }
 </script>
-<script src="feedback.js?v=20261214e" defer></script>
-<script src="sponsor.js?v=20261214e" defer></script>
-<script src="auth.js?v=20261214e" defer></script>
+<script src="feedback.js?v=20261214f" defer></script>
+<script src="sponsor.js?v=20261214f" defer></script>
+<script src="auth.js?v=20261214f" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

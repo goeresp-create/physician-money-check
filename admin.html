@@ -8,8 +8,8 @@
 <title>Admin · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214e">
-<link rel="stylesheet" href="theme.css?v=20261214e">
+<link rel="stylesheet" href="tools.css?v=20261214f">
+<link rel="stylesheet" href="theme.css?v=20261214f">
 <style>
 .adm{max-width:1400px}
 .adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
@@ -65,8 +65,8 @@
   <section id="t-news" hidden></section>
  </div>
 </main>
-<script src="engine.js?v=20261214e"></script>
-<script src="cases.js?v=20261214e"></script>
+<script src="engine.js?v=20261214f"></script>
+<script src="cases.js?v=20261214f"></script>
 <script>
 {
 // Admin page. Not linked from the site and not indexed, but its safety comes from Supabase: every admin action
@@ -164,7 +164,7 @@ async function drawMod(){
     <div class="adm-wrap"><table><thead><tr><th>#</th><th>Sent</th><th>Tool</th><th>Status</th><th>Question and note</th><th>Inputs</th><th>Votes</th><th>Notes</th><th></th></tr></thead><tbody id="mb"></tbody></table></div>`;
   const paint=()=>{ const f=$("#mf").value, L=adminRows.filter(r=>!f||r.status===f);
     $("#mb").innerHTML=L.length?L.map(r=>`<tr><td class="n">${r.num}</td><td>${fmtD(r.created_at)}</td><td>${TOOLN[r.tool]}</td><td><span class="pill ${r.status}">${r.status}</span></td>
-      <td>${escH(r.question||"")}${r.note?`<div class="msg">${escH(r.note)}</div>`:""}</td><td class="facts">${escH(facts(r.data))}</td>
+      <td>${r.author?`<b>${escH(r.author)}:</b> `:""}${escH(r.question||"")}${r.note?`<div class="msg">${escH(r.note)}</div>`:""}</td><td class="facts">${escH(facts(r.data))}</td>
       <td class="n">${r.y} / ${r.c} / ${r.n}</td><td class="n">${r.notes}</td>
       <td><div class="act">${r.status!=="approved"?`<button class="ok" data-a="approved" data-n="${r.num}">Approve</button>`:""}${r.status!=="rejected"?`<button data-a="rejected" data-n="${r.num}">Reject</button>`:""}<button class="bad" data-a="delete" data-n="${r.num}">Delete</button></div></td></tr>`).join("")
       :`<tr><td colspan="9" class="msg">Nothing here.</td></tr>`;
@@ -199,7 +199,7 @@ async function drawNotes(){
   if(error){ el.innerHTML=`<p class="warn">Couldn’t load: ${escH(error.message)}. Has admin.sql been run?</p>`; return; }
   const tb=(head,L,f)=>`<div class="adm-wrap" style="margin-bottom:18px"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${L.length?L.map(f).join(""):`<tr><td colspan="${head.length}" class="msg">None yet.</td></tr>`}</tbody></table></div>`;
   el.innerHTML=`<h2>Feedback button</h2>`+tb(["Date","Kind","Page","Message"],data.site||[],s=>`<tr><td>${fmtD(s.created_at)}</td><td>${s.kind}</td><td>${escH(s.page)}</td><td>${escH(s.message)}</td></tr>`)
-    +`<h2>“Yes, but” notes on cases</h2>`+tb(["Date","Tool","Case #","Note"],data.notes||[],n=>`<tr><td>${fmtD(n.created_at)}</td><td>${TOOLN[n.tool]}</td><td class="n">${n.case_id>=100000?"real "+(n.case_id-100000):n.case_id}</td><td>${escH(n.note)}</td></tr>`);
+    +`<h2>“Yes, but” notes on cases</h2>`+tb(["Date","Tool","Case #","Note"],data.notes||[],n=>`<tr><td>${fmtD(n.created_at)}</td><td>${TOOLN[n.tool]}</td><td class="n">${n.case_id>=100000?"real "+(n.case_id-100000):n.case_id}</td><td>${escH(n.note)}${n.author?` <b>(${escH(n.author)})</b>`:""}</td></tr>`);
 }
 // ---------- news sign-ups ----------
 async function drawNews(){

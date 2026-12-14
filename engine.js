@@ -192,7 +192,14 @@ async function sendVote(tool,id,vote){
   if(!PMC_DB.url) return;
   try{ await fetch(PMC_DB.url+"/rest/v1/votes",{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({tool,case_id:id,vote,voter:voterId()})}); }catch(e){}
 }
-async function sendNote(tool,id,note){
+// Optional display name (names.sql): set on My account, shown only when the person ticks "show my name".
+let PMC_NAME=null;
+function myName(){ const A=window.PMC_AUTH; if(!A||!A.user||!A.sb) return Promise.resolve(null);
+  if(!PMC_NAME) PMC_NAME=A.sb.rpc("my_display_name").then(r=>r.error?null:(r.data||null)).catch(()=>null); return PMC_NAME; }
+addEventListener("pmc-auth",()=>{ PMC_NAME=null; });
+const nameTick=(cls,nm)=>nm?`<label class="name-tick"><input type="checkbox" class="${cls}"> Show my name, <b>${escH(nm)}</b> (otherwise anonymous)</label>`:"";
+async function sendNote(tool,id,note,named){
+  if(named&&window.PMC_AUTH&&PMC_AUTH.sb){ try{ const r=await PMC_AUTH.sb.rpc("add_named_note",{p_tool:tool,p_case:id,p_note:note.slice(0,500),p_voter:voterId()}); return !r.error; }catch(e){ return false; } }
   if(!PMC_DB.url) return false;
   try{ const r=await fetch(PMC_DB.url+"/rest/v1/feedback",{method:"POST",headers:Object.assign(dbHeaders(),{"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({tool,case_id:id,vote:"c",note:note.slice(0,500),voter:voterId()})});
     return r.ok||r.status===409; }catch(e){ return false; }
@@ -242,19 +249,21 @@ function practiceGate(opts){
   const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
   function render(voted){
     if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined; if(isReal&&Array.isArray(c._facts)&&c._facts.length) s.facts=c._facts;
-    let h=(isReal?`<p class="ctag real-tag"><b>Real case from a colleague</b><span>Submitted anonymously and reviewed before it went up. They’ll see how their peers answered.</span></p>`:`<p class="ctag cal-tag"><b>Calibration case</b><span>Invented, to help verify our data. ${cur.idx+1} of ${opts.cases.length}.</span></p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+s.facts.concat(splitFacts(c)).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
+    let h=(isReal?`<p class="ctag real-tag"><b>Real case from a colleague${cur.author?`: ${escH(cur.author)}`:""}</b><span>${cur.author?"Name chosen by the submitter, not verified.":"Submitted anonymously"} Reviewed before it went up. They’ll see how their peers answered.</span></p>`:`<p class="ctag cal-tag"><b>Calibration case</b><span>Invented, to help verify our data. ${cur.idx+1} of ${opts.cases.length}.</span></p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+(isReal&&Array.isArray(c._facts)&&c._facts.length?s.facts:s.facts.concat(splitFacts(c))).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
-      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell your peers what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what your peers said.`:PMC_DB.url?"Loading what your peers said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
+      h+=`<div class="reveal"><p><b>${voted===j.v?"You matched the calculator.":"The calculator disagrees."}</b> It says <b>${escH(lab)}</b>. ${escH(j.text)}</p>${voted==="c"?`<label class="fb"><span>What’s the “but”? Tell your peers what it depends on.</span><textarea id="gnote" rows="3" maxlength="500" placeholder="e.g. only if they keep 6 months of cash after closing"></textarea></label><span class="gname"></span><button id="gsend" type="button">Share note</button><span id="gsent" class="small" aria-live="polite"></span>`:""}<div id="gcomm" class="small">${!hasAccess()?`Answer ${ACCESS_NEED-Math.min(ACCESS_NEED,readAccess().ids.length)} more to see what your peers said.`:PMC_DB.url?"Loading what your peers said…":"Community answers open soon."}</div></div><button class="pri" id="gnext" style="margin-top:10px">Next case</button>`; }
     card.innerHTML=h;
     score.innerHTML=`<span class="gprog2">${progressHTML()}</span>`+(st.v?`<br>On this tool you’ve answered ${st.v} case${st.v>1?"s":""} and matched the calculator ${st.agree} time${st.agree===1?"":"s"}.`:"");
   }
+  const fillName=()=>{ const g=card.querySelector(".gname"); if(g&&!g.dataset.done){ g.dataset.done=1; myName().then(nm=>{ g.innerHTML=nameTick("",nm); }); } };
+  new MutationObserver(fillName).observe(card,{childList:true,subtree:true});
   card.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
     if(b.id==="gnext"||b.id==="gskip"){ if(cur.idx===undefined){ seen.add(cur.id); st.done=[...seen]; } else st.i++; save(); render(false); return; }
     if(b.id==="gsend"){ const t=$("#gnote").value.trim(), out=$("#gsent");
       if(t.length<3){ out.textContent="Add a few words first."; return; }
       b.disabled=true; out.textContent="Sending…";
-      sendNote(opts.key,cur.id,t).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next person with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
+      sendNote(opts.key,cur.id,t,!!document.querySelector(".gname input:checked")).then(ok=>{ out.textContent=ok?"Thanks: your note helps the next person with this question.":"Couldn’t send right now. Please try again."; if(!ok) b.disabled=false; else $("#gnote").disabled=true; });
       return; }
     const id=cur.id, j=opts.judge(cur.c); st.v++; if(b.dataset.v===j.v) st.agree++; save(); countAnswer(opts.key,id); render(b.dataset.v); unlock();
     community(id,b.dataset.v); });
@@ -269,8 +278,8 @@ function practiceGate(opts){
   }
   unlock(); render(false);
   // Real, approved cases go first, newest first, until this browser has answered or skipped them
-  if(ASK_ON&&PMC_DB.url) fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note&order=num.desc&limit=30`,{headers:dbHeaders()})
-    .then(r=>r.ok?r.json():[]).then(rows=>{ real=(Array.isArray(rows)?rows:[]).map(r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note})).filter(x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } });
+  if(ASK_ON&&PMC_DB.url) fetch(`${PMC_DB.url}/rest/v1/approved_cases?tool=eq.${encodeURIComponent(opts.key)}&select=num,data,question,note,author&order=num.desc&limit=30`,{headers:dbHeaders()})
+    .then(r=>r.ok?r.json():[]).then(rows=>{ real=(Array.isArray(rows)?rows:[]).map(r=>({id:100000+r.num,c:r.data,question:r.question,note:r.note,author:r.author||null})).filter(x=>{ try{ opts.show(x.c); opts.judge(x.c); return true; }catch(e){ return false; } });
       if(real.some(x=>!seen.has(x.id)) && !card.querySelector(".reveal")) render(false); if(chart) chart(); }).catch(()=>{});
   if(opts.mine) askUI(opts);
 }
@@ -434,15 +443,17 @@ function askUI(opts){
       form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" data-auto="1" value="${escH(s.q)}"></label>
 <label><span>Anything they should know? (optional)</span><textarea class="ask-n" rows="3" maxlength="400" placeholder="e.g. planning a second child in two years. No names, places or anything that could identify you."></textarea></label>
 <p class="small">Your peers will see only this, with your numbers rounded. Change anything on the left and it updates here.</p><dl class="ask-facts">${dl()}</dl>
-<p class="small">A person reviews every case before it appears. Nothing links it to you.</p>
+<span class="ask-name"></span><p class="small">A person reviews every case before it appears. Unless you show your name, nothing links it to you.</p>
 <div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
+      myName().then(nm=>{ const x=form.querySelector(".ask-name"); if(x) x.innerHTML=nameTick("ask-named",nm); });
       form.querySelector(".ask-q").oninput=function(){ this.dataset.auto="0"; };
       form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
       form.querySelector(".ask-send").onclick=async e=>{
         const b=e.target, res=form.querySelector(".ask-res"), q=form.querySelector(".ask-q").value.trim(), nt=form.querySelector(".ask-n").value.trim();
         b.disabled=true; res.textContent="Sending…"; c=opts.mine(); c._facts=formFacts($("#f"));
         try{
-          const r=await rpc("submit_case",{p_tool:opts.key,p_data:c,p_question:q,p_note:nt});
+          const named=!!form.querySelector(".ask-named:checked"), body={p_tool:opts.key,p_data:c,p_question:q,p_note:nt};
+          let r; if(named&&window.PMC_AUTH&&PMC_AUTH.sb){ const x=await PMC_AUTH.sb.rpc("submit_case",Object.assign(body,{p_named:true})); if(x.error) throw x.error; r=x.data; } else r=await rpc("submit_case",body);
           const L=myCases(); L.push({tool:opts.key,token:r.token,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
           const signedIn=!!(window.PMC_AUTH&&PMC_AUTH.user), wasLocked=!hasAccess();
           if(signedIn&&wasLocked){ grantAccess("sub:"+r.token.slice(0,8)); const t=$("#tool"); t.classList.remove("locked","asking"); const g=t.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); }
@@ -467,8 +478,8 @@ async function myCaseView(opts){
     const tot=r.y+r.c+r.n, s=opts.show(r.data), cols={y:"var(--green)",c:"var(--amber)",n:"var(--red)"};
     const st=r.status==="approved"?(tot>=MIN_SHOW?`<p><b>What ${tot} peers said:</b></p>`+opts.options.map(o=>`<div class="vrow"><span>${escH(o.label)}</span><div class="track"><div class="fill" style="width:${r[o.v]/tot*100}%;height:100%;background:${cols[o.v]}"></div></div><span class="num">${Math.round(r[o.v]/tot*100)}%</span></div>`).join(""):`<p>It’s live. ${tot} peer${tot===1?" has":"s have"} answered so far; the split shows once ${MIN_SHOW} have.</p>`)
       :r.status==="pending"?"<p>Waiting for review. Check back soon.</p>":"<p>This case wasn’t published, usually because it could identify someone or wasn’t a money question.</p>";
-    const notes=(r.notes||[]).filter(Boolean);
-    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What peers said it depends on:</b></p><ul>${notes.map(n=>`<li>${escH(n)}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
+    const notes=(r.notes||[]).filter(n=>n&&(typeof n==="string"||n.note));
+    p.innerHTML=`<h3>Your case</h3><p class="q">${escH(r.question||s.q)}</p>${st}`+(notes.length?`<p><b>What peers said it depends on:</b></p><ul>${notes.map(n=>typeof n==="string"?`<li>${escH(n)}</li>`:`<li>${escH(n.note)}${n.author?` <span class="small">(${escH(n.author)})</span>`:""}</li>`).join("")}</ul>`:"")+`<p class="small">Only people with this link can see this page. Doctors’ answers are opinions, not advice, and the majority isn’t automatically right.</p>`;
   }catch(e){ p.textContent="Couldn’t load your case right now."; }
 }
 

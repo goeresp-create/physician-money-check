@@ -38,7 +38,7 @@
     announce(()=>{});
   }
   // lets the page offer "sign in and submit your case" (engine.js gateAsk)
-  function announce(open){ window.PMC_AUTH={user,open,invite:INVITE_ON}; dispatchEvent(new Event("pmc-auth")); if(!user) inviteBanner(open); }
+  function announce(open){ window.PMC_AUTH={user,open,invite:INVITE_ON,sb}; dispatchEvent(new Event("pmc-auth")); if(!user) inviteBanner(open); }
   function inviteBanner(open){
     const code=localStorage.getItem(INV_KEY); if(!INVITE_ON||!code||document.querySelector(".inv-banner")) return;
     const d=document.createElement("div"); d.className="inv-banner"; d.setAttribute("role","note");
