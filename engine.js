@@ -139,6 +139,25 @@ function persist(form, key, update){
   fmtInputs(form); update();
 }
 function setForm(form, vals){ for(const [k,v] of Object.entries(vals)){ const el=form.elements[k]; if(!el) continue; if(el.type==="checkbox") el.checked=v; else el.value=String(v); } form.dispatchEvent(new Event("change")); }
+// Hover / touch scrubbing for a lineChart: a guide line, a dot on each series and a box with the values for that x.
+// series: the same array given to lineChart, each with a label; g: what lineChart returned. Re-call after each redraw.
+function chartHover(svg,g,series,o={}){
+  const fig=svg.parentElement; fig.style.position=fig.style.position||"relative";
+  let tip=fig.querySelector(".ch-tip"); if(!tip){ tip=document.createElement("div"); tip.className="ch-tip"; tip.hidden=true; fig.append(tip); }
+  const xs=[...new Set(series.flatMap(s=>s.pts.map(p=>p[0])))].sort((a,b)=>a-b), yf=o.yfmt||kmoney;
+  const NS="http://www.w3.org/2000/svg", layer=document.createElementNS(NS,"g"); layer.setAttribute("class","ch-hover"); layer.style.display="none"; svg.append(layer);
+  const show=ev=>{ const r=svg.getBoundingClientRect(); if(!r.width) return;
+    const px=(ev.clientX-r.left)*(g.W/r.width); if(px<g.m.l-10||px>g.W-g.m.r+10){ hide(); return; }
+    let x=xs[0]; for(const v of xs) if(Math.abs(g.X(v)-px)<Math.abs(g.X(x)-px)) x=v;
+    const cx=g.X(x); let h=`<line x1="${cx}" x2="${cx}" y1="${g.m.t}" y2="${g.H-g.m.b}" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1"/>`;
+    const rows=[]; for(const s of series){ const p=s.pts.find(q=>q[0]===x); if(!p) continue;
+      h+=`<circle cx="${cx}" cy="${g.Y(p[1])}" r="5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`; rows.push(`<div><i style="background:${s.color}"></i>${escH(s.label||"")}<b>${escH(yf(p[1]))}</b></div>`); }
+    layer.innerHTML=h; layer.style.display="";
+    tip.innerHTML=`<p>${escH(o.xlab?o.xlab(x):String(x))}</p>`+rows.join(""); tip.hidden=false;
+    const left=cx*(r.width/g.W), w=tip.offsetWidth; tip.style.left=Math.max(4,Math.min(r.width-w-4,left+(left>r.width/2?-w-14:14)))+"px"; tip.style.top="10px"; };
+  const hide=()=>{ layer.style.display="none"; tip.hidden=true; };
+  svg.onpointermove=show; svg.onpointerdown=show; svg.onpointerleave=hide; svg.style.touchAction="pan-y";
+}
 // Simple SVG line chart. series: [{pts:[[x,y]...], cls, color, dash, label}], opts: {xfmt,yfmt,xlab,zero,marks:[{x,label}]}
 function lineChart(svg, series, opts={}){
   const W=svg.clientWidth||600, H=svg.clientHeight||320, m={l:64,r:30,t:22,b:38};

@@ -23,8 +23,8 @@
 <meta name="claude:search" content="A compound interest calculator. Enter a starting amount, regular monthly or yearly additions, an interest rate, the compounding frequency and the number of years to see the final balance, what you put in, the interest earned, the value in today's dollars, a chart and a year-by-year table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214k">
-<link rel="stylesheet" href="theme.css?v=20261214k">
+<link rel="stylesheet" href="tools.css?v=20261214m">
+<link rel="stylesheet" href="theme.css?v=20261214m">
 <style>
 .ed .yt{width:100%;border-collapse:collapse;font-size:15px}
 .ed .yt th,.ed .yt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -37,7 +37,6 @@
 <header class="band" style="padding-bottom:6px">
   <div class="wrap">
     <h1>What will my savings grow to?</h1>
-    <p class="lede">A starting sum, what you add along the way, and the rate it earns. <b>Compound interest</b> is growth on your growth.</p>
   </div>
 </header>
 <main class="band" style="padding-top:12px">
@@ -67,7 +66,8 @@
   <div class="wrap" style="margin-top:28px">
     <h2>Growth by year</h2>
     <div class="fig short"><svg id="ch" role="img" aria-label="Balance by year compared with the money put in"></svg></div>
-    <div class="legend"><span><i style="background:var(--green)"></i>Balance</span><span><i style="background:var(--terra)"></i>Money you put in</span></div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Balance</span><span><i style="background:var(--mute)"></i>Balance in today’s dollars</span><span><i style="background:var(--terra)"></i>Money you put in</span></div>
+    <p class="small">Move your mouse or finger along the chart to see each year.</p>
     <div class="panel scroll" style="margin-top:18px"><table class="yt"><thead><tr><th>Year</th><th>Added that year</th><th>Put in so far</th><th>Interest so far</th><th>Balance</th><th>In today’s dollars</th></tr></thead><tbody id="tb"></tbody></table></div>
     <h3>How it works</h3>
     <ul class="note">
@@ -80,18 +80,18 @@
   </div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214k"></script>
+<script src="engine.js?v=20261214m"></script>
 <script>
 {
 const f=$("#f");
 // Deterministic compound growth. Returns yearly rows; additions on their own schedule, interest at the equivalent per-period rate.
 function grow(v){
   const p=v.freq, i=Math.pow(1+v.rate/v.comp, v.comp/p)-1;
-  let bal=v.start, put=v.start, add=v.add; const rows=[], pts=[[0,bal]], pin=[[0,put]];
+  let bal=v.start, put=v.start, add=v.add; const rows=[], pts=[[0,bal]], pin=[[0,put]], real=[[0,bal]];
   for(let y=1;y<=v.yrs;y++){ let addedY=0;
     for(let k=0;k<p;k++){ if(v.when==="start"){bal+=add;put+=add;addedY+=add;} bal*=1+i; if(v.when!=="start"){bal+=add;put+=add;addedY+=add;} }
-    rows.push({y,addedY,put,bal,real:bal/Math.pow(1+v.infl,y)}); pts.push([y,bal]); pin.push([y,put]); add*=1+v.grow; }
-  return {rows,pts,pin,i};
+    rows.push({y,addedY,put,bal,real:bal/Math.pow(1+v.infl,y)}); pts.push([y,bal]); pin.push([y,put]); real.push([y,bal/Math.pow(1+v.infl,y)]); add*=1+v.grow; }
+  return {rows,pts,pin,real,i};
 }
 let last=null;
 function update(){
@@ -112,14 +112,21 @@ function update(){
   $("#tb").innerHTML=r.rows.filter(x=>x.y%step===0||x.y===v.yrs).map(x=>`<tr><td>${x.y}</td><td>${money(x.addedY)}</td><td>${money(x.put)}</td><td>${money(x.bal-x.put)}</td><td>${money(x.bal)}</td><td>${money(x.real)}</td></tr>`).join("");
   last=r; draw();
 }
-function draw(){ if(!last) return; lineChart($("#ch"),[{pts:last.pin,color:"var(--terra)",dash:true,w:2},{pts:last.pts,color:"var(--green)",w:2.75}],{xfmt:v=>"yr "+v}); }
+function draw(){ if(!last) return;
+  const defs=`<linearGradient id="gBal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D6A4F" stop-opacity=".28"/><stop offset="1" stop-color="#2D6A4F" stop-opacity=".02"/></linearGradient><linearGradient id="gPin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2643A" stop-opacity=".22"/><stop offset="1" stop-color="#C2643A" stop-opacity=".03"/></linearGradient>`;
+  const S=[{pts:last.pts,color:"var(--green)",w:3,area:true,fill:"url(#gBal)",label:"Balance"},
+    {pts:last.real,color:"var(--mute)",dash:true,w:1.75,label:"In today’s dollars"},
+    {pts:last.pin,color:"var(--terra)",w:2.25,area:true,fill:"url(#gPin)",label:"Money you put in"}];
+  const g=lineChart($("#ch"),S,{xfmt:v=>"yr "+v,defs,zero:true});
+  chartHover($("#ch"),g,S,{xlab:x=>"Year "+x,yfmt:money});
+}
 new ResizeObserver(draw).observe($("#ch"));
 persist(f,"pmc-compound",update);
 }
 </script>
-<script src="feedback.js?v=20261214k" defer></script>
-<script src="sponsor.js?v=20261214k" defer></script>
-<script src="auth.js?v=20261214k" defer></script>
+<script src="feedback.js?v=20261214m" defer></script>
+<script src="sponsor.js?v=20261214m" defer></script>
+<script src="auth.js?v=20261214m" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

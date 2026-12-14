@@ -459,3 +459,10 @@ body.ed{
 .ed .tr-booking span{color:#009fe3}
 .ed .tr-expedia{background:#FFC72C;color:#191E3B}
 .ed .tr-logo:hover{filter:brightness(1.08)}
+/* chart hover box (chartHover in engine.js) */
+.ed .ch-tip{position:absolute;z-index:5;pointer-events:none;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(58,36,22,.16);padding:10px 12px;font:13px/1.35 Inter,sans-serif;color:var(--ink)}
+.ed .ch-tip[hidden]{display:none}
+.ed .ch-tip p{margin:0 0 6px;font-weight:600}
+.ed .ch-tip div{display:flex;align-items:center;gap:7px;margin:3px 0}
+.ed .ch-tip div i{width:10px;height:10px;border-radius:50%;flex:none}
+.ed .ch-tip div b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}

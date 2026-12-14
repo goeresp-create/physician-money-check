@@ -23,8 +23,8 @@
 <meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261214k">
-<link rel="stylesheet" href="theme.css?v=20261214k">
+<link rel="stylesheet" href="tools.css?v=20261214m">
+<link rel="stylesheet" href="theme.css?v=20261214m">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
 .tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
@@ -147,8 +147,8 @@
  </div>
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261214k"></script>
-<script src="cases.js?v=20261214k"></script>
+<script src="engine.js?v=20261214m"></script>
+<script src="cases.js?v=20261214m"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -341,9 +341,9 @@ practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ hou
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Affordability score ${Math.round(d.s*100)}/100 (a model’s estimate, not a vote): ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
-<script src="feedback.js?v=20261214k" defer></script>
-<script src="sponsor.js?v=20261214k" defer></script>
-<script src="auth.js?v=20261214k" defer></script>
+<script src="feedback.js?v=20261214m" defer></script>
+<script src="sponsor.js?v=20261214m" defer></script>
+<script src="auth.js?v=20261214m" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
