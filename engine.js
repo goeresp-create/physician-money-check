@@ -62,6 +62,12 @@ function provDetail(P,inc,div=0,gift=0,extra=0){
   return {fed,prov:pr,sur,health:P.on?healthPremium(ti):0};
 }
 function provTax(P,inc,div=0,gift=0,extra=0){ const d=provDetail(P,inc,div,gift,extra); return d.fed+d.prov+d.health; }
+// Tax set for a province (Should I incorporate, Salary or dividends). Ontario keeps the 2027 rates in T (dividend credit cut, 2.2% small business rate);
+// other provinces use the shared 2026 tables (PROV in engine.js). Corporate: federal 9% / 15% plus the provincial rate.
+function taxSet(p){
+  if(!p||p==="ON"||!PROV[p]) return {pt:personalTax,sbd:T.sbd,pSb:T.sbd-.09,pGen:T.gen-.15,plim:T.sbLimit,grind:false,name:"Ontario",yr:"2027"};
+  const P=PROV[p]; return {pt:(i,d=0,e=0)=>provTax(P,i,d,0,e),sbd:.09+P.sbd,pSb:P.sbd,pGen:P.gen,plim:P.lim||500000,grind:p!=="NB",name:NAMES[p],yr:"2026"};
+}
 // One side of CPP on employment income x (2026): base 5.95% between $3,500 and the YMPE, CPP2 4% up to the YAMPE.
 // For tax, 4.95 of the 5.95 points earn a credit at the lowest rate; the rest of the base and all of CPP2 are deducted.
 function cppParts(x){ const base=.0595*Math.max(0,Math.min(x,T.ympe)-T.cppExempt), c2=.04*Math.max(0,Math.min(x,T.yampe)-T.ympe);
@@ -552,7 +558,7 @@ function shareUI(after){
 // results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
 const GATED_TOOLS=["index.html","incorporate.html","leave.html","coastfi.html","parttime.html"];
 const FREE_TOOLS=["tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html","compound.html"];
-const SOON_TOOLS=["salary-dividend.html"];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
+const SOON_TOOLS=[];   // on hold while the math is rechecked: no review line or Free tag, "Coming soon" on the Other list
 const REVIEW={"index.html":null,"incorporate.html":null,"leave.html":null,"coastfi.html":null,"parttime.html":null,"drawdown.html":null,
   "fees.html":null,"loc.html":null,"donate.html":null,"resp.html":null,"salary-dividend.html":null,"tax.html":null,"shift.html":null,"compound.html":null};
 (function(){
