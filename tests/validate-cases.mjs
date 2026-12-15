@@ -32,7 +32,7 @@ try {
   const grab = (file, from, to) => { const s = read(file), i = s.indexOf(from), j = s.indexOf(to, i);
     if (i < 0 || j < 0) throw new Error(`can't find calculator code in ${file}`); return s.slice(i, j); };
   vm.runInContext(grab("coastfi.html", "function calc(v){", "function update(){") + "\nthis.coastCalc=calc;", ctx);
-  vm.runInContext(grab("parttime.html", "const END=95;", "const fteTxt") + "\nthis.partAnalyse=analyse; this.takeHome=takeHome;", ctx);
+  vm.runInContext(grab("parttime.html", "const retSpend=", "const fteTxt") + "\nthis.partAnalyse=analyse; this.takeHome=takeHome;", ctx);
 } catch (e) { calcOK = false; console.log("Note: couldn't load the calculator code (" + e.message + "); verdicts skipped.\n"); }
 
 const k = v => "$" + Math.round(v / 1000) + "k";
@@ -102,7 +102,7 @@ if (calcOK) {
   const lab = { y: "yes/now", c: "within 5 years", n: "not yet" };
   const coast = POLLS.coast.cases.map(c => { const v = Object.assign({ fi: 60, pen: 25000, tax: .25, r: .04, swr: .04 }, c), s = ctx.coastCalc(v);
     return s.coast === v.age ? "y" : s.coast !== null && s.coast - v.age <= 5 ? "c" : "n"; });
-  const part = POLLS.part.cases.map(c => { const v = Object.assign({ stop: 65, pen: 25000, tax: .25, r: .04 }, c), a = ctx.partAnalyse(v);
+  const part = POLLS.part.cases.map(c => { const v = Object.assign({ stop: 65, pen: 25000, tax: .25, r: .04, swr: .04 }, c), a = ctx.partAnalyse(v);
     return a.sw === v.age ? "y" : a.sw !== null && a.sw - v.age <= 5 ? "c" : "n"; });
   const tally = a => Object.keys(lab).map(x => `${lab[x]} ${a.filter(y => y === x).length}`).join(", ");
   console.log(`\nCalculator verdicts (page code): coast ${tally(coast)}; part ${tally(part)}`);

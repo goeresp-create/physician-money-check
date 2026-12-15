@@ -56,3 +56,4 @@
 .ed .scen tr.base th,.ed .scen tr.base td{font-weight:600;color:var(--ink)}
 .ed .scen tr.base td:nth-child(4){color:var(--terra-t)}
 .ed .scen-card .small b{color:var(--ink)}
+.ed .lg-need{background:repeating-linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 7px);height:2px!important;width:16px!important;vertical-align:3px!important;border-radius:0!important}
