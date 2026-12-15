@@ -222,7 +222,7 @@ function calc(){
  g("vd").className="verdict"+(s>=.75?"":s>=.45?" mid":" no");
  g("vpct").textContent=Math.round(s*100);
  g("vt").textContent=stop.length?"Doesn’t work as entered":s>=.75?"Comfortable":s>=.45?"A stretch: yes, if…":"Risky";
- g("vs").textContent=stop.length?"Main problem"+(stop.length>1?"s":"")+": "+stop.join("; ")+".":s>=.75?(why.length?"Watch that "+why.join(", ")+".":"Most peers would say go ahead."):
+ g("vs").textContent=stop.length?"Main problem"+(stop.length>1?"s":"")+": "+stop.join("; ")+".":s>=.75?(why.length?"Watch that "+why.join(", ")+".":"In this model, the numbers look comfortable."):
    (why.length?"Main concerns: "+why.join("; ")+".":"Workable if you keep a cash buffer and keep saving.");
  const F=(v,ok,h)=>v<=ok?["ok","✓"]:v<=h?["h","H"]:["hh","HH"];
  const L=[
