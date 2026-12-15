@@ -115,9 +115,9 @@
   </div>
  </div>
  <div class="wrap" style="margin-top:28px">
-  <h3>Where you sit among 40 example doctors</h3>
-  <p class="small">Each dot is an invented doctor, coloured by verdict. The dark line is your affordability score (a model’s estimate, not a vote) at other prices, with your savings and situation held the same. Low dots on the left are cases with other problems, such as a resident, a borrowed down payment or a monthly shortfall.</p>
-  <div class="fig short"><svg id="chart" role="img" aria-label="Affordability score out of 100, by price to income ratio, with your case marked"></svg></div>
+  <h3>How your score changes with the price</h3>
+  <p class="small">The line is your affordability score (a model’s estimate, not a vote) at other prices, with your income, savings, down payment and spending kept the same. A sudden drop marks a rule being broken, such as the down payment falling below the legal minimum or spending more than you take home each month.<span id="chartDots"></span></p>
+  <div class="fig short"><svg id="chart" role="img" aria-label="Your affordability score at other house prices, by price to income ratio, with your case marked"></svg></div>
  </div>
 </section>
 <section class="band mist" id="practice">
@@ -209,14 +209,14 @@ function assess(o){
  const debt=Math.max(gds>GDS_MAX?51:lin(gds,.15,GDS_MAX,30), tds>TDS_MAX?51:lin(tds,.20,TDS_MAX,30));
  if(debt>0) off.push([debt,gds>GDS_MAX||tds>TDS_MAX?"it’s above the debt limits lenders use at the stress-test rate":`at the stress-test rate, housing takes ${Math.round(Math.max(gds,tds)*100)}% of gross income (lenders’ limit is ${gds/GDS_MAX>=tds/TDS_MAX?"39":"44"}%)`]);
  // Monthly margin: what's left of take-home after housing, spending and line of credit interest (a shortfall is a deal-breaker below)
- const margin=netm>0?left/netm:-1, mpts=left<0?0:lin(.40-margin,0,.40,30);
- if(mpts>0) off.push([mpts,`${Math.round(Math.max(0,margin)*100)}% of take-home is left each month after housing and spending`]);
+ const margin=netm>0?left/netm:-1, mpts=left<0?30:lin(.40-margin,0,.40,30);
+ if(mpts>0) off.push([mpts,left<0?"":`${Math.round(Math.max(0,margin)*100)}% of take-home is left each month after housing and spending`]);
  const res=reserve>=6?0:reserve>=3?lin(6-reserve,0,3,15):15+lin(3-reserve,0,3,10);
  if(res>0) off.push([res,`savings after closing cover ${reserve.toFixed(1)} months of costs`]);
  if(mort>0&&left-renew<0) off.push([10,"a 2% higher rate at renewal would leave you short each month"]);
  if(o.mat&&runway<6) off.push([10,`savings cover ${runway.toFixed(1)} months of a parental leave`]);
  let sc=95-off.reduce((t,x)=>t+x[0],0);
- const why=off.map(x=>x[1]);
+ const why=off.map(x=>x[1]).filter(Boolean);   // a shortfall is explained by the deal-breaker line instead
  if(o.stage==="res") why.push("the income hasn’t started yet");
  if(o.loc) why.push("part of the down payment is borrowed");
  // Deal-breakers: these cap the score below "a stretch", whatever else.
@@ -326,13 +326,14 @@ function draw(){
  const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
  const m={l:58,r:24,t:16,b:52},x0=1,x1=7;
  const X=v=>m.l+(Math.min(Math.max(v,x0),x1)-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-v)*(Hh-m.t-m.b);
- const band=(a,b,c,l)=>`<rect x="${X(a)}" y="${m.t}" width="${X(b)-X(a)}" height="${Y(0)-m.t}" fill="${c}" opacity=".10"/><text x="${(X(a)+X(b))/2}" y="${m.t+14}" text-anchor="middle">${l}</text>`;
  let line="";if(me.o&&isFinite(me.x))for(let v=x0;v<=x1+1e-9;v+=.05){const q=Object.assign({},me.o,{price:v*(me.o.i1+me.o.i2)});q.down=Math.min(me.o.down,q.price);line+=(line?" L":"M")+X(v).toFixed(1)+","+Y(assess(q).s).toFixed(1)}
  const ticks=(W<520?[1,3,5,7]:[1,2,3,4,5,6,7]).map(t=>`<text x="${X(t)}" y="${Hh-m.b+20}" text-anchor="${t===x1?"end":t===x0?"start":"middle"}">${t}×</text>`).join("");
  const yt=[0,.25,.5,.75,1].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${Math.round(t*100)}</text>`).join("");
  const mx=X(me.x),my=Y(me.s),right=mx>W*.6;
  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);
- svg.innerHTML=band(x0,3,"var(--green)","up to 3×: usually fine")+band(3,4,"var(--amber)","3–4×")+band(4,x1,"var(--red)","over 4×: risky")+yt+ticks+
+ const zone=(a,b,c)=>`<rect x="${m.l}" y="${Y(b)}" width="${W-m.l-m.r}" height="${Y(a)-Y(b)}" fill="${c}" opacity=".08"/>`;
+ svg.innerHTML=zone(.75,1,"var(--green)")+zone(.45,.75,"var(--amber)")+zone(0,.45,"var(--red)")+yt+ticks+
+ `<text x="${W-m.r-6}" y="${Y(.95)+14}" text-anchor="end">Comfortable</text><text x="${W-m.r-6}" y="${Y(.74)+14}" text-anchor="end">A stretch</text><text x="${W-m.r-6}" y="${Y(.44)+14}" text-anchor="end">Risky</text>`+
  CASES.map(d=>`<circle cx="${X(d.x).toFixed(1)}" cy="${Y(d.s).toFixed(1)}" r="6" fill="${d.s>=.75?"var(--green)":d.s>=.45?"var(--amber)":"var(--red)"}" fill-opacity=".55" stroke="var(--bg)" stroke-width="1"><title>${esc(d.t)}: ${d.x.toFixed(1)}×</title></circle>`).join("")+
  `<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
  <circle cx="${mx}" cy="${my}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
@@ -341,6 +342,7 @@ function draw(){
  <text transform="translate(14 ${(m.t+Hh-m.b)/2}) rotate(-90)" text-anchor="middle" style="font-weight:600">Affordability score</text>`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
+g("chartDots").textContent=CASES.length?` Each dot is one of the ${CASES.length} invented example cases, coloured by its verdict.`:"";
 // Swap url for your referral link once each program approves you.
 const PARTNERS=[
  {name:"Wealthsimple",what:"Low-fee robo-advisor and self-directed trading, including corporate accounts",url:"https://www.wealthsimple.com/en-ca"},
