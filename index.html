@@ -185,7 +185,8 @@ const PRE={
  resident:{price:1000000,down:150000,inc1:170000,inc2:130000,assets:40000,spend:6000,rate:4.4,amort:30,cur:2800,age:31,stage:"res",prov:"on",loc:true,mat:true,tprov:"auto",locAmt:50000,locRate:5.5}};
 const DEF={price:1750000,down:350000,inc1:450000,inc2:120000,assets:250000,spend:9000,rate:4.2,amort:30,cur:3500,age:35,stage:"new",prov:"bc",loc:false,mat:true,tprov:"auto",locAmt:0,locRate:5.5};
 function fill(o){for(const[k,v]of Object.entries(o)){const el=g(k);if(!el)continue;if(el.type==="checkbox")el.checked=v;else el.value=typeof v==="number"&&v>=1000?v.toLocaleString("en-CA"):v;}calc()}
-const score=(ratio,a,adj)=>1/(1+Math.exp(-(3.39-.962*ratio+1.134*a+adj)));
+// Capped at 95 (2026-12-14, the user): a model never calls a purchase a sure thing. Verdict cut-offs (75, 45) are unchanged.
+const score=(ratio,a,adj)=>Math.min(.95,1/(1+Math.exp(-(3.39-.962*ratio+1.134*a+adj))));
 let me={x:3.5,s:.5,a:.3,adj:0}, myCase=null;
 // optional children: shown with the case for peers; the calculation itself uses the spending entered above
 function kidsFact(){ const k=parseInt(g("kids").value,10), ages=(g("kidAges").value.match(/\d+/g)||[]).map(Number).filter(a=>a<=30).slice(0,8);
