@@ -453,12 +453,13 @@ function inviteUI(after){
 }
 // Every input on the calculator's form, as [label, rounded value], for the peer-review case.
 function formFacts(form){ const out=[], seen=new Set(); if(!form) return out;
-  for(const el of form.elements){ if(!el.name||seen.has(el.name)||el.type==="hidden"||el.closest("[hidden]")) continue; seen.add(el.name);
+  for(const el of form.elements){ const key=el.name||el.id; if(!key||seen.has(key)||el.type==="hidden"||el.type==="button"||el.tagName==="BUTTON"||el.closest("[hidden]")) continue; seen.add(key);
     let lab=null, val=null; const L=el.closest("label");
     if(el.type==="radio"){ const ch=form.querySelector(`input[name="${el.name}"]:checked`); if(!ch) continue; const lg=el.closest("fieldset")?.querySelector("legend"); lab=lg&&lg.textContent; val=ch.closest("label")?.textContent; }
     else if(el.type==="checkbox"){ lab=L&&(L.querySelector("span")||L).textContent; val=el.checked?"Yes":"No"; }
     else if(el.tagName==="SELECT"){ lab=L&&L.querySelector("span")?.textContent; val=el.selectedOptions[0]?.textContent; }
     else if(el.type==="range"){ const o=form.querySelector(`output[data-for="${el.name}"]`); lab=L&&L.querySelector("span")?.childNodes[0]?.textContent; val=o?o.textContent:el.value; }
+    else if(el.inputMode==="text"){ const t=String(el.value).trim(); if(!t) continue; lab=L&&L.querySelector("span")?.textContent; val=t; }
     else { const n=parseFloat(String(el.value).replace(/[^0-9.\-]/g,"")); if(!Number.isFinite(n)) continue; lab=L&&L.querySelector("span")?.textContent; const r=roundMoney(n);
       val=el.step&&+el.step>=100||Math.abs(r)>=1000?(r<0?"−$":"$")+Math.abs(r).toLocaleString("en-CA"):String(r); }
     if(lab&&val!=null) out.push([lab.replace(/\s+/g," ").trim().slice(0,100),String(val).replace(/\s+/g," ").trim().slice(0,50)]); }
