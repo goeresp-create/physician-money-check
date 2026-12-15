@@ -23,8 +23,8 @@
 <meta name="claude:search" content="Free calculators for Canadian physicians: a home affordability check with a lab-report style panel of ratios and flags, plus tools for incorporation, parental leave and Coast FI. You enter your numbers and get a plain verdict and a chart. Runs entirely in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261215m">
-<link rel="stylesheet" href="theme.css?v=20261215m">
+<link rel="stylesheet" href="tools.css?v=20261215n">
+<link rel="stylesheet" href="theme.css?v=20261215n">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:16px}
 .tools a{display:block;padding:16px 18px;border:1px solid var(--line);text-decoration:none}
@@ -124,7 +124,7 @@
  <div class="wrap two">
   <div>
    <h2>Your call: can they afford it?</h2>
-   <p class="small">Answer 3 invented cases to unlock your results and the community answers. Votes are anonymous.</p>
+   <p class="small">Answer one invented case to unlock your results and the community answers. Votes are anonymous.</p>
    <p class="small" id="gscore"></p>
   </div>
   <div class="case" id="gcase" aria-live="polite"></div>
@@ -149,8 +149,8 @@
  </div>
 </footer>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261215m"></script>
-<script src="cases.js?v=20261215m"></script>
+<script src="engine.js?v=20261215n"></script>
+<script src="cases.js?v=20261215n"></script>
 <script>
 {
 const g=id=>document.getElementById(id);
@@ -287,7 +287,7 @@ function compare(o){
 g("cmpR").addEventListener("input",calc);
 ["cmpA","cmpB"].forEach(id=>{const el=g(id);el.addEventListener("input",()=>{cmpTouched=true;calc();});el.addEventListener("blur",()=>{const v=n(id);el.value=v?v.toLocaleString("en-CA"):"";});});
 
-// Example cases: invented (first made by a seeded generator), edited in cases.js. Not from any real post.
+// Example cases: written from scratch by the site owner, edited in cases.js (poll-cases.xlsx). Not from any real post.
 const kf=v=>v>=1000?"$"+(v/1000).toFixed(2).replace(/\.?0+$/,"")+"M":"$"+Math.round(v)+"k";
 const POLL=PMC_POLLS.afford;
 function houseCase(c){
@@ -346,9 +346,9 @@ practiceGate({key:"afford",cases:CASES,mine:()=>myCase,axis:{label:"Price ÷ hou
  judge:d=>({v:d.s>=.75?"y":d.s>=.45?"c":"n",text:`Affordability score ${Math.round(d.s*100)}/100 (a model’s estimate, not a vote): ${d.x.toFixed(1)}× income, and they’d have ${money(d.left)}/mo left after housing and spending.`})});
 }
 </script>
-<script src="feedback.js?v=20261215m" defer></script>
-<script src="sponsor.js?v=20261215m" defer></script>
-<script src="auth.js?v=20261215m" defer></script>
+<script src="feedback.js?v=20261215n" defer></script>
+<script src="sponsor.js?v=20261215n" defer></script>
+<script src="auth.js?v=20261215n" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

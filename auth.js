@@ -1,4 +1,4 @@
-// Optional sign-in (Google, Apple, Microsoft or an emailed link). Signed-out visitors keep the "answer 3 cases" access in this browser.
+// Optional sign-in (Google, Apple, Microsoft or an emailed link). Signed-out visitors keep the "answer a case" access in this browser.
 // Signed-in visitors get their access, case answers and calculator inputs saved to their account
 // (public.user_state, readable and writable only by its owner). Access lasts 6 months, plus 6 per colleague invited.
 // Switches itself on once a provider is enabled in Supabase Auth and the user_state table exists (see auth-setup.md).

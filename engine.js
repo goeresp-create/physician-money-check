@@ -237,10 +237,11 @@ async function getTally(tool,id){
   try{ const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(tool)}&case_id=eq.${id}&select=y,c,n`,{headers:dbHeaders()});
     const j=await r.json(); const t=j[0]||{y:0,c:0,n:0}; return {y:+t.y,c:+t.c,n:+t.n}; }catch(e){ return null; }
 }
-// Give-to-get: answer 3 example cases (on any tool) to unlock every result and the community answers for 6 months.
+// Give-to-get (2026-12-14): answer 1 example case (on any tool) to unlock every result and the community answers for 6 months.
+// Posting your own case needs more (POST_NEED_ANS answers and POST_NEED_INV colleague who joined through your invite): postReady().
 // Each colleague who signs up through your invite link and verifies their account adds 6 more months (up to INVITE_MAX).
 // a = {ids, at (unlock time), ref (invite code), inv (colleagues verified so far), used (verified before the current unlock)}
-const ACCESS_KEY="pmc-access", ACCESS_NEED=3, ACCESS_DAYS=182, INVITE_MAX=4;
+const ACCESS_KEY="pmc-access", ACCESS_NEED=1, ACCESS_DAYS=182, INVITE_MAX=4, POST_NEED_ANS=2, POST_NEED_INV=1;
 const bonusOf=a=>Math.max(0,Math.min(INVITE_MAX,(a.inv||0)-(a.used||0)));
 const accessEnd=a=>a.at?a.at+ACCESS_DAYS*(1+bonusOf(a))*864e5:0;
 function readAccess(){
@@ -249,12 +250,18 @@ function readAccess(){
     for(const k of ["afford","inc","leave","coast"]){ try{ const o=JSON.parse(localStorage.getItem("pmc-g-"+k)||"{}"); for(let i=0;i<Math.min(o.v||0,ACCESS_NEED);i++) a.ids.push(k+":prev"+i); }catch(e){} }
     a.migrated=1; if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a);
   }
-  if(a.at && Date.now()>accessEnd(a)){ a.ids=[]; a.at=0; a.used=a.inv||0; saveAccess(a); }   // renew by answering 3 more
+  if(a.at && Date.now()>accessEnd(a)){ a.ids=[]; a.at=0; a.used=a.inv||0; saveAccess(a); }   // renew by answering another case
   return a;
 }
 function saveAccess(a){ try{ localStorage.setItem(ACCESS_KEY,JSON.stringify(a)); }catch(e){} }
 const hasAccess=()=>readAccess().ids.length>=ACCESS_NEED;
 function countAnswer(tool,id){ const a=readAccess(), k=tool+":"+id; if(!a.ids.includes(k)){ a.ids.push(k); if(a.ids.length>=ACCESS_NEED && !a.at) a.at=Date.now(); saveAccess(a); } return a.ids.length; }
+// Answers this browser has given to cases (not access granted another way), and colleagues who joined through its invite link.
+const answeredCount=()=>readAccess().ids.filter(x=>!/:(prev|sub:)/.test(x)&&!x.startsWith("sub:")).length;
+function postReady(){ const a=readAccess(), ans=answeredCount(), inv=a.inv||0; return {ans,inv,ok:ans>=POST_NEED_ANS&&inv>=POST_NEED_INV}; }
+function inviteURL(){ const a=readAccess();
+  if(!a.ref){ const b=new Uint8Array(10); crypto.getRandomValues(b); a.ref=Array.from(b,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join(""); saveAccess(a); }
+  return location.origin+location.pathname.replace(/[^/]*$/,"")+"?invite="+a.ref; }
 function progressHTML(){ const n=Math.min(readAccess().ids.length,ACCESS_NEED);
   return `<span class="prog" role="img" aria-label="${n} of ${ACCESS_NEED} cases answered">`+Array.from({length:ACCESS_NEED},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")+`</span> ${n>=ACCESS_NEED?"Access unlocked":`${n} of ${ACCESS_NEED} completed`}`; }
 // A public link to one submitted case, for sharing by text, email or social media. Carries only the case number.
@@ -275,6 +282,8 @@ function wireShare(root,num,q){
 function practiceGate(opts){
   (window.PMC_GATES=window.PMC_GATES||{})[opts.key]=opts;
   const P=window.PMC_POLLS&&PMC_POLLS[opts.key];   // headings, answer labels, notes and headlines edited in cases.js
+  const base=(P&&P.base)||0;   // invented case i has vote id base+i (the first set, ids 0-999, was retired 2026-12-14)
+  const open=!opts.cases.length;   // no invented cases on this tool yet: results stay open
   if(P){
     if(P.options) opts.options=opts.options.map((o,i)=>Object.assign({},o,{label:P.options[i]||o.label}));
     const h=document.querySelector("#practice h2"); if(h&&P.heading) h.textContent=P.heading;
@@ -282,15 +291,15 @@ function practiceGate(opts){
   }
   const tool=$("#tool"), card=$("#gcase"), score=$("#gscore"), K="pmc-g-"+opts.key;
   let st={i:0,v:0,agree:0}; try{ st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
+  if((st.base||0)!==base){ st.i=0; st.base=base; }
   const save=()=>{ try{localStorage.setItem(K,JSON.stringify(st));}catch(e){} };
   let real=[], cur=null; const seen=new Set(st.done||[]);
-  const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; const i=st.i%opts.cases.length; return {id:i,c:opts.cases[i],idx:i}; };
-  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Weigh in on 3 peer cases to unlock your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">About a minute. Unlocks every tool for 6 months.</span><p class="gor" hidden>or <button type="button" class="glink">sign in and submit your own case for peer review</button></p></div></div>`);
-  gateAsk(opts);
+  const pick=()=>{ const r=real.find(x=>!seen.has(x.id)); if(r) return r; if(open) return null; const i=st.i%opts.cases.length; return {id:base+i,c:opts.cases[i],idx:i}; };
+  tool.querySelector(".out").insertAdjacentHTML("afterbegin",`<div class="gate"><div class="gbox"><p>Answer one peer case to see your results</p><span class="small gprog"></span><a href="#practice">Answer a case</a><span class="small">Takes a few seconds. Unlocks every tool for 6 months.</span></div></div>`);
   const chart=PEER_CHART_ON&&opts.axis?peerChart(opts,()=>real):null;
-  const unlock=()=>{ const ok=hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
+  const unlock=()=>{ const ok=open||hasAccess(); tool.classList.toggle("locked",!ok); const g=tool.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); if(ok) inviteUI(score); if(chart) chart(); };
   function render(voted){
-    if(!voted) cur=pick(); const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined; if(isReal&&Array.isArray(c._facts)&&c._facts.length) s.facts=c._facts;
+    if(!voted) cur=pick(); const sec=$("#practice"); if(sec) sec.hidden=!cur; if(!cur) return; const c=cur.c, s=opts.show(c), isReal=cur.idx===undefined; if(isReal&&Array.isArray(c._facts)&&c._facts.length) s.facts=c._facts;
     let h=(isReal?`<p class="ctag real-tag"><b>Real case from a colleague${cur.author?`: ${escH(cur.author)}`:""}</b><span>${cur.author?"Name chosen by the submitter, not verified.":"Submitted anonymously"} Reviewed before it went up. They’ll see how their peers answered.</span></p>`:`<p class="ctag cal-tag"><b>Calibration case</b><span>Invented, to help verify our data. ${cur.idx+1} of ${opts.cases.length}.</span></p>`)+`<p class="q">${escH(isReal&&cur.question?cur.question:s.q)}</p>`+(isReal&&cur.note?`<p class="small">They add: “${escH(cur.note)}”</p>`:"")+`<dl>`+(isReal&&Array.isArray(c._facts)&&c._facts.length?s.facts:s.facts.concat(splitFacts(c))).map(f=>`<div><dt>${escH(f[0])}</dt><dd>${escH(f[1])}</dd></div>`).join("")+`</dl>`+(s.note?`<p class="small">${escH(s.note)}</p>`:"");
     if(!voted) h+=`<div class="vote">`+opts.options.map(o=>`<button class="${o.cls}" data-v="${o.v}">${escH(o.label)}</button>`).join("")+`</div><button type="button" class="gskip" id="gskip">Skip this one, show me another</button>`;
     else { const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label;
@@ -393,10 +402,10 @@ function peerChart(opts,getReal){
   async function draw(){
     if(busy){ again=true; return; } busy=true;
     try{
-      if(!hasAccess()){ body.innerHTML=`<p class="peer-lock">Answer 3 cases above to see how peers have judged every case.</p>`; return; }
+      if(!hasAccess()){ body.innerHTML=`<p class="peer-lock">Answer a case above to see how peers have judged every case.</p>`; return; }
       const r=await fetch(`${PMC_DB.url}/rest/v1/vote_counts?tool=eq.${encodeURIComponent(opts.key)}&select=case_id,y,c,n`,{headers:dbHeaders()});
       const rows=r.ok?await r.json():[], T=new Map(rows.map(x=>[+x.case_id,{y:+x.y,c:+x.c,n:+x.n}]));
-      const all=opts.cases.map((c,i)=>({id:i,c,real:false})).concat(getReal().map(x=>({id:x.id,c:x.c,real:true})));
+      const all=opts.cases.map((c,i)=>({id:((PMC_POLLS[opts.key]||{}).base||0)+i,c,real:false})).concat(getReal().map(x=>({id:x.id,c:x.c,real:true})));
       const pts=[]; let waiting=0, votes=0;
       for(const k of all){ const t=T.get(k.id); if(!t) continue; const n=t.y+t.c+t.n; votes+=n;
         if(n<MIN_SHOW){ waiting++; continue; }
@@ -432,10 +441,8 @@ function inviteUI(after){
   const A=window.PMC_AUTH; if(!A||!A.invite||!PMC_DB.url||!after) { if(!inviteUI.wait){ inviteUI.wait=1; addEventListener("pmc-auth",()=>hasAccess()&&inviteUI(after)); } return; }
   let box=after.parentNode.querySelector(".invite");
   if(!box){ box=document.createElement("div"); box.className="invite"; after.after(box); }
-  const a=readAccess();
-  if(!a.ref){ const b=new Uint8Array(10); crypto.getRandomValues(b); a.ref=Array.from(b,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join(""); saveAccess(a); }
-  const url=location.origin+location.pathname.replace(/[^/]*$/,"")+"?invite="+a.ref, b=bonusOf(a), left=INVITE_MAX-b;
-  box.innerHTML=`<p><b>Your access runs until ${fmtDate(accessEnd(a))}.</b> ${left>0?`Invite a colleague: when they sign up through your link and verify their account, you get 6 more months${b?"":` (for up to ${INVITE_MAX} colleagues)`}.`:"You’ve had the most invite time there is. Thanks for spreading the word."}</p>`+
+  const url=inviteURL(), a=readAccess(), b=bonusOf(a), left=INVITE_MAX-b;
+  box.innerHTML=`<p><b>Your access runs until ${fmtDate(accessEnd(a))}.</b> ${left>0?`Invite a colleague: when they sign up through your link and verify their account, you get 6 more months${b?"":` (for up to ${INVITE_MAX} colleagues)`}, and you can post your own cases for peer review.`:"You’ve had the most invite time there is. Thanks for spreading the word."}</p>`+
     (left>0?`<div class="inv-row"><input class="share-url" readonly value="${escH(url)}" aria-label="Your invite link"><button type="button" class="inv-copy">Copy link</button>${navigator.share?`<button type="button" class="inv-share">Share</button>`:""}</div>`:"")+
     `<p class="small">${b?`${b} colleague${b>1?"s have":" has"} joined through your link so far. `:""}Your link carries a random code, not your name. Nothing links it to your votes.</p>`;
   const msg=`I've been using these free calculators for Canadian doctors (house, incorporation, coast FI and more). Have a look: ${url}`;
@@ -443,17 +450,6 @@ function inviteUI(after){
   const sh=box.querySelector(".inv-share"); if(sh) sh.onclick=()=>navigator.share({title:"mathMD",text:msg,url}).catch(()=>{});
   if(!inviteUI.asked){ inviteUI.asked=1;   // once per page: has anyone verified through this link?
     rpc("invite_count",{p_code:a.ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); inviteUI(after); } }).catch(()=>{}); }
-}
-function gateAsk(opts){
-  if(!ASK_ON||!opts.mine) return;
-  const tool=$("#tool"), line=tool.querySelector(".gor");
-  const ready=()=>{ const A=window.PMC_AUTH; if(!A) return; line.hidden=false;
-    if(A.user&&sessionStorage.getItem("pmc-ask")===opts.key){ sessionStorage.removeItem("pmc-ask"); openAsk(); } };
-  function openAsk(){ const box=tool.querySelector(".ask"); if(!box) return setTimeout(openAsk,200);
-    tool.classList.add("asking"); box.querySelector(".ask-btn").click(); box.scrollIntoView({behavior:"smooth",block:"center"}); }
-  tool.querySelector(".glink").onclick=()=>{ const A=window.PMC_AUTH; if(!A) return;
-    if(A.user) openAsk(); else { sessionStorage.setItem("pmc-ask",opts.key); A.open(); } };
-  addEventListener("pmc-auth",ready); ready();
 }
 // Every input on the calculator's form, as [label, rounded value], for the peer-review case.
 function formFacts(form){ const out=[], seen=new Set(); if(!form) return out;
@@ -482,7 +478,7 @@ function askUI(opts){
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
     const mine=myCases().filter(m=>m.tool===opts.key);
-    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
+    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.${postReady().ok?"":` Open once you’ve answered ${POST_NEED_ANS} cases and a colleague has joined through your invite.`}</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
     const adv=out.querySelector(".share")||out.querySelector(".advice")||out.querySelector(".verdict"); (adv||out.firstChild).after(box);
     const form=box.querySelector(".ask-form");
     let c=null;
@@ -492,7 +488,23 @@ function askUI(opts){
     const refresh=()=>{ if(form.hidden||!form.querySelector(".ask-facts")) return; c=opts.mine(); c._facts=formFacts($("#f"));
       form.querySelector(".ask-facts").innerHTML=dl(); const q=form.querySelector(".ask-q"); if(q&&q.dataset.auto==="1") q.value=opts.show(c).q; };
     const fm=$("#f"); if(fm){ fm.addEventListener("input",()=>setTimeout(refresh)); fm.addEventListener("change",()=>setTimeout(refresh)); }
+    // Posting needs POST_NEED_ANS case answers and POST_NEED_INV colleague who joined through your invite link.
+    const needs=()=>{ const r=postReady(), A=window.PMC_AUTH, invOn=!!(A&&A.invite), url=invOn?inviteURL():"";
+      const row=(done,txt)=>`<li class="${done?"done":""}"><span aria-hidden="true">${done?"✓":"○"}</span> ${txt}</li>`;
+      form.hidden=false; box.querySelector(".ask-btn").hidden=true;
+      form.innerHTML=`<div class="post-needs"><p><b>To post your own case for peer review:</b></p><ul>`+
+        row(r.ans>=POST_NEED_ANS,`Answer ${POST_NEED_ANS} peer cases (${Math.min(r.ans,POST_NEED_ANS)} of ${POST_NEED_ANS} so far).${r.ans<POST_NEED_ANS&&!($("#practice")||{}).hidden?` <a href="#practice">Answer a case</a>`:""}`)+
+        row(r.inv>=POST_NEED_INV,`Invite a colleague who joins mathMD (${Math.min(r.inv,POST_NEED_INV)} of ${POST_NEED_INV} so far). They count once they sign in through your link with a new account.`)+
+        `</ul>`+(invOn&&r.inv<POST_NEED_INV?`<div class="inv-row"><input class="share-url" readonly value="${escH(url)}" aria-label="Your invite link"><button type="button" class="inv-copy">Copy invite link</button></div><p class="small">Your link carries a random code, not your name. Nothing links it to your votes.</p>`:"")+
+        (!invOn?`<p class="small">Invites aren’t open yet, so posting isn’t either. Check back soon.</p>`:"")+
+        `<div class="ask-acts"><button type="button" class="ask-cancel">Close</button></div></div>`;
+      const cp=form.querySelector(".inv-copy"); if(cp) cp.onclick=()=>{ const i=form.querySelector(".share-url"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand("copy")); cp.textContent="Copied"; setTimeout(()=>cp.textContent="Copy invite link",2000); };
+      form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
+      if(invOn&&r.inv<POST_NEED_INV&&!needs.asked){ needs.asked=1;   // has a colleague joined since we last looked?
+        rpc("invite_count",{p_code:readAccess().ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); if(postReady().ok){ form.hidden=true; box.querySelector(".ask-btn").hidden=false; box.querySelector(".ask-btn").click(); } else needs(); } }).catch(()=>{}); }
+    };
     box.querySelector(".ask-btn").onclick=()=>{
+      if(!postReady().ok) return needs();
       c=opts.mine(); c._facts=formFacts($("#f")); const s=opts.show(c);
       form.hidden=false; box.querySelector(".ask-btn").hidden=true;
       form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" data-auto="1" value="${escH(s.q)}"></label>
@@ -580,7 +592,7 @@ function shareUI(after){
 
 // Advisor review status, shown under each calculator's intro. Set a page to {on:"2027-01-15"} (and optionally who:"…")
 // once a fee-for-service financial advisor has checked it. Until then the page says plainly that it hasn't been reviewed.
-// Tools that are always open (no "answer 3 cases" gate). The house, incorporation, parental leave, Coast FI and Part-time FI
+// Tools that are always open (no "answer a case" gate). The house, incorporation, parental leave, Coast FI and Part-time FI
 // results stay behind the gate (practiceGate). Shown as a "Free to use" tag on the page and on the Other list.
 const GATED_TOOLS=["index.html","incorporate.html","leave.html","coastfi.html","parttime.html"];
 const FREE_TOOLS=["yearswork.html","tax.html","shift.html","donate.html","drawdown.html","fees.html","loc.html","resp.html","salary-dividend.html","compound.html"];

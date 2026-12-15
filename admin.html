@@ -8,8 +8,8 @@
 <title>Admin · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261215m">
-<link rel="stylesheet" href="theme.css?v=20261215m">
+<link rel="stylesheet" href="tools.css?v=20261215n">
+<link rel="stylesheet" href="theme.css?v=20261215n">
 <style>
 .adm{max-width:1400px}
 .adm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
@@ -65,8 +65,8 @@
   <section id="t-news" hidden></section>
  </div>
 </main>
-<script src="engine.js?v=20261215m"></script>
-<script src="cases.js?v=20261215m"></script>
+<script src="engine.js?v=20261215n"></script>
+<script src="cases.js?v=20261215n"></script>
 <script>
 {
 // Admin page. Not linked from the site and not indexed, but its safety comes from Supabase: every admin action
@@ -113,7 +113,7 @@ async function boot(){
 let rows=[], sortK="tool", sortD=1;
 async function loadRows(){
   const out=[];
-  for(const [k,P] of Object.entries(window.PMC_POLLS||{})) P.cases.forEach((c,i)=>out.push({tool:k,id:i,kind:"Invented",title:title(c),facts:facts(c),y:0,c:0,n:0}));
+  for(const [k,P] of Object.entries(window.PMC_POLLS||{})) P.cases.forEach((c,i)=>out.push({tool:k,id:(P.base||0)+i,kind:"Invented",title:title(c),facts:facts(c),y:0,c:0,n:0}));
   let real=[];
   if(admin){ const {data}=await sb.rpc("admin_cases"); real=data||[]; adminRows=real; }
   else try{ const r=await fetch(`${PMC_DB.url}/rest/v1/approved_cases?select=num,tool,data,question,created_at`,{headers:dbHeaders()}); if(r.ok) real=await r.json(); }catch(e){}

@@ -534,3 +534,9 @@ body.ed{
 .ed details.ret-more>summary::before{content:"+ "}
 .ed details.ret-more[open]>summary::before{content:"− "}
 .ed details.ret-more .hint{margin-top:6px}
+/* What it takes to post your own case (2026-12-14) */
+.ed .post-needs ul{list-style:none;padding:0;margin:8px 0 12px}
+.ed .post-needs li{display:flex;gap:8px;margin:0 0 8px;line-height:1.45}
+.ed .post-needs li>span{flex:0 0 18px;font-weight:700;color:var(--mute)}
+.ed .post-needs li.done>span{color:var(--green)}
+.ed .post-needs .inv-row{margin:4px 0 6px}

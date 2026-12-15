@@ -8,8 +8,8 @@
 <title>My account · mathMD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="tools.css?v=20261215m">
-<link rel="stylesheet" href="theme.css?v=20261215m">
+<link rel="stylesheet" href="tools.css?v=20261215n">
+<link rel="stylesheet" href="theme.css?v=20261215n">
 <style>
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:20px}
 .tools a{display:block;padding:18px 20px;border-radius:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
@@ -37,7 +37,8 @@
   <div class="wrap"><p class="small">Everything here comes from this browser or your own account. See <a href="about.html">About</a> for what we collect and what we don’t.</p></div>
 </main>
 <footer class="band mist sitefoot"><div class="wrap small"><a href="about.html">About, privacy and disclaimer</a> · <a href="account.html">My account</a> · Education only, not financial advice.</div></footer>
-<script src="engine.js?v=20261215m"></script>
+<script src="engine.js?v=20261215n"></script>
+<script src="cases.js?v=20261215n"></script>
 <script>
 {
 // "My account": everything here is read from this browser (and, when signed in, from the account it syncs with).
@@ -72,8 +73,10 @@ async function namePart(){
 function accessPart(){
   const a=readAccess(), n=Math.min(a.ids.length,ACCESS_NEED), el=$("#a-access");
   if(n>=ACCESS_NEED){
-    el.innerHTML=`<h2>Access</h2><p class="big">Unlocked until <b>${fmtDate(accessEnd(a))}</b></p><p class="small">Every result and the community answers on all tools. When it runs out, answer 3 more cases to renew.</p><div id="a-inv"></div>`;
+    el.innerHTML=`<h2>Access</h2><p class="big">Unlocked until <b>${fmtDate(accessEnd(a))}</b></p><p class="small">Every result and the community answers on all tools. When it runs out, answer another case to renew.</p>${(r=>`<p class="small">Posting your own case: ${r.ok?"<b>open</b>.":`answer ${POST_NEED_ANS} cases (${Math.min(r.ans,POST_NEED_ANS)} so far) and invite a colleague who joins (${Math.min(r.inv,POST_NEED_INV)} so far).`}</p>`)(postReady())}<div id="a-inv"></div>`;
     inviteUI($("#a-inv"));
+  } else if(window.PMC_POLLS&&!Object.values(PMC_POLLS).some(p=>p.cases.length)){
+    el.innerHTML=`<h2>Access</h2><p>Every calculator is open right now: no cases to answer yet.</p>`;
   } else {
     el.innerHTML=`<h2>Access</h2><p>${progressHTML()}</p><p>Answer ${ACCESS_NEED-n} more example case${ACCESS_NEED-n>1?"s":""} on any of these to unlock every result for 6 months:</p><ul class="a-list">`+Object.values(TOOLS).map(t=>`<li><a href="${t[0]}#practice">${t[1]}</a></li>`).join("")+`</ul>`;
   }
@@ -96,9 +99,9 @@ function all(){ signPart(); namePart(); accessPart(); casesPart(); inputsPart();
 all(); addEventListener("pmc-auth",all);
 }
 </script>
-<script src="feedback.js?v=20261215m" defer></script>
-<script src="sponsor.js?v=20261215m" defer></script>
-<script src="auth.js?v=20261215m" defer></script>
+<script src="feedback.js?v=20261215n" defer></script>
+<script src="sponsor.js?v=20261215n" defer></script>
+<script src="auth.js?v=20261215n" defer></script>
 <script data-goatcounter="https://physicianmoneycheck.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
