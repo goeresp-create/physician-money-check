@@ -478,7 +478,7 @@ function askUI(opts){
     const out=$("#tool .out"); if(!out||out.querySelector(".ask")) return;
     const box=document.createElement("div"); box.className="ask";
     const mine=myCases().filter(m=>m.tool===opts.key);
-    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.${postReady().ok?"":` Open once you’ve answered ${POST_NEED_ANS} cases and a colleague has joined through your invite.`}</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
+    box.innerHTML=`<div class="ask-top"><div><b>Still not sure? Ask your peers.</b><span>Send your case anonymously. You’ll get the calculator’s answer now, and peers’ votes and notes once it’s live.</span></div><button type="button" class="ask-btn">Ask about my case</button></div><div class="ask-form" hidden></div>`+(mine.length?`<p class="small ask-mine">Your cases: `+mine.map((m,i)=>`<a href="${location.pathname}#mycase=${encodeURIComponent(m.token)}">case ${i+1}</a>`).join(" · ")+`</p>`:"");
     const adv=out.querySelector(".share")||out.querySelector(".advice")||out.querySelector(".verdict"); (adv||out.firstChild).after(box);
     const form=box.querySelector(".ask-form");
     let c=null;
@@ -489,22 +489,21 @@ function askUI(opts){
       form.querySelector(".ask-facts").innerHTML=dl(); const q=form.querySelector(".ask-q"); if(q&&q.dataset.auto==="1") q.value=opts.show(c).q; };
     const fm=$("#f"); if(fm){ fm.addEventListener("input",()=>setTimeout(refresh)); fm.addEventListener("change",()=>setTimeout(refresh)); }
     // Posting needs POST_NEED_ANS case answers and POST_NEED_INV colleague who joined through your invite link.
-    const needs=()=>{ const r=postReady(), A=window.PMC_AUTH, invOn=!!(A&&A.invite), url=invOn?inviteURL():"";
+    // Anyone can fill in the case; the checklist appears when they press Send and aren't there yet. The draft is kept.
+    const DRAFT="pmc-draft-"+opts.key;
+    const needs=host=>{ const r=postReady(), A=window.PMC_AUTH, invOn=!!(A&&A.invite), url=invOn?inviteURL():"";
       const row=(done,txt)=>`<li class="${done?"done":""}"><span aria-hidden="true">${done?"✓":"○"}</span> ${txt}</li>`;
-      form.hidden=false; box.querySelector(".ask-btn").hidden=true;
-      form.innerHTML=`<div class="post-needs"><p><b>To post your own case for peer review:</b></p><ul>`+
+      host.innerHTML=`<div class="post-needs"><p><b>Almost there. Your case is saved on this browser. To send it:</b></p><ul>`+
         row(r.ans>=POST_NEED_ANS,`Answer ${POST_NEED_ANS} peer cases (${Math.min(r.ans,POST_NEED_ANS)} of ${POST_NEED_ANS} so far).${r.ans<POST_NEED_ANS&&!($("#practice")||{}).hidden?` <a href="#practice">Answer a case</a>`:""}`)+
         row(r.inv>=POST_NEED_INV,`Invite a colleague who joins mathMD (${Math.min(r.inv,POST_NEED_INV)} of ${POST_NEED_INV} so far). They count once they sign in through your link with a new account.`)+
         `</ul>`+(invOn&&r.inv<POST_NEED_INV?`<div class="inv-row"><input class="share-url" readonly value="${escH(url)}" aria-label="Your invite link"><button type="button" class="inv-copy">Copy invite link</button></div><p class="small">Your link carries a random code, not your name. Nothing links it to your votes.</p>`:"")+
-        (!invOn?`<p class="small">Invites aren’t open yet, so posting isn’t either. Check back soon.</p>`:"")+
-        `<div class="ask-acts"><button type="button" class="ask-cancel">Close</button></div></div>`;
-      const cp=form.querySelector(".inv-copy"); if(cp) cp.onclick=()=>{ const i=form.querySelector(".share-url"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand("copy")); cp.textContent="Copied"; setTimeout(()=>cp.textContent="Copy invite link",2000); };
-      form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
+        (!invOn?`<p class="small">Invites aren’t open yet, so sending isn’t either. Check back soon.</p>`:"")+
+        `<p class="small">Then come back and press <b>Send my case</b> again.</p></div>`;
+      const cp=host.querySelector(".inv-copy"); if(cp) cp.onclick=()=>{ const i=host.querySelector(".share-url"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).catch(()=>document.execCommand("copy")); cp.textContent="Copied"; setTimeout(()=>cp.textContent="Copy invite link",2000); };
       if(invOn&&r.inv<POST_NEED_INV&&!needs.asked){ needs.asked=1;   // has a colleague joined since we last looked?
-        rpc("invite_count",{p_code:readAccess().ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); if(postReady().ok){ form.hidden=true; box.querySelector(".ask-btn").hidden=false; box.querySelector(".ask-btn").click(); } else needs(); } }).catch(()=>{}); }
+        rpc("invite_count",{p_code:readAccess().ref}).then(n=>{ const x=readAccess(); if(typeof n==="number"&&n!==(x.inv||0)){ x.inv=n; saveAccess(x); if(postReady().ok) host.innerHTML=`<p><b>All set.</b> Press Send my case.</p>`; else needs(host); } }).catch(()=>{}); }
     };
     box.querySelector(".ask-btn").onclick=()=>{
-      if(!postReady().ok) return needs();
       c=opts.mine(); c._facts=formFacts($("#f")); const s=opts.show(c);
       form.hidden=false; box.querySelector(".ask-btn").hidden=true;
       form.innerHTML=`<label><span>Your question</span><input class="ask-q" maxlength="200" data-auto="1" value="${escH(s.q)}"></label>
@@ -513,15 +512,17 @@ function askUI(opts){
 <span class="ask-name"></span><p class="small">A person reviews every case before it appears. Unless you show your name, nothing links it to you.</p>
 <div class="ask-acts"><button type="button" class="ask-send">Send my case</button><button type="button" class="ask-cancel">Cancel</button></div><div class="ask-res" aria-live="polite"></div>`;
       myName().then(nm=>{ const x=form.querySelector(".ask-name"); if(x) x.innerHTML=nameTick("ask-named",nm); });
+      try{ const d=JSON.parse(localStorage.getItem(DRAFT)||"null"); if(d){ if(d.q){ const qi=form.querySelector(".ask-q"); qi.value=d.q; qi.dataset.auto="0"; } if(d.n) form.querySelector(".ask-n").value=d.n; } }catch(_){}
       form.querySelector(".ask-q").oninput=function(){ this.dataset.auto="0"; };
       form.querySelector(".ask-cancel").onclick=()=>{ $("#tool").classList.remove("asking"); form.hidden=true; form.innerHTML=""; box.querySelector(".ask-btn").hidden=false; };
       form.querySelector(".ask-send").onclick=async e=>{
         const b=e.target, res=form.querySelector(".ask-res"), q=form.querySelector(".ask-q").value.trim(), nt=form.querySelector(".ask-n").value.trim();
+        if(!postReady().ok){ try{ localStorage.setItem(DRAFT,JSON.stringify({q:form.querySelector(".ask-q").dataset.auto==="0"?q:"",n:nt,at:Date.now()})); }catch(_){} needs(res); return; }
         b.disabled=true; res.textContent="Sending…"; c=opts.mine(); c._facts=formFacts($("#f"));
         try{
           const named=!!form.querySelector(".ask-named:checked"), body={p_tool:opts.key,p_data:c,p_question:q,p_note:nt};
           let r; if(named&&window.PMC_AUTH&&PMC_AUTH.sb){ const x=await PMC_AUTH.sb.rpc("submit_case",Object.assign(body,{p_named:true})); if(x.error) throw x.error; r=x.data; } else r=await rpc("submit_case",body);
-          const L=myCases(); L.push({tool:opts.key,token:r.token,num:r.num,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L));
+          const L=myCases(); L.push({tool:opts.key,token:r.token,num:r.num,at:Date.now()}); localStorage.setItem("pmc-mycases",JSON.stringify(L)); localStorage.removeItem(DRAFT);
           const signedIn=!!(window.PMC_AUTH&&PMC_AUTH.user), wasLocked=!hasAccess();
           if(signedIn&&wasLocked){ grantAccess("sub:"+r.token.slice(0,8)); const t=$("#tool"); t.classList.remove("locked","asking"); const g=t.querySelector(".gprog"); if(g) g.innerHTML=progressHTML(); }
           const j=opts.judge(c), lab=opts.options.find(o=>o.v===j.v).label, url=location.origin+location.pathname+"#mycase="+r.token;
